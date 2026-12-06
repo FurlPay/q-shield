@@ -23,27 +23,28 @@ FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial se
 
 ---
 
-## Key Headline Results
+## Key Headline Results (Rule 5 Statistical Suite: $N \ge 30$ Samples)
 
-- **`ML-DSA-65` verifies 1.8x–2.2x faster than `ECDSA secp256k1`** (`174.1 us` in pure-Rust, `220.2 us`–`253.6 us` in C11/C++20 OpenSSL 3.5.5 vs `389.2 us`–`481.8 us` for `ECDSA secp256k1`).
-- **Dual-PQ Stateful Hybrid (`ML-DSA-65 + Merkle-WOTS+`, AND-combiner):** `441.9 us` total Rust verification time with mandatory monotonic sequence + single-use OTS leaf lock.
-- **`Q-SHIELD-ZK` blocks Trail of Bits' SP1+Groth16 forge class (`0-Toffoli`, jump-table bypass, register aliasing, unsafe bincode):** `3.59 ms` prove, `34.5 us` verify (`49,151 B` transparent `KoalaBear` + `SHA-256` proof, zero trusted setup, zero pairings).
-- **11/11 Lean 4 theorems compiled with zero `sorry` and strictly standard axioms (`[propext]`, `[propext, Quot.sound]`).**
+- **OpenSSL `3.5.5` C++20 `ML-DSA-65` verifies 2.03x faster than `ECDSA secp256k1` (`N=50`):** `237.7 us` median (`3,626.0 ops/s`, P95 `405.1 us`, peak RSS `9,344 KB`) vs `ECDSA secp256k1` `482.5 us` median (`2,052.9 ops/s`).
+- **Pure-Rust `ML-DSA-65` (`N=40`) & Dual-PQ Hybrid Auth (`H=8` Merkle-WOTS+):** `ML-DSA-65` verifies in `177.8 us` median (`5,271.7 ops/s`); stateful `ML-DSA-65 + Merkle-WOTS+` verifies and enforces monotonic sequence/OTS lock in `374.1 us` median (`2,458.2 ops/s`); `ML-KEM-768` settlement relay seals and opens in `460.8 us` median (`1,945.4 ops/s`).
+- **`Q-SHIELD-ZK` (`N=30..40`, pairing-free `KoalaBear` + `SHA-256`):** Blocks Trail of Bits' SP1+Groth16 forge vectors (`0-Toffoli`, aliasing, dirty ancilla, unsafe deserialization); 64-bit reversible Cuccaro adder (`129` wires, `128` Toffolis, `512` T-count, ASAP depth `321`) proves in `2,141.4 us` median, verifies in `16.2 us` median, and folds 4 proofs (`L=2` recursion) in `72.0 us` median.
+- **Constant-Time Leakage Welch `t`-Tests (`N=180` interleaved/class):** `ML-DSA-65` KeyGen (`t = -0.541`) and `ML-KEM-768` FO implicit-rejection Decap (`t = -0.579`) pass `|t| < 4.5`.
+- **Lean `4.35.0` Formal Audit:** `14` compiled theorems (`0` `sorry`s), `11` top-level security proofs audited strictly under `[propext]` and `[propext, Quot.sound]`.
 
-Full tables and methodologies are recorded in [docs/BENCHMARKS.md](./docs/BENCHMARKS.md), [docs/STRATEGY_AND_GAP_ANALYSIS.md](./docs/STRATEGY_AND_GAP_ANALYSIS.md), and [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md).
+Full distributions, 95% confidence intervals, C++20/Rust comparisons, and honest opponent separation are recorded in [docs/BENCHMARKS.md](./docs/BENCHMARKS.md), [docs/GLOBAL_BENCHMARKING_PROGRAMME.md](./docs/GLOBAL_BENCHMARKING_PROGRAMME.md), and [results/benchmarks_summary.csv](./results/benchmarks_summary.csv).
 
 ---
 
 ## Reproducing All Verification Suites
 
 ```bash
-# 1. Rust Core Workspace (unit tests + release benchmarks)
+# 1. Rust Core Workspace (unit tests + Rule-5 N>=30 global benchmarks)
 cd crates
 cargo test --workspace --offline
-cargo run --release --offline -p qshield-auth
+cargo run --release --offline -p qshield-bench
 
-# 2. C++20 Engine & OpenSSL 3.5.5 Benchmarks (Linux / WSL2)
-cd cpp && make && ./qshield_cpp
+# 2. C++20 Engine & Statistical OpenSSL 3.5.5 Benchmarks (Linux / WSL2)
+cd ../cpp && make && ./qshield_cpp && ./qshield_bench
 cd ../native-bench && make && ./pqc_bench
 
 # 3. Lean 4.35.0 Formal Verification
@@ -51,8 +52,9 @@ cd ../lean
 elan run leanprover/lean4:v4.35.0 lake build
 elan run leanprover/lean4:v4.35.0 lake env lean Audit.lean
 
-# 4. Python Research Lab Tests & CLI Assessment
+# 4. Python Research Lab, Results DB Aggregation & Tests
 cd ../python
+python -m qshield.benchmark_lab
 python -m unittest discover -s tests -v
 python -m qshield.cli
 ```
@@ -61,9 +63,11 @@ python -m qshield.cli
 
 ## Documentation Index
 
+- [Global Benchmarking Programme & Rule 5 Audit](./docs/GLOBAL_BENCHMARKING_PROGRAMME.md)
+- [Measured Benchmarks & Formal Audit](./docs/BENCHMARKS.md)
 - [Implementation Plan](./IMPLEMENTATION_PLAN.md)
 - [Strategy & State-of-the-Art Gap Analysis](./docs/STRATEGY_AND_GAP_ANALYSIS.md)
-- [Measured Benchmarks & Formal Audit](./docs/BENCHMARKS.md)
+- [Global Results Dataset (JSON / CSV)](./results/benchmarks_summary.csv)
 - [Research Reports](./docs/research-reports):
   - [Six-Programme Research Charter (2026)](./docs/research-reports/FurlPay_QSHIELD_Six_Programme_Research_Charter_2026.md)
   - [ECC & `libsecp256k1 v0.8.0` 12-Phase Baseline](./docs/research-reports/FurlPay_ECC_Security_Research_Report_2026.md)

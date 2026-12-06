@@ -16,6 +16,7 @@ Cargo.lock
 *.out
 native-bench/pqc_bench
 cpp/qshield_cpp
+cpp/qshield_bench
 
 # Python
 __pycache__/

@@ -55,10 +55,22 @@ impl KoalaBear {
     }
 }
 
-/// Exact 256-bit unsigned integer for secp256k1 field verification (big-endian `[u64; 4]`).
-/// Stored least-significant limb first (`limbs[0]` = bits 0..63, `limbs[3]` = bits 192..255).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+/// Exact 256-bit unsigned integer for secp256k1 field verification (`limbs[0]` = bits 0..63,
+/// `limbs[3]` = bits 192..255). Uses custom MSB-first `Ord` rather than array lexicographic order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct U256(pub [u64; 4]);
+
+impl Ord for U256 {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.cmp_val(other)
+    }
+}
+
+impl PartialOrd for U256 {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
 
 /// secp256k1 prime p = 2^256 - 2^32 - 977.
 pub const SECP256K1_P: U256 = U256([
@@ -80,7 +92,23 @@ pub const SECP256K1_GY: U256 = U256([
     0x9C47_D08F_FB10_D4B8,
     0xFD17_B448_A685_5419,
     0x5DA4_FBFC_0E11_08A8,
-    0x483A_DAA7_79E6_A5B7, // Note: verified below in exact tests against SEC2 G!
+    0x483A_DA77_26A3_C465,
+]);
+
+/// secp256k1 group order n.
+pub const SECP256K1_N: U256 = U256([
+    0xBFD2_5E8C_D036_4141,
+    0xBAAE_DCE6_AF48_A03B,
+    0xFFFF_FFFF_FFFF_FFFE,
+    0xFFFF_FFFF_FFFF_FFFF,
+]);
+
+/// (p + 1) / 4 for square roots modulo p (since p ≡ 3 mod 4).
+pub const SECP256K1_P_PLUS_1_DIV_4: U256 = U256([
+    0xFFFF_FFFF_BFFF_FF0C,
+    0xFFFF_FFFF_FFFF_FFFF,
+    0xFFFF_FFFF_FFFF_FFFF,
+    0x3FFF_FFFF_FFFF_FFFF,
 ]);
 
 impl U256 {
@@ -246,6 +274,10 @@ impl U256 {
     pub fn inv_mod_p(self) -> Self {
         assert_ne!(self, Self::ZERO, "division by zero in Fp");
         let exp = Self::sub_with_borrow(SECP256K1_P, U256::from_u64(2)).0;
+        self.pow_mod_p(exp)
+    }
+
+    pub fn pow_mod_p(self, exp: U256) -> Self {
         let mut base = self;
         let mut res = Self::ONE;
         for bit_idx in 0..256 {
@@ -255,6 +287,57 @@ impl U256 {
             base = base.sqr_mod_p();
         }
         res
+    }
+
+    pub fn is_even(&self) -> bool {
+        (self.0[0] & 1) == 0
+    }
+
+    pub fn reduce_bytes_mod_n(bytes: [u8; 32]) -> Self {
+        let mut x = Self::from_be_bytes(bytes);
+        while x.cmp_val(&SECP256K1_N) != std::cmp::Ordering::Less {
+            x = Self::sub_with_borrow(x, SECP256K1_N).0;
+        }
+        x
+    }
+
+    pub fn add_mod_n(self, rhs: Self) -> Self {
+        let a = if self.cmp_val(&SECP256K1_N) != std::cmp::Ordering::Less {
+            Self::sub_with_borrow(self, SECP256K1_N).0
+        } else {
+            self
+        };
+        let b = if rhs.cmp_val(&SECP256K1_N) != std::cmp::Ordering::Less {
+            Self::sub_with_borrow(rhs, SECP256K1_N).0
+        } else {
+            rhs
+        };
+        let (sum, carry) = Self::add_with_carry(a, b);
+        if carry || sum.cmp_val(&SECP256K1_N) != std::cmp::Ordering::Less {
+            Self::sub_with_borrow(sum, SECP256K1_N).0
+        } else {
+            sum
+        }
+    }
+
+    pub fn sub_mod_n(self, rhs: Self) -> Self {
+        let (diff, borrow) = Self::sub_with_borrow(self, rhs);
+        if borrow {
+            Self::add_with_carry(diff, SECP256K1_N).0
+        } else {
+            diff
+        }
+    }
+
+    pub fn mul_mod_n(self, rhs: Self) -> Self {
+        let mut acc = Self::ZERO;
+        for bit_idx in (0..256).rev() {
+            acc = acc.add_mod_n(acc);
+            if self.bit(bit_idx) {
+                acc = acc.add_mod_n(rhs);
+            }
+        }
+        acc
     }
 }
 
@@ -328,6 +411,134 @@ impl SecpPoint {
             }
         }
     }
+
+    pub fn mul_scalar(self, k: U256) -> Self {
+        let mut res = SecpPoint::Infinity;
+        let mut cur = self;
+        for bit_idx in 0..256 {
+            if k.bit(bit_idx) {
+                res = res.add(cur);
+            }
+            cur = cur.add(cur);
+        }
+        res
+    }
+
+    pub fn lift_x_even(x: U256) -> Option<Self> {
+        if x >= SECP256K1_P {
+            return None;
+        }
+        let c = x.sqr_mod_p().mul_mod_p(x).add_mod_p(U256::from_u64(7));
+        let y0 = c.pow_mod_p(SECP256K1_P_PLUS_1_DIV_4);
+        if y0.sqr_mod_p() != c {
+            return None;
+        }
+        let y = if y0.is_even() {
+            y0
+        } else {
+            SECP256K1_P.sub_mod_p(y0)
+        };
+        Some(Self::Affine { x, y })
+    }
+}
+
+/// Real BIP-340 Schnorr signature engine over `secp256k1` for classical baseline comparisons.
+pub struct Bip340Schnorr;
+
+impl Bip340Schnorr {
+    pub fn tagged_hash(tag: &[u8], parts: &[&[u8]]) -> [u8; 32] {
+        let tag_hash: [u8; 32] = Sha256::digest(tag).into();
+        let mut h = Sha256::new();
+        h.update(tag_hash);
+        h.update(tag_hash);
+        for p in parts {
+            h.update(p);
+        }
+        h.finalize().into()
+    }
+
+    pub fn pubkey_from_secret(sk_bytes: [u8; 32]) -> Option<[u8; 32]> {
+        let d0 = U256::from_be_bytes(sk_bytes);
+        if d0 == U256::ZERO || d0 >= SECP256K1_N {
+            return None;
+        }
+        match SecpPoint::generator().mul_scalar(d0) {
+            SecpPoint::Affine { x, .. } => Some(x.to_be_bytes()),
+            SecpPoint::Infinity => None,
+        }
+    }
+
+    pub fn sign(sk_bytes: [u8; 32], msg: &[u8], aux_rand: [u8; 32]) -> Option<[u8; 64]> {
+        let d0 = U256::from_be_bytes(sk_bytes);
+        if d0 == U256::ZERO || d0 >= SECP256K1_N {
+            return None;
+        }
+        let (px, py) = match SecpPoint::generator().mul_scalar(d0) {
+            SecpPoint::Affine { x, y } => (x, y),
+            SecpPoint::Infinity => return None,
+        };
+        let d = if py.is_even() {
+            d0
+        } else {
+            SECP256K1_N.sub_mod_n(d0)
+        };
+        let d_bytes = d.to_be_bytes();
+        let px_bytes = px.to_be_bytes();
+
+        let t_hash = Self::tagged_hash(b"BIP0340/aux", &[&aux_rand]);
+        let mut masked = [0u8; 32];
+        for i in 0..32 {
+            masked[i] = d_bytes[i] ^ t_hash[i];
+        }
+        let k0_bytes = Self::tagged_hash(b"BIP0340/nonce", &[&masked, &px_bytes, msg]);
+        let k0 = U256::reduce_bytes_mod_n(k0_bytes);
+        if k0 == U256::ZERO {
+            return None;
+        }
+        let (rx, ry) = match SecpPoint::generator().mul_scalar(k0) {
+            SecpPoint::Affine { x, y } => (x, y),
+            SecpPoint::Infinity => return None,
+        };
+        let k = if ry.is_even() {
+            k0
+        } else {
+            SECP256K1_N.sub_mod_n(k0)
+        };
+        let rx_bytes = rx.to_be_bytes();
+        let e_bytes = Self::tagged_hash(b"BIP0340/challenge", &[&rx_bytes, &px_bytes, msg]);
+        let e = U256::reduce_bytes_mod_n(e_bytes);
+        let s = k.add_mod_n(e.mul_mod_n(d));
+
+        let mut sig = [0u8; 64];
+        sig[..32].copy_from_slice(&rx_bytes);
+        sig[32..].copy_from_slice(&s.to_be_bytes());
+        Some(sig)
+    }
+
+    pub fn verify(xonly_pk: &[u8; 32], msg: &[u8], sig: &[u8; 64]) -> bool {
+        let px = U256::from_be_bytes(*xonly_pk);
+        let Some(p_pt) = SecpPoint::lift_x_even(px) else {
+            return false;
+        };
+        let rx = U256::from_be_bytes(sig[..32].try_into().unwrap());
+        let s = U256::from_be_bytes(sig[32..].try_into().unwrap());
+        if rx >= SECP256K1_P || s >= SECP256K1_N {
+            return false;
+        }
+        let e_bytes = Self::tagged_hash(b"BIP0340/challenge", &[&sig[..32], xonly_pk, msg]);
+        let e = U256::reduce_bytes_mod_n(e_bytes);
+        let neg_e = if e == U256::ZERO {
+            U256::ZERO
+        } else {
+            SECP256K1_N.sub_mod_n(e)
+        };
+        let sg = SecpPoint::generator().mul_scalar(s);
+        let ep = p_pt.mul_scalar(neg_e);
+        match sg.add(ep) {
+            SecpPoint::Affine { x, y } => y.is_even() && x == rx,
+            SecpPoint::Infinity => false,
+        }
+    }
 }
 
 /// Reversible primitive gate matching fault-tolerant MCT (Multiple-Control Toffoli) basis.
@@ -375,8 +586,12 @@ impl std::error::Error for ZkAuditError {}
 pub struct GateStats {
     pub x_count: usize,
     pub cnot_count: usize,
+    pub clifford_count: usize,
     pub toffoli_count: usize,
+    pub t_count: usize,
+    pub circuit_depth: usize,
     pub t_depth_estimate: usize,
+    pub space_time_volume: usize,
 }
 
 impl ReversibleCircuit {
@@ -400,6 +615,7 @@ impl ReversibleCircuit {
         let mut x_count = 0usize;
         let mut cnot_count = 0usize;
         let mut toffoli_count = 0usize;
+        let mut wire_layer = vec![0usize; self.num_wires as usize];
         for (step, gate) in self.gates.iter().enumerate() {
             match *gate {
                 GateOp::X { target } => {
@@ -410,6 +626,8 @@ impl ReversibleCircuit {
                             limit: self.num_wires,
                         });
                     }
+                    let d = wire_layer[target as usize] + 1;
+                    wire_layer[target as usize] = d;
                     x_count += 1;
                 }
                 GateOp::Cnot { ctrl, target } => {
@@ -423,6 +641,9 @@ impl ReversibleCircuit {
                     if ctrl == target {
                         return Err(ZkAuditError::AliasedWires { step });
                     }
+                    let d = wire_layer[ctrl as usize].max(wire_layer[target as usize]) + 1;
+                    wire_layer[ctrl as usize] = d;
+                    wire_layer[target as usize] = d;
                     cnot_count += 1;
                 }
                 GateOp::Toffoli {
@@ -443,10 +664,18 @@ impl ReversibleCircuit {
                     if ctrl_a == ctrl_b || ctrl_a == target || ctrl_b == target {
                         return Err(ZkAuditError::AliasedWires { step });
                     }
+                    let d = wire_layer[ctrl_a as usize]
+                        .max(wire_layer[ctrl_b as usize])
+                        .max(wire_layer[target as usize])
+                        + 1;
+                    wire_layer[ctrl_a as usize] = d;
+                    wire_layer[ctrl_b as usize] = d;
+                    wire_layer[target as usize] = d;
                     toffoli_count += 1;
                 }
             }
         }
+        let circuit_depth = wire_layer.into_iter().max().unwrap_or(0);
 
         // Gottesman-Knill / Algebraic Degree Conservation Invariant:
         // Any non-trivial integer addition (w >= 2) or EC point-addition circuit has algebraic degree >= 2
@@ -469,11 +698,17 @@ impl ReversibleCircuit {
             });
         }
 
+        let clifford_count = x_count + cnot_count;
+        let t_count = 4 * toffoli_count; // Jones/Selinger fault-tolerant Toffoli -> 4 T gates
         Ok(GateStats {
             x_count,
             cnot_count,
+            clifford_count,
             toffoli_count,
+            t_count,
+            circuit_depth,
             t_depth_estimate: toffoli_count, // conservative sequential T-layer bound
+            space_time_volume: (self.num_wires as usize) * circuit_depth,
         })
     }
 
@@ -972,6 +1207,105 @@ pub fn verify_attestation(
     Ok(())
 }
 
+/// Recursive Merkle-KoalaBear tree aggregation committing multiple audited sub-proofs
+/// while conserving exact total non-Clifford Toffoli & T counts across recursion levels.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecursiveBatchProof {
+    pub leaf_count: usize,
+    pub recursion_levels: usize,
+    pub total_toffoli_count: usize,
+    pub total_t_count: usize,
+    pub max_qubits: u16,
+    pub aggregated_root: [u8; 32],
+    pub leaf_attestations: Vec<TransparentAttestation>,
+}
+
+fn recursive_node_hash(
+    left: [u8; 32],
+    right: [u8; 32],
+    toffoli_sum: u64,
+    max_q: u16,
+) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update(b"QSHIELD-REC-FOLD-V1");
+    h.update(left);
+    h.update(right);
+    h.update(toffoli_sum.to_le_bytes());
+    h.update(max_q.to_le_bytes());
+    h.finalize().into()
+}
+
+pub fn fold_attestations_recursive(
+    leaves: Vec<TransparentAttestation>,
+    max_allowed_qubits: u16,
+    max_allowed_toffoli_per_leaf: usize,
+) -> Result<RecursiveBatchProof, ZkAuditError> {
+    if leaves.is_empty() {
+        return Err(ZkAuditError::EmptyTrace);
+    }
+    let mut nodes: Vec<([u8; 32], u64, u16)> = Vec::with_capacity(leaves.len());
+    let mut total_toffoli = 0usize;
+    let mut total_t = 0usize;
+    let mut max_q = 0u16;
+
+    for att in &leaves {
+        verify_attestation(att, max_allowed_qubits, max_allowed_toffoli_per_leaf)?;
+        let leaf_digest = recursive_node_hash(
+            att.circuit_hash,
+            att.trace_merkle_root,
+            att.gate_stats.toffoli_count as u64,
+            att.num_wires,
+        );
+        total_toffoli += att.gate_stats.toffoli_count;
+        total_t += att.gate_stats.t_count;
+        max_q = max_q.max(att.num_wires);
+        nodes.push((leaf_digest, att.gate_stats.toffoli_count as u64, att.num_wires));
+    }
+
+    let mut levels = 0usize;
+    while nodes.len() > 1 {
+        let mut next = Vec::with_capacity((nodes.len() + 1) / 2);
+        for chunk in nodes.chunks(2) {
+            let (lh, lt, lq) = chunk[0];
+            let (rh, rt, rq) = if chunk.len() == 2 { chunk[1] } else { chunk[0] };
+            let sum_t = lt + rt;
+            let mq = lq.max(rq);
+            next.push((recursive_node_hash(lh, rh, sum_t, mq), sum_t, mq));
+        }
+        nodes = next;
+        levels += 1;
+    }
+
+    Ok(RecursiveBatchProof {
+        leaf_count: leaves.len(),
+        recursion_levels: levels,
+        total_toffoli_count: total_toffoli,
+        total_t_count: total_t,
+        max_qubits: max_q,
+        aggregated_root: nodes[0].0,
+        leaf_attestations: leaves,
+    })
+}
+
+pub fn verify_recursive_batch(
+    batch: &RecursiveBatchProof,
+    max_allowed_qubits: u16,
+    max_allowed_toffoli_per_leaf: usize,
+) -> Result<(), ZkAuditError> {
+    let recomputed = fold_attestations_recursive(
+        batch.leaf_attestations.clone(),
+        max_allowed_qubits,
+        max_allowed_toffoli_per_leaf,
+    )?;
+    if recomputed.aggregated_root != batch.aggregated_root
+        || recomputed.total_toffoli_count != batch.total_toffoli_count
+        || recomputed.recursion_levels != batch.recursion_levels
+    {
+        return Err(ZkAuditError::MerkleOpeningFailed);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1102,5 +1436,60 @@ mod tests {
             verify_attestation(&att, 32, 32).unwrap_err(),
             ZkAuditError::MerkleOpeningFailed
         );
+    }
+
+    #[test]
+    fn bip340_schnorr_sign_verify_and_tamper_reject() {
+        let sk = [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 3,
+        ];
+        let aux = [0u8; 32];
+        let msg = b"FURLPAY-QSHIELD-BIP340-TEST";
+        let pk = Bip340Schnorr::pubkey_from_secret(sk).unwrap();
+        // Verify pubkey matches exact 3*G.x from SEC2
+        assert_eq!(
+            pk,
+            [
+                0xF9, 0x30, 0x8A, 0x01, 0x92, 0x58, 0xC3, 0x10, 0x49, 0x34, 0x4F, 0x85, 0xF8, 0x9D,
+                0x52, 0x29, 0xB5, 0x31, 0xC8, 0x45, 0x83, 0x6F, 0x99, 0xB0, 0x86, 0x01, 0xF1, 0x13,
+                0xBC, 0xE0, 0x36, 0xF9,
+            ]
+        );
+        let sig = Bip340Schnorr::sign(sk, msg, aux).unwrap();
+        assert!(Bip340Schnorr::verify(&pk, msg, &sig));
+
+        let mut bad_msg = *msg;
+        bad_msg[0] ^= 0x01;
+        assert!(!Bip340Schnorr::verify(&pk, &bad_msg, &sig));
+
+        let mut bad_sig = sig;
+        bad_sig[63] ^= 0x01;
+        assert!(!Bip340Schnorr::verify(&pk, msg, &bad_sig));
+
+        // Regression test: high LSB limb must compare smaller than SECP256K1_P/N (MSB-first Ord)
+        assert!(U256([u64::MAX, 0, 0, 0]) < SECP256K1_P);
+        let sk2 = [3u8; 32];
+        let pk2 = Bip340Schnorr::pubkey_from_secret(sk2).unwrap();
+        let sig2 = Bip340Schnorr::sign(sk2, msg, aux).unwrap();
+        assert!(Bip340Schnorr::verify(&pk2, msg, &sig2));
+    }
+
+    #[test]
+    fn recursive_batch_folds_and_conserves_toffolis() {
+        let c1 = build_cuccaro_adder(8);
+        let c2 = build_cuccaro_adder(16);
+        let a1 = prove_adder_attestation(&c1, 8, 8, 64, 64).unwrap();
+        let a2 = prove_adder_attestation(&c2, 8, 8, 64, 64).unwrap();
+        let a3 = prove_adder_attestation(&c1, 8, 8, 64, 64).unwrap();
+        let a4 = prove_adder_attestation(&c2, 8, 8, 64, 64).unwrap();
+        let mut batch = fold_attestations_recursive(vec![a1, a2, a3, a4], 64, 64).unwrap();
+        assert_eq!(batch.recursion_levels, 2);
+        assert_eq!(batch.total_toffoli_count, 16 + 32 + 16 + 32);
+        assert_eq!(batch.total_t_count, 4 * (16 + 32 + 16 + 32));
+        verify_recursive_batch(&batch, 64, 64).unwrap();
+
+        batch.total_toffoli_count = 0; // attempt conservation cheat
+        assert!(verify_recursive_batch(&batch, 64, 64).is_err());
     }
 }

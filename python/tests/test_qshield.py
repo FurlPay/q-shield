@@ -14,6 +14,7 @@ from qshield.circuit_model import (
     estimate_ecdlp_resources,
     magic_state_factory_qubits,
 )
+from qshield.benchmark_lab import aggregate_results_database
 from qshield.cli import build_report
 from qshield.posture import assess_portfolio
 from qshield.pqsb_hardening import (
@@ -106,6 +107,16 @@ class TestQShieldCircuitAndAttackModels(unittest.TestCase):
         report = build_report()
         self.assertIn("circuits", report)
         self.assertIn("on_spend_probabilities_9min", report)
+
+    def test_global_benchmark_results_database(self):
+        rep = aggregate_results_database()
+        self.assertTrue(rep.passes_n30_rule)
+        self.assertGreaterEqual(rep.min_sample_observed, 30)
+        self.assertGreater(rep.rust_benchmark_count, 20)
+        self.assertGreater(rep.cpp_benchmark_count, 20)
+        self.assertTrue(rep.welch_t_all_passed)
+        self.assertEqual(rep.lean_verified_theorems, 14)
+        self.assertEqual(rep.lean_sorry_count, 0)
 
 
 if __name__ == "__main__":

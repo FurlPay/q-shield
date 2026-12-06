@@ -1,0 +1,15 @@
+[package]
+name = "qshield-bench"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Global Benchmarking Orchestrator: N>=30 statistical distributions, circuit space-time metrics, BIP-340 Schnorr vs FIPS 203/204, recursion, and Welch t-test side-channel telemetry."
+
+[dependencies]
+qshield-zk = { path = "../qshield-zk" }
+qshield-auth = { path = "../qshield-auth" }
+qshield-qa = { path = "../qshield-qa" }
+ml-dsa = "0.1.2"
+ml-kem = { version = "0.3.4", features = ["getrandom"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"

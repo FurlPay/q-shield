@@ -4,4 +4,5 @@ members = [
     "qshield-zk",
     "qshield-auth",
     "qshield-qa",
+    "qshield-bench",
 ]
