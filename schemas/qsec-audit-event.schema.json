@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://furlpay.example/schemas/qsec-audit-event.schema.json",
+  "title": "Q-SECURITY audit event",
+  "description": "One line of the append-only hash chain written for every offensive authorization decision. The hash covers the canonical event payload including prev_hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "seq",
+    "at",
+    "actor",
+    "action",
+    "product",
+    "engagement_id",
+    "target",
+    "decision",
+    "reason",
+    "scope_token",
+    "approval_reference",
+    "prev_hash",
+    "hash"
+  ],
+  "properties": {
+    "schema_version": { "const": "qsec-audit/1.0" },
+    "seq": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "minLength": 20 },
+    "actor": { "type": "string", "minLength": 1 },
+    "action": { "type": "string", "minLength": 1 },
+    "product": { "type": "string", "minLength": 1 },
+    "engagement_id": { "type": "string" },
+    "target": { "type": "string" },
+    "decision": {
+      "enum": ["allowed", "denied", "not_implemented"]
+    },
+    "reason": { "type": "string" },
+    "scope_token": {
+      "type": "string",
+      "description": "Empty on a pre-authorization denial; otherwise the validated scope token."
+    },
+    "approval_reference": { "type": "string" },
+    "prev_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

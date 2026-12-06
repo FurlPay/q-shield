@@ -1,0 +1,31 @@
+name: Continuous Fuzzing Harness
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  continuous-fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Execute Rust 5-target adversarial fuzz campaign
+        run: |
+          cargo run --manifest-path crates/Cargo.toml --release -p qshield-fuzz -- --seed 20261206 --iters 5000 --out results/fuzzing/rust_fuzz_report.json
+      - name: Run Python fuzz suite orchestrator
+        run: python3 fuzz/run_fuzz_suite.py
+      - name: Upload fuzz report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-reports
+          path: results/fuzzing/

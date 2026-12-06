@@ -1,0 +1,42 @@
+{
+  "programme": "FurlPay Q-SHIELD Phase 2.1 Continuous Security Verification",
+  "overall_status": "PASS",
+  "lean": {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "theorem_count_source": 22,
+    "audited_theorems": 17,
+    "sorry_count": 0,
+    "vector_0_canonical_hex": "170000004655524c5041592d51534849454c442d415554482d563100000000000000000b0000007661756c742d616c70686101000000000000000000000000000000080000006274632d70326d72080000006263317a74657374a086010000000000",
+    "vector_0_digest_hex": "be800dbebd0aa9bb036309f94664af3f5887b605348821afc18eb64d6ca0dc5b"
+  },
+  "rust_fuzzing": {
+    "total_iterations": 10000,
+    "invariant_violations": 0,
+    "targets": [
+      "withdrawal_intent",
+      "serialization",
+      "signatures",
+      "bitcoin_script",
+      "zk_verifier"
+    ]
+  },
+  "cpp20_sanitizers": {
+    "flags": "-O1 -g -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined",
+    "passed": true
+  },
+  "pytest_summary": "============================= 18 passed in 39.57s =============================",
+  "regression_guard": {
+    "rust_json": "results/rust_benchmarks.json",
+    "benchmark_rows_checked": 29,
+    "side_channel_checks": 2,
+    "all_n30_passed": true,
+    "welch_t_passed": true,
+    "failures": [],
+    "status": "PASS"
+  },
+  "pii_scan": {
+    "files_scanned": 77,
+    "hits": [],
+    "clean": true
+  }
+}

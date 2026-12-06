@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-evidence-manifest.schema.json",
+  "title": "Q-SECURITY evidence manifest",
+  "description": "Digest index for sealed evidence bundles. Each manifest digest is SHA-256 over the canonical bundle contents; verification is performed by qsec-evidence.",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "bundles"],
+  "properties": {
+    "schema_version": { "const": "qsec-evidence-manifest/1.0" },
+    "generated_at": { "type": "string" },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["finding_id", "manifest_sha256", "items"],
+        "properties": {
+          "finding_id": { "type": "string", "minLength": 1 },
+          "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

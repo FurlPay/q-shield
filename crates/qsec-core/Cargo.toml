@@ -1,0 +1,11 @@
+[package]
+name = "qsec-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Q-SECURITY shared domain types, deterministic identifiers, timestamps and redaction primitives."
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.10.9"
+thiserror = "2.0.21"

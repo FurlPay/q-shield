@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-validation-report.schema.json",
+  "title": "Q-SECURITY deterministic validation report",
+  "description": "Sealed record of one evidence-validation decision. The same finding, target, validator and timestamp always produce a byte-identical report; record_sha256 covers every other field.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "finding_id",
+    "case_id",
+    "product",
+    "validator",
+    "validated_at",
+    "target",
+    "passed",
+    "outcomes",
+    "record_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "qsec-validation/1.0" },
+    "report_id": { "type": "string", "pattern": "^QVAL-[0-9A-F]{20}$" },
+    "finding_id": { "type": "string", "minLength": 3 },
+    "case_id": { "type": "string" },
+    "product": {
+      "enum": ["q-shield", "q-threat", "q-attack", "q-break", "q-expose", "q-unshield", "q-breach"]
+    },
+    "validator": { "type": "string", "minLength": 1 },
+    "validated_at": { "type": "string", "format": "date-time" },
+    "target": { "$ref": "#/$defs/lifecycle_state" },
+    "passed": { "type": "boolean" },
+    "outcomes": {
+      "type": "array",
+      "minItems": 17,
+      "maxItems": 17,
+      "items": {
+        "type": "object",
+        "required": ["rule", "status", "detail"],
+        "properties": {
+          "rule": { "$ref": "#/$defs/rule_id" },
+          "status": { "enum": ["passed", "failed", "not_applicable"] },
+          "detail": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "record_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "lifecycle_state": {
+      "enum": [
+        "DISCOVERED",
+        "EVIDENCE_COLLECTED",
+        "VALIDATED",
+        "DEMONSTRATED",
+        "REMEDIATED",
+        "REJECTED"
+      ]
+    },
+    "rule_id": {
+      "enum": [
+        "evidence_present",
+        "case_binding",
+        "case_integrity",
+        "evidence_integrity",
+        "evidence_binding",
+        "provenance_complete",
+        "independent_origin",
+        "evidence_freshness",
+        "finding_consistency",
+        "severity_escalation",
+        "quantum_escalation",
+        "validator_independence",
+        "lifecycle_precondition",
+        "reproduction_reference",
+        "verification_reference",
+        "remediation_reference",
+        "decision_reason"
+      ]
+    }
+  }
+}

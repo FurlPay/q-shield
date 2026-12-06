@@ -1,0 +1,20 @@
+[package]
+name = "qsec-validation"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Deterministic, independent evidence validation and lifecycle enforcement for Q-SECURITY."
+
+[dependencies]
+qsec-audit = { path = "../qsec-audit" }
+qsec-core = { path = "../qsec-core" }
+qsec-evidence = { path = "../qsec-evidence" }
+qsec-findings = { path = "../qsec-findings" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+qsec-orchestrator = { path = "../qsec-orchestrator" }
+qshield-crypto = { path = "../qshield-crypto" }

@@ -118,7 +118,7 @@ class TestQShieldCircuitAndAttackModels(unittest.TestCase):
         self.assertGreater(rep.rust_benchmark_count, 20)
         self.assertGreater(rep.cpp_benchmark_count, 20)
         self.assertTrue(rep.welch_t_all_passed)
-        self.assertEqual(rep.lean_verified_theorems, 17)
+        self.assertEqual(rep.lean_verified_theorems, 22)
         self.assertEqual(rep.lean_sorry_count, 0)
 
         self.assertAlmostEqual(pqsb_segwit_ways_log2(79, 9, 4), 55.33, delta=0.05)

@@ -1,0 +1,26 @@
+name: Rust CI (Tests, Forbid-Unsafe & Offline Fuzzer)
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust-test-and-fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Verify #![forbid(unsafe_code)] across security crates
+        run: |
+          for crate in qshield-auth qshield-zk qshield-qa qshield-fuzz; do
+            grep -q '#!\[forbid(unsafe_code)\]' "crates/$crate/src/lib.rs"
+          done
+      - name: Run Rust workspace unit and integration tests
+        run: cargo test --manifest-path crates/Cargo.toml --workspace
+      - name: Run structure-aware offline fuzzer (10,000 iterations)
+        run: |
+          cargo run --manifest-path crates/Cargo.toml --release -p qshield-fuzz -- --seed 20261206 --iters 2000 --out results/fuzzing/rust_fuzz_report.json

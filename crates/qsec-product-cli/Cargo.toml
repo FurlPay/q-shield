@@ -1,0 +1,38 @@
+[package]
+name = "qsec-product-cli"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Per-product command-line interfaces for Q-THREAT, Q-EXPOSE, Q-BREAK, Q-ATTACK, Q-UNSHIELD and Q-BREACH."
+
+[dependencies]
+qsec-audit = { path = "../qsec-audit" }
+qsec-core = { path = "../qsec-core" }
+qsec-products = { path = "../qsec-products" }
+qsec-scope = { path = "../qsec-scope" }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+
+[[bin]]
+name = "q-threat"
+path = "src/bin/q-threat.rs"
+
+[[bin]]
+name = "q-expose"
+path = "src/bin/q-expose.rs"
+
+[[bin]]
+name = "q-break"
+path = "src/bin/q-break.rs"
+
+[[bin]]
+name = "q-attack"
+path = "src/bin/q-attack.rs"
+
+[[bin]]
+name = "q-unshield"
+path = "src/bin/q-unshield.rs"
+
+[[bin]]
+name = "q-breach"
+path = "src/bin/q-breach.rs"

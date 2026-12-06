@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "qsec-defensive-default",
+  "description": "Default defensive policy: read-only inventory, evidence-backed confirmation, high-severity release gate.",
+  "mode": "defensive",
+  "allowed_products": [
+    "q-shield",
+    "q-threat",
+    "q-expose",
+    "q-break"
+  ],
+  "fail_on": "high",
+  "alert_min_severity": "high",
+  "require_scope": false,
+  "require_evidence_for_confirmation": true,
+  "block_present_day_exploitable": true
+}

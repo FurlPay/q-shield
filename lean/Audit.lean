@@ -13,3 +13,8 @@ import QShield
 #print axioms QShield.ScriptStack.pick_past_comms_not_commit20
 #print axioms QShield.ScriptStack.roll_past_comms_not_commit20
 #print axioms QShield.ScriptStack.hashChain_no_backward_opening
+#print axioms QShield.Conformance.decodeLE_encodeLE
+#print axioms QShield.Conformance.decodeChunkLE_encodeChunkLE
+#print axioms QShield.Conformance.decodeIntentLE_encodeIntentLE
+#print axioms QShield.Conformance.encodeIntentLE_injective
+#eval IO.println s!"CONFORMANCE_VECTOR_0_HEX={QShield.Conformance.referenceConformanceHex}"

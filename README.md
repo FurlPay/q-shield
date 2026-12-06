@@ -67,7 +67,13 @@ python -m qshield.cli
 - [Measured Benchmarks & Formal Audit](./docs/BENCHMARKS.md)
 - [Implementation Plan](./IMPLEMENTATION_PLAN.md)
 - [Strategy & State-of-the-Art Gap Analysis](./docs/STRATEGY_AND_GAP_ANALYSIS.md)
+- [Benchmark Report](./docs/BENCHMARKS.md)
+- [Global Benchmarking Programme](./docs/GLOBAL_BENCHMARKING_PROGRAMME.md)
+- [Gap Analysis & Strategy](./docs/STRATEGY_AND_GAP_ANALYSIS.md)
+- [Phase 2.1 Security & Verification Report](./docs/PHASE_2_VERIFICATION.md)
 - [Global Results Dataset (JSON / CSV)](./results/benchmarks_summary.csv)
+- [Formal Conformance & Invariant Registry](./formal/invariant_registry/invariants.json)
+- [Continuous Fuzzing & Differential Security Suites](./fuzz/README.md)
 - [Research Reports](./docs/research-reports):
   - [Six-Programme Research Charter (2026)](./docs/research-reports/FurlPay_QSHIELD_Six_Programme_Research_Charter_2026.md)
   - [ECC & `libsecp256k1 v0.8.0` 12-Phase Baseline](./docs/research-reports/FurlPay_ECC_Security_Research_Report_2026.md)

@@ -17,6 +17,11 @@ Cargo.lock
 native-bench/pqc_bench
 cpp/qshield_cpp
 cpp/qshield_bench
+cpp/qshield_diff
+cpp/qshield_san
+cpp/qshield_tsan
+cpp/qshield_pqsb_opt
+*.wal.jsonl
 
 # Python
 __pycache__/
@@ -30,3 +35,11 @@ __pycache__/
 *.secret.json
 .env
 .DS_Store
+
+# Q-SHIELD generated scan output, findings and audit logs.
+# Reproducible artifacts that may embed local operational paths.
+qshield-data/
+*.sarif
+
+# Generated evaluation and benchmark output. Tracked results files stay tracked.
+reports/generated/

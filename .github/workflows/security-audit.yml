@@ -1,0 +1,33 @@
+name: Security Audit & Cross-Language Differential Verification
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install C++20/OpenSSL & Elan Lean v4.35.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make libssl-dev openssl
+          python -m pip install pytest
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4, Rust release binaries & C++20 sanitizer binary
+        run: |
+          (cd lean && elan run leanprover/lean4:v4.35.0 lake build)
+          cargo build --manifest-path crates/Cargo.toml --release -p qshield-fuzz
+          make -C cpp qshield_diff qshield_san
+      - name: Run Differential, Concurrency, Recovery & Adversarial suites
+        env:
+          PYTHONPATH: ${{ github.workspace }}/python
+        run: pytest -v tests/differential tests/concurrency tests/recovery tests/adversarial
