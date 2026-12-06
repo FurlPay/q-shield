@@ -1,0 +1,25 @@
+name: Benchmark & Statistical Regression Gate
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  benchmark-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install C++20 & OpenSSL headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make libssl-dev
+      - name: Verify live Rust benchmark execution & statistical guard
+        run: |
+          cargo run --manifest-path crates/Cargo.toml --release -p qshield-bench
+          PYTHONPATH=${{ github.workspace }}/python python3 python/qshield/regression_guard.py --rust-json results/rust_benchmarks.json

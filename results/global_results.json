@@ -28,7 +28,7 @@
   },
   "formal_verification": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "verified_theorems": 17,
+    "verified_theorems": 22,
     "sorry_count": 0
   },
   "circuit_profiles": [

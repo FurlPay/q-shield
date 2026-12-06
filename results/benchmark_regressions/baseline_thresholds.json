@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.1",
+  "min_samples_required": 30,
+  "welch_t_abs_limit": 4.5,
+  "note": "Exact byte counts are strict protocol invariants; upper median latency ceilings accommodate shared CI runners while catching order-of-magnitude algorithmic regressions.",
+  "expected_benchmarks": [
+    {
+      "division": "Q-SHIELD-CIRCUIT",
+      "benchmark": "Reversible Cuccaro 64b Sim",
+      "operation": "execute_trace",
+      "exact_sig_or_proof_bytes": 384,
+      "max_ci_median_us": 5000.0
+    },
+    {
+      "division": "Q-SHIELD-ZK",
+      "benchmark": "KoalaBear+SHA256 64b Adder",
+      "operation": "prove",
+      "exact_sig_or_proof_bytes": 24859,
+      "max_ci_median_us": 25000.0
+    },
+    {
+      "division": "Q-SHIELD-ZK",
+      "benchmark": "KoalaBear+SHA256 64b Adder",
+      "operation": "verify",
+      "exact_sig_or_proof_bytes": 24859,
+      "max_ci_median_us": 10000.0
+    },
+    {
+      "division": "Q-SHIELD-FIN",
+      "benchmark": "ML-DSA-65+Merkle-WOTS+ (H=8)",
+      "operation": "verify_and_apply",
+      "exact_sig_or_proof_bytes": 5709,
+      "max_ci_median_us": 10000.0
+    }
+  ]
+}

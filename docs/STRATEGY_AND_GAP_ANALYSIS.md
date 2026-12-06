@@ -42,5 +42,17 @@ NIST standardized `ML-DSA` (FIPS 204) and `SLH-DSA` (FIPS 205), Ethereum built `
 
 ### FurlPay Q-SHIELD Counter-Design (`crates/qshield-auth` + `cpp/` + `lean/QShield/` + `pqsb_hardening.py`)
 - **Dual-Defense Authorization:** Fuses **FIPS 204 `ML-DSA-65`** with **stateful SHA-256 `Merkle-WOTS+`** (`HybridCombiner.lean` AND-combiner + `ReplayMonotonicity.lean` enforcing strict single-use index bounds) alongside `OpenSSL 3.5.5` C11/C++20 `ECDSA + ML-DSA-65` and `X25519MLKEM768` benchmarks.
-- **Machine-Checked Script Stack & Replay Proofs:** Closes `PQSB`'s missing stack semantics (`ScriptStack.lean`) and verifies length-prefixed multi-chain domain separation (`DomainSeparation.lean`) in `Lean 4.35.0` with **zero `sorry`s and standard axioms only**.
-- **PQSB Parameter & Resume Remediation:** `crates/qshield-qa` and `python/qshield/pqsb_hardening.py` enforce `F-01` capacity/sunset checks (`audit_pqsb_profile`), monotonic `ResumeScanCursor` replacing `--max-hits 1`, `run_spawn_safe_workers` eliminating `fork` hazards (`F-05`), and `BIP-360` P2MR vs P2TR script safety comparison.
+- **Machine-Checked Script Stack & Replay Proofs:** Closes `PQSB`'s missing stack semantics (`ScriptStack.lean`) and verifies length-prefixed multi-chain domain separation (`DomainSeparation.lean` + `Conformance.lean`) in `Lean 4.35.0` with **22 zero-`sorry` theorems and standard axioms only**.
+- **PQSB Parameter & Resume Remediation:** `crates/qshield-qa` and `python/qshield/pqsb_hardening.py` enforce `F-01` capacity/sunset/combinatorics checks (`audit_pqsb_profile`, `try_pqsb_segwit_ways_log2`), monotonic `ResumeScanCursor` replacing `--max-hits 1`, `run_spawn_safe_workers` eliminating `fork` hazards (`F-05`), and `BIP-360` P2MR vs P2TR script safety comparison.
+- **Lean 4.35.0 & Continuous Verification Scope:** Core Q-SHIELD mathematical proofs cover domain separation, hybrid combiners, OTS monotonicity, stack bounds, and little-endian canonical wire framing (`Conformance.lean`); side-channel hardware measurements, external zkVM guest RISC-V instruction completeness (`SP1`), and CUDA search kernels remain outside the verified Lean trusted computing base.
+
+---
+
+## 3. Literature & Standards Precision Notes (Phase 2.1 Audit Clarifications)
+
+1. **Quantum Factoring & Discrete-Log Preprints (Distinct Citations):** *Pinnacle* (low-overhead QLDPC quantum architecture paper, `arXiv:2602.11457`) and **Cain et al.** (*Factoring & ECDLP on reconfigurable neutral-atom arrays*, `arXiv:2603.28627`) are separate preprints and are never conflated in Q-SHIELD resource models.
+2. **Chrome Quantum-Readiness Root Store Action (March 15, 2027):** Google Chrome's announced March 15, 2027 distrust date for `P-256` keys specifically targets **Certification Authority (CA) keys in certificate chains** (root and intermediate CA signatures), not a blanket ban on all TLS leaf keys.
+3. **`FIPS 206` (`FN-DSA` / FALCON) Standard Status:** Unlike finalized **FIPS 203** (`ML-KEM`), **FIPS 204** (`ML-DSA`), and **FIPS 205** (`SLH-DSA`), **FIPS 206 (`FN-DSA`) remains a draft/pending standard** awaiting final publication; therefore Q-SHIELD's production hybrid authorization defaults strictly to finalized **FIPS 204 (`ML-DSA-65`) + FIPS 203 (`ML-KEM-768`) + SHA-256 `Merkle-WOTS+`**.
+4. **External Baseline Policy:** Literature metrics (e.g., Succinct `SP1 Hypercube`, Google Quantum AI `arXiv:2603.28846`, Espresso `PQSB` RTX 5090 / M3 measurements, NIST PQC references) remain attributed to their primary sources alongside locally executable calibrations rather than simulated or fabricated numbers.
+
+See [PHASE_2_VERIFICATION.md](./PHASE_2_VERIFICATION.md) for Phase 2.1 continuous verification, WAL crash recovery, C++20 ASan/UBSan sanitizers, fuzzing bug captures, and 4-language differential conformance results.

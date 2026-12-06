@@ -168,7 +168,11 @@ PQSB_SCRIPT_LAYOUTS: dict[str, PqsbScriptLayout] = {
 
 def pqsb_segwit_ways_log2(n_comms: int, h_positions: int, c_pins: int) -> float:
     """Computes log2(W) = sum log2(N-3i+2) + sum log2(N-c-l+1) per PQSB Sec 6.3."""
-    if not (0 <= c_pins <= h_positions and n_comms > h_positions + c_pins):
+    if not (
+        0 <= c_pins <= h_positions
+        and n_comms > h_positions + c_pins
+        and (n_comms + 2) > 3 * c_pins
+    ):
         raise ValueError("invalid PQSB SegWit pool parameters")
     log2_w = 0.0
     for i in range(1, c_pins + 1):

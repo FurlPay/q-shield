@@ -240,22 +240,38 @@ impl ResumeScanCursor {
     }
 }
 
-/// Exact PQSB SegWit pool-assignment count W = prod_{i=1..c} (N-3i+2) * prod_{l=c+1..h} (N-c-l+1)
-/// per Espresso Systems (Dec 2026) Section 6.3 & 6.4.
-pub fn pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> f64 {
-    assert!(c_pins <= h_positions && n_comms > h_positions + c_pins);
+/// Checked non-panicking PQSB SegWit pool-assignment count `log2(W)` per Espresso Systems Sec 6.3-6.4.
+/// Returns `None` if parameters violate collision/pinning positivity (`N + 2 <= 3*c` or `N <= h + c`).
+pub fn try_pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> Option<f64> {
+    if c_pins > h_positions
+        || n_comms <= h_positions.saturating_add(c_pins)
+        || n_comms.saturating_add(2) <= c_pins.saturating_mul(3)
+    {
+        return None;
+    }
     let mut log2_w = 0.0_f64;
     for i in 1..=c_pins {
         let term = (n_comms as f64) - 3.0 * (i as f64) + 2.0;
-        assert!(term > 0.0);
+        if term <= 0.0 {
+            return None;
+        }
         log2_w += term.log2();
     }
     for l in (c_pins + 1)..=h_positions {
         let term = (n_comms as f64) - (c_pins as f64) - (l as f64) + 1.0;
-        assert!(term > 0.0);
+        if term <= 0.0 {
+            return None;
+        }
         log2_w += term.log2();
     }
-    log2_w
+    Some(log2_w)
+}
+
+/// Exact PQSB SegWit pool-assignment count W = prod_{i=1..c} (N-3i+2) * prod_{l=c+1..h} (N-c-l+1)
+/// per Espresso Systems (Dec 2026) Section 6.3 & 6.4.
+pub fn pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> f64 {
+    try_pqsb_segwit_ways_log2(n_comms, h_positions, c_pins)
+        .expect("invalid PQSB SegWit pool combinatorics: require c <= h, N > h + c, N + 2 > 3*c")
 }
 
 /// Mining-reward forgery opportunity cost per Espresso Systems (Dec 2026) Section 8.3.
@@ -352,6 +368,8 @@ mod tests {
         // PQSB Section 6.4 exact W counts & Section 8.3 mining-reward forgery costs
         assert!((pqsb_segwit_ways_log2(79, 9, 4) - 55.33).abs() < 0.05);
         assert!((pqsb_segwit_ways_log2(110, 8, 4) - 53.43).abs() < 0.05);
+        // Fuzz-discovered combinatorics boundary: 23 > 11 + 11 yet 23 - 3*11 + 2 <= 0
+        assert!(try_pqsb_segwit_ways_log2(23, 11, 11).is_none());
         let econ91 = pqsb_forgery_economics(91.42, 79.04, 3.125);
         assert!((econ91.equivalent_bitcoin_blocks - 10660.0).abs() < 500.0);
         assert!(econ91.subsidy_cost_btc > 30_000.0);

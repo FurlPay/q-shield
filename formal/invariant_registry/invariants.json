@@ -1,0 +1,94 @@
+{
+  "schema_version": "2.1",
+  "programme": "FurlPay Q-SHIELD Phase 2.1 Security & Conformance Registry",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "invariants": [
+    {
+      "id": "INV-01",
+      "domain": "Domain Separation & Injectivity",
+      "lean_theorems": [
+        "QShield.DomainSeparation.decode_encodeIntent",
+        "QShield.DomainSeparation.encodeIntent_injective",
+        "QShield.Conformance.decodeIntentLE_encodeIntentLE",
+        "QShield.Conformance.encodeIntentLE_injective"
+      ],
+      "rust_enforcement": "crates/qshield-auth/src/lib.rs :: WithdrawalIntent::{canonical_bytes, digest}",
+      "cpp_enforcement": "cpp/qshield_diff.cpp :: WithdrawalIntent::{canonical_bytes, intent_digest}",
+      "python_enforcement": "python/qshield/canonical.py :: WithdrawalIntent::{canonical_bytes, digest}",
+      "verification_tests": [
+        "tests/differential/test_cross_lang_differential.py",
+        "crates/qshield-fuzz :: fuzz_withdrawal_intent"
+      ]
+    },
+    {
+      "id": "INV-02",
+      "domain": "AND-Combiner Dual-PQ Signature Unforgeability",
+      "lean_theorems": [
+        "QShield.HybridCombiner.composite_forgery_implies_both",
+        "QShield.HybridCombiner.finite_win_count_le_min"
+      ],
+      "rust_enforcement": "crates/qshield-auth/src/lib.rs :: HybridVaultPolicy::verify_and_apply",
+      "cpp_enforcement": "cpp/qshield_diff.cpp :: verify_sig_negative_suite",
+      "verification_tests": [
+        "crates/qshield-auth :: and_combiner_rejects_if_either_mldsa_or_wots_fails",
+        "crates/qshield-fuzz :: fuzz_signatures"
+      ]
+    },
+    {
+      "id": "INV-03",
+      "domain": "Atomic Single-Use WOTS+ Leaf & Monotonic Replay Lock",
+      "lean_theorems": [
+        "QShield.ReplayMonotonicity.applyTx_preserves_valid",
+        "QShield.ReplayMonotonicity.applyTx_strict_monotonicity",
+        "QShield.ReplayMonotonicity.tx_cannot_replay_immediately",
+        "QShield.ReplayMonotonicity.sequential_ots_leaves_distinct"
+      ],
+      "rust_enforcement": "crates/qshield-auth/src/lib.rs :: MerkleOtsSigner::sign_leaf(&mut self) + consumed_leaves",
+      "verification_tests": [
+        "crates/qshield-auth/tests/phase2_security.rs :: ots_single_use_enforced_at_signer_boundary",
+        "crates/qshield-auth/tests/phase2_security.rs :: concurrent_multithread_vault_never_reuses_ots_leaf"
+      ]
+    },
+    {
+      "id": "INV-04",
+      "domain": "Crash-Safe WAL Reservation & Leaf Quarantine",
+      "lean_theorems": [
+        "QShield.ReplayMonotonicity.applyTx_preserves_valid"
+      ],
+      "rust_enforcement": "crates/qshield-auth/src/persistent.rs :: PersistentHybridVault::open_or_create + authorize_withdrawal_durable",
+      "verification_tests": [
+        "crates/qshield-auth/tests/phase2_security.rs :: crash_recovery_quarantines_uncommitted_ots_leaf_permanently",
+        "tests/recovery/test_crash_recovery.py"
+      ]
+    },
+    {
+      "id": "INV-05",
+      "domain": "Zero-Unsafeness & KoalaBear Non-Clifford ZK Soundness",
+      "lean_theorems": [],
+      "rust_enforcement": "crates/qshield-zk/src/lib.rs :: #![forbid(unsafe_code)], KoalaBear::checked, verify_attestation, verify_recursive_batch",
+      "verification_tests": [
+        "crates/qshield-zk :: rejects_trail_of_bits_zero_toffoli_forgery",
+        "crates/qshield-zk :: rejects_koalabear_wraparound_and_metadata_forgeries",
+        "crates/qshield-fuzz :: fuzz_zk_verifier",
+        "tests/adversarial/test_zk_forgeries.py"
+      ]
+    },
+    {
+      "id": "INV-06",
+      "domain": "Bitcoin Script Stack & PQSB Combinatorial Parameter Safety",
+      "lean_theorems": [
+        "QShield.ScriptStack.clampedIdx_bounded",
+        "QShield.ScriptStack.opRoll_preserves_length",
+        "QShield.ScriptStack.pick_past_comms_not_commit20",
+        "QShield.ScriptStack.roll_past_comms_not_commit20",
+        "QShield.ScriptStack.hashChain_no_backward_opening"
+      ],
+      "rust_enforcement": "crates/qshield-qa/src/lib.rs :: try_pqsb_segwit_ways_log2, audit_pqsb_profile",
+      "python_enforcement": "python/qshield/pqsb_hardening.py :: pqsb_segwit_ways_log2, audit_pqsb_profile",
+      "verification_tests": [
+        "crates/qshield-fuzz :: fuzz_bitcoin_script",
+        "python/tests/test_qshield.py"
+      ]
+    }
+  ]
+}
