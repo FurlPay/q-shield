@@ -85,11 +85,11 @@ Measured across **`24` benchmarks** (`g++ -O3 -std=c++20 -Wall -Wextra -Werror`,
 
 ## 3. Lean `4.35.0` Formal Verification Audit (`lean/Audit.lean`)
 
-- **Compiled source theorems across `lean/QShield/*.lean`:** `14` (`0` `sorry`s), with `11` top-level theorems explicitly audited in `Audit.lean` under standard axioms only (`[propext]` and `[propext, Quot.sound]`):
+- **Compiled source theorems across `lean/QShield/*.lean`:** `17` (`0` `sorry`s), with `13` top-level theorems explicitly audited in `Audit.lean` under standard axioms only (`[]`, `[propext]`, and `[propext, Quot.sound]`):
   - `QShield.DomainSeparation.{decode_encodeIntent, encodeIntent_injective}`
   - `QShield.HybridCombiner.{composite_forgery_implies_both, finite_win_count_le_min}`
   - `QShield.ReplayMonotonicity.{applyTx_preserves_valid, applyTx_strict_monotonicity, tx_cannot_replay_immediately, sequential_ots_leaves_distinct}`
-  - `QShield.ScriptStack.{clampedIdx_bounded, opRoll_preserves_length, pick_past_comms_not_commit20}`
+  - `QShield.ScriptStack.{clampedIdx_bounded, opRoll_preserves_length, pick_past_comms_not_commit20, roll_past_comms_not_commit20, hashChain_no_backward_opening}`
 
 ---
 

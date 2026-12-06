@@ -18,9 +18,12 @@ from qshield.benchmark_lab import aggregate_results_database
 from qshield.cli import build_report
 from qshield.posture import assess_portfolio
 from qshield.pqsb_hardening import (
+    PQSB_SCRIPT_LAYOUTS,
     ResumeScanCursor,
     audit_pqsb_profile,
     compare_bip360_script_safety,
+    pqsb_forgery_mining_cost,
+    pqsb_segwit_ways_log2,
     run_spawn_safe_workers,
 )
 
@@ -115,8 +118,15 @@ class TestQShieldCircuitAndAttackModels(unittest.TestCase):
         self.assertGreater(rep.rust_benchmark_count, 20)
         self.assertGreater(rep.cpp_benchmark_count, 20)
         self.assertTrue(rep.welch_t_all_passed)
-        self.assertEqual(rep.lean_verified_theorems, 14)
+        self.assertEqual(rep.lean_verified_theorems, 17)
         self.assertEqual(rep.lean_sorry_count, 0)
+
+        self.assertAlmostEqual(pqsb_segwit_ways_log2(79, 9, 4), 55.33, delta=0.05)
+        self.assertAlmostEqual(pqsb_segwit_ways_log2(110, 8, 4), 53.43, delta=0.05)
+        self.assertEqual(PQSB_SCRIPT_LAYOUTS["segwit_91"].mainnet_block, 978_653)
+        econ = pqsb_forgery_mining_cost(91.42)
+        self.assertGreater(econ["subsidy_cost_btc"], 30_000.0)
+        self.assertAlmostEqual(econ["grover_serial_depth_bits"], 45.71, delta=0.01)
 
 
 if __name__ == "__main__":

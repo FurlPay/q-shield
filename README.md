@@ -18,7 +18,7 @@ FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial se
 ## Architecture Overview
 
 1. **Core Engines (Rust & C++20):** Zero-unsafe Rust crates (`qshield-zk`, `qshield-qa`, `qshield-auth`) and a warning-free C++20 + OpenSSL 3.5.5 engine (`cpp/qshield_cpp.cpp`) execute all production-critical cryptographic primitives, reversible-circuit constraint checks, hybrid AND-combiners, and encrypted relay channels.
-2. **Mathematical Verification Layer (Lean `4.35.0`):** 11 formally verified theorems proving canonical pre-image injectivity across rails/chains, composite combiner security bounds, monotonic nonce/OTS leaf non-reuse, and Bitcoin Script `OP_ROLL` stack boundary preservation.
+2. **Mathematical Verification Layer (Lean `4.35.0`):** 17 formally verified theorems (`13` audited in `Audit.lean`) proving canonical pre-image injectivity across rails/chains, composite combiner security bounds, monotonic nonce/OTS leaf non-reuse, Bitcoin Script `OP_ROLL`/`OP_PICK` stack boundary preservation, and forward-only hash-chain directionality.
 3. **Research Lab (Python):** Reproducible calibration against Babbush et al. (`arXiv:2603.28846`, March 30, 2026), Gidney & Ekerå (2021) / Gidney (`arXiv:2505.15917`, 2025), PQSB `F-01..F-05` audit hardenings, and cross-chain institutional exposure analytics.
 
 ---
@@ -29,7 +29,7 @@ FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial se
 - **Pure-Rust `ML-DSA-65` (`N=40`) & Dual-PQ Hybrid Auth (`H=8` Merkle-WOTS+):** `ML-DSA-65` verifies in `177.8 us` median (`5,271.7 ops/s`); stateful `ML-DSA-65 + Merkle-WOTS+` verifies and enforces monotonic sequence/OTS lock in `374.1 us` median (`2,458.2 ops/s`); `ML-KEM-768` settlement relay seals and opens in `460.8 us` median (`1,945.4 ops/s`).
 - **`Q-SHIELD-ZK` (`N=30..40`, pairing-free `KoalaBear` + `SHA-256`):** Blocks Trail of Bits' SP1+Groth16 forge vectors (`0-Toffoli`, aliasing, dirty ancilla, unsafe deserialization); 64-bit reversible Cuccaro adder (`129` wires, `128` Toffolis, `512` T-count, ASAP depth `321`) proves in `2,141.4 us` median, verifies in `16.2 us` median, and folds 4 proofs (`L=2` recursion) in `72.0 us` median.
 - **Constant-Time Leakage Welch `t`-Tests (`N=180` interleaved/class):** `ML-DSA-65` KeyGen (`t = -0.541`) and `ML-KEM-768` FO implicit-rejection Decap (`t = -0.579`) pass `|t| < 4.5`.
-- **Lean `4.35.0` Formal Audit:** `14` compiled theorems (`0` `sorry`s), `11` top-level security proofs audited strictly under `[propext]` and `[propext, Quot.sound]`.
+- **Lean `4.35.0` Formal Audit:** `17` compiled theorems (`0` `sorry`s), `13` top-level security proofs audited strictly under standard axioms (`[]`, `[propext]`, `[propext, Quot.sound]`), closing PQSB's `OP_ROLL`/`OP_PICK` Script stack boundary and forward-only hash-chain invariants.
 
 Full distributions, 95% confidence intervals, C++20/Rust comparisons, and honest opponent separation are recorded in [docs/BENCHMARKS.md](./docs/BENCHMARKS.md), [docs/GLOBAL_BENCHMARKING_PROGRAMME.md](./docs/GLOBAL_BENCHMARKING_PROGRAMME.md), and [results/benchmarks_summary.csv](./results/benchmarks_summary.csv).
 

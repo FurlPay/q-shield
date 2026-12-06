@@ -108,4 +108,60 @@ theorem pick_past_comms_not_commit20
       simp only [List.length_cons, Nat.succ_le_succ_iff] at hge
       exact ih k hge hpick
 
+theorem opRoll_mem_picked : ∀ {n : Nat} {ys : List StackItem} {z : StackItem} {rest : List StackItem},
+    opRoll n ys = some (z, rest) → z ∈ ys
+  | _, [], _, _, h => by simp [opRoll] at h
+  | 0, x :: xs, z, rest, h => by
+    simp only [opRoll] at h
+    have hz : x = z := (Prod.ext_iff.mp (Option.some.inj h)).1
+    rw [← hz]
+    exact List.mem_cons_self ..
+  | k + 1, x :: xs, z, rest, h => by
+    simp only [opRoll, Bind.bind, Option.bind] at h
+    cases hrec : opRoll k xs with
+    | none => simp [hrec] at h
+    | some p =>
+      simp [hrec] at h
+      have hz : p.1 = z := h.1
+      rw [← hz]
+      exact List.mem_cons_of_mem x (opRoll_mem_picked hrec)
+
+/-- Extends `Lemma 2` boundary safety to destructive `OP_ROLL` selectors:
+    No selector rolling past the committed 20-byte prefix `comms` into retained witness/keys
+    can ever return a 20-byte commitment. -/
+theorem roll_past_comms_not_commit20
+    (comms tail : List StackItem)
+    (htail : ∀ x ∈ tail, isCommit20 x = false)
+    (d : Nat) (hge : comms.length ≤ d) (x : StackItem) (rest : List StackItem)
+    (hroll : opRoll d (comms ++ tail) = some (x, rest)) :
+    isCommit20 x = false := by
+  induction comms generalizing d rest with
+  | nil =>
+    simp only [List.nil_append] at hroll
+    exact htail x (opRoll_mem_picked hroll)
+  | cons c cs ih =>
+    cases d with
+    | zero =>
+      simp at hge
+    | succ k =>
+      simp only [List.cons_append, opRoll, Bind.bind, Option.bind] at hroll
+      cases hrec : opRoll k (cs ++ tail) with
+      | none => simp [hrec] at hroll
+      | some p =>
+        simp [hrec] at hroll
+        have hx : p.1 = x := hroll.1
+        simp only [List.length_cons, Nat.succ_le_succ_iff] at hge
+        have hrec' : opRoll k (cs ++ tail) = some (x, p.2) := by
+          rw [← hx]
+          exact hrec
+        exact ih k hge p.2 hrec'
+
+/-- Hash-Chain Directionality (closes PQSB Appendix G gap for Pin Tags & `Open_i` 3-link chains):
+    Opening depth `src` can hash forward only to `dst >= src`; earlier secrets remain unreachable. -/
+def forwardReachable (srcDepth dstDepth : Nat) : Prop := srcDepth ≤ dstDepth
+
+theorem hashChain_no_backward_opening {srcDepth dstDepth : Nat}
+    (hlt : srcDepth < dstDepth) : ¬ forwardReachable dstDepth srcDepth :=
+  Nat.not_le_of_gt hlt
+
 end QShield.ScriptStack

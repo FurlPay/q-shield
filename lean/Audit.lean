@@ -11,3 +11,5 @@ import QShield
 #print axioms QShield.ScriptStack.clampedIdx_bounded
 #print axioms QShield.ScriptStack.opRoll_preserves_length
 #print axioms QShield.ScriptStack.pick_past_comms_not_commit20
+#print axioms QShield.ScriptStack.roll_past_comms_not_commit20
+#print axioms QShield.ScriptStack.hashChain_no_backward_opening

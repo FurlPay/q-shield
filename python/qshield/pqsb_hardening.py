@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+import math
 import multiprocessing
 from typing import Callable, TypeVar
 
@@ -144,3 +145,49 @@ def compare_bip360_script_safety() -> list[Bip360Comparison]:
             security_assessment="MITIGATED AT REST: Removes vulnerable Taproot key-path spend; pair with PQ opcodes",
         ),
     ]
+
+
+@dataclass(frozen=True)
+class PqsbScriptLayout:
+    profile_id: str
+    params: tuple[int, int, int]
+    target_bits: float
+    script_bytes: int
+    counted_ops: int
+    mainnet_block: int | None
+    at_rest_security_bits: float
+
+
+PQSB_SCRIPT_LAYOUTS: dict[str, PqsbScriptLayout] = {
+    "segwit_80": PqsbScriptLayout("pqsb-segwit-80", (79, 9, 4), 80.09, 1985, 201, None, 150.0),
+    "segwit_88": PqsbScriptLayout("pqsb-segwit-88", (79, 9, 4), 88.09, 1985, 201, 978_542, 150.0),
+    "segwit_91": PqsbScriptLayout("pqsb-segwit-91", (110, 8, 4), 91.42, 2629, 201, 978_653, 150.0),
+    "legacy_124": PqsbScriptLayout("pqsb-legacy-124", (206, 4, 4), 124.0, 9987, 199, 978_560, 150.0),
+}
+
+
+def pqsb_segwit_ways_log2(n_comms: int, h_positions: int, c_pins: int) -> float:
+    """Computes log2(W) = sum log2(N-3i+2) + sum log2(N-c-l+1) per PQSB Sec 6.3."""
+    if not (0 <= c_pins <= h_positions and n_comms > h_positions + c_pins):
+        raise ValueError("invalid PQSB SegWit pool parameters")
+    log2_w = 0.0
+    for i in range(1, c_pins + 1):
+        log2_w += math.log2(n_comms - 3 * i + 2)
+    for l in range(c_pins + 1, h_positions + 1):
+        log2_w += math.log2(n_comms - c_pins - l + 1)
+    return log2_w
+
+
+def pqsb_forgery_mining_cost(
+    forgery_target_bits: float,
+    block_hashes_log2: float = 79.04,
+    subsidy_btc: float = 3.125,
+) -> dict[str, float]:
+    """Computes Bitcoin mining-reward opportunity cost & Grover depth per PQSB Sec 8.3."""
+    blocks = math.pow(2.0, forgery_target_bits + 1.0 - block_hashes_log2)
+    return {
+        "forgery_target_bits": forgery_target_bits,
+        "equivalent_blocks": blocks,
+        "subsidy_cost_btc": blocks * subsidy_btc,
+        "grover_serial_depth_bits": forgery_target_bits * 0.5,
+    }
