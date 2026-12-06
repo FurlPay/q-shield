@@ -10,17 +10,17 @@
 //!   - Welch t-test constant-time leakage telemetry on signing routines
 
 use ml_dsa::{Keypair, MlDsa44, MlDsa65, MlDsa87, MlDsaParams, SigningKey, VerifyingKey};
-use ml_kem::{Decapsulate, Encapsulate, Kem, MlKem1024, MlKem512, MlKem768};
+use ml_kem::{Decapsulate, Encapsulate, Kem, MlKem512, MlKem768, MlKem1024};
 use qshield_auth::{
-    generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay, HybridVaultSigner,
+    HybridVaultSigner, generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay,
 };
 use qshield_qa::{
-    estimate_ecdlp_resources, magic_factory_qubits, on_spend_interception_probability,
-    CircuitVariant, HardwarePlatform,
+    CircuitVariant, HardwarePlatform, estimate_ecdlp_resources, magic_factory_qubits,
+    on_spend_interception_probability,
 };
 use qshield_zk::{
-    build_cuccaro_adder, fold_attestations_recursive, prove_adder_attestation,
-    verify_attestation, verify_recursive_batch, Bip340Schnorr,
+    Bip340Schnorr, build_cuccaro_adder, fold_attestations_recursive, prove_adder_attestation,
+    verify_attestation, verify_recursive_batch,
 };
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -94,7 +94,10 @@ fn compute_stats(
     sig_or_proof_bytes: Option<usize>,
     raw: &[f64],
 ) -> StatSummary {
-    assert!(raw.len() >= 30, "Section 5 requires N >= 30 independent samples");
+    assert!(
+        raw.len() >= 30,
+        "Section 5 requires N >= 30 independent samples"
+    );
     let mut sorted = raw.to_vec();
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let n = sorted.len();
@@ -104,7 +107,9 @@ fn compute_stats(
     } else {
         sorted[n / 2]
     };
-    let p95_idx = ((n as f64 * 0.95).ceil() as usize).saturating_sub(1).min(n - 1);
+    let p95_idx = ((n as f64 * 0.95).ceil() as usize)
+        .saturating_sub(1)
+        .min(n - 1);
     let p95_us = sorted[p95_idx];
 
     let mean_us = sorted.iter().sum::<f64>() / (n as f64);
@@ -115,7 +120,11 @@ fn compute_stats(
         / ((n - 1) as f64);
     let stddev_us = var.sqrt();
     let half_ci = 1.96 * stddev_us / (n as f64).sqrt();
-    let throughput_ops_s = if mean_us > 0.0 { 1_000_000.0 / mean_us } else { 0.0 };
+    let throughput_ops_s = if mean_us > 0.0 {
+        1_000_000.0 / mean_us
+    } else {
+        0.0
+    };
 
     StatSummary {
         division: division.to_string(),
@@ -148,11 +157,7 @@ fn sample<F: FnMut()>(warmup: usize, n: usize, mut f: F) -> Vec<f64> {
     out
 }
 
-fn bench_mldsa_suite<P: MlDsaParams>(
-    name: &str,
-    n: usize,
-    out: &mut Vec<StatSummary>,
-) {
+fn bench_mldsa_suite<P: MlDsaParams>(name: &str, n: usize, out: &mut Vec<StatSummary>) {
     let msg = b"FURLPAY-QSHIELD-GLOBAL-BENCH-V1|secp256k1|mldsa";
     let mut seed_idx = 0u8;
     let kg_samples = sample(5, n, || {
@@ -168,19 +173,47 @@ fn bench_mldsa_suite<P: MlDsaParams>(
     let vk = VerifyingKey::<P>::decode(&vk_bytes);
     let pk_len = vk_bytes.len();
 
-    let mut sig = sk.expanded_key().sign_deterministic(msg, b"QSHIELD").unwrap();
+    let mut sig = sk
+        .expanded_key()
+        .sign_deterministic(msg, b"QSHIELD")
+        .unwrap();
     let sig_len = sig.encode().len();
 
     let sign_samples = sample(5, n, || {
-        sig = black_box(sk.expanded_key().sign_deterministic(msg, b"QSHIELD").unwrap());
+        sig = black_box(
+            sk.expanded_key()
+                .sign_deterministic(msg, b"QSHIELD")
+                .unwrap(),
+        );
     });
     let ver_samples = sample(5, n, || {
         assert!(black_box(vk.verify_with_context(msg, b"QSHIELD", &sig)));
     });
 
-    out.push(compute_stats("Q-SHIELD-PQC", name, "keygen", Some(pk_len), Some(sig_len), &kg_samples));
-    out.push(compute_stats("Q-SHIELD-PQC", name, "sign", Some(pk_len), Some(sig_len), &sign_samples));
-    out.push(compute_stats("Q-SHIELD-PQC", name, "verify", Some(pk_len), Some(sig_len), &ver_samples));
+    out.push(compute_stats(
+        "Q-SHIELD-PQC",
+        name,
+        "keygen",
+        Some(pk_len),
+        Some(sig_len),
+        &kg_samples,
+    ));
+    out.push(compute_stats(
+        "Q-SHIELD-PQC",
+        name,
+        "sign",
+        Some(pk_len),
+        Some(sig_len),
+        &sign_samples,
+    ));
+    out.push(compute_stats(
+        "Q-SHIELD-PQC",
+        name,
+        "verify",
+        Some(pk_len),
+        Some(sig_len),
+        &ver_samples,
+    ));
 }
 
 macro_rules! bench_mlkem_suite {
@@ -203,9 +236,30 @@ macro_rules! bench_mlkem_suite {
             assert_eq!(ss, ss_exp);
             black_box(ss);
         });
-        $out.push(compute_stats("Q-SHIELD-PQC", $name, "keygen", None, Some(ct_len), &kg));
-        $out.push(compute_stats("Q-SHIELD-PQC", $name, "encap", None, Some(ct_len), &enc));
-        $out.push(compute_stats("Q-SHIELD-PQC", $name, "decap", None, Some(ct_len), &dec));
+        $out.push(compute_stats(
+            "Q-SHIELD-PQC",
+            $name,
+            "keygen",
+            None,
+            Some(ct_len),
+            &kg,
+        ));
+        $out.push(compute_stats(
+            "Q-SHIELD-PQC",
+            $name,
+            "encap",
+            None,
+            Some(ct_len),
+            &enc,
+        ));
+        $out.push(compute_stats(
+            "Q-SHIELD-PQC",
+            $name,
+            "decap",
+            None,
+            Some(ct_len),
+            &dec,
+        ));
     }};
 }
 
@@ -507,9 +561,7 @@ fn main() {
         "FurlPay Q-SHIELD Rust Global Benchmark Complete (N >= {} samples/bench, wrote {:?})\n",
         doc.metadata.min_sample_policy, out_path
     );
-    println!(
-        "| Division | Benchmark | Op | N | Median (us) | P95 (us) | 95% CI (us) | Ops/sec |"
-    );
+    println!("| Division | Benchmark | Op | N | Median (us) | P95 (us) | 95% CI (us) | Ops/sec |");
     println!("|---|---|---|---:|---:|---:|---|---:|");
     for r in &doc.benchmarks {
         println!(

@@ -35,7 +35,13 @@ fn ots_single_use_enforced_at_signer_boundary() {
     let oor = signer
         .sign_leaf(4, &d1)
         .expect_err("out-of-range leaf must fail");
-    assert_eq!(oor, AuthError::OtsLeafOutOfRange { index: 4, capacity: 4 });
+    assert_eq!(
+        oor,
+        AuthError::OtsLeafOutOfRange {
+            index: 4,
+            capacity: 4
+        }
+    );
 }
 
 #[test]
@@ -91,21 +97,39 @@ fn concurrent_multithread_vault_never_reuses_ots_leaf() {
     }
 
     assert_eq!(all_pkts.len(), 16, "must issue all 16 leaves cleanly");
-    assert_eq!(all_errs.len(), 8, "excess 8 attempts must hit OtsLeafOutOfRange");
+    assert_eq!(
+        all_errs.len(),
+        8,
+        "excess 8 attempts must hit OtsLeafOutOfRange"
+    );
     for e in all_errs {
-        assert_eq!(e, AuthError::OtsLeafOutOfRange { index: 16, capacity: 16 });
+        assert_eq!(
+            e,
+            AuthError::OtsLeafOutOfRange {
+                index: 16,
+                capacity: 16
+            }
+        );
     }
 
     let mut seen_leaves = BTreeSet::new();
     let mut seen_seqs = BTreeSet::new();
     for p in &all_pkts {
-        assert!(seen_leaves.insert(p.intent.ots_index), "duplicate OTS leaf issued under concurrency");
-        assert!(seen_seqs.insert(p.intent.seq_nonce), "duplicate seq_nonce issued under concurrency");
+        assert!(
+            seen_leaves.insert(p.intent.ots_index),
+            "duplicate OTS leaf issued under concurrency"
+        );
+        assert!(
+            seen_seqs.insert(p.intent.seq_nonce),
+            "duplicate seq_nonce issued under concurrency"
+        );
     }
 
     all_pkts.sort_by_key(|p| p.intent.seq_nonce);
     for p in &all_pkts {
-        policy.verify_and_apply(p).expect("policy accepts valid monotonic sequence");
+        policy
+            .verify_and_apply(p)
+            .expect("policy accepts valid monotonic sequence");
     }
     assert_eq!(policy.last_seq, 16);
     assert_eq!(policy.used_ots_leaves.len(), 16);
@@ -166,11 +190,15 @@ fn crash_recovery_quarantines_uncommitted_ots_leaf_permanently() {
 
     // Direct raw attempt against committed leaf 0 or crashed/quarantined leaf 1 MUST fail
     assert_eq!(
-        recovered_vault.attempt_raw_ots_sign(0, &[0xaa; 32]).unwrap_err(),
+        recovered_vault
+            .attempt_raw_ots_sign(0, &[0xaa; 32])
+            .unwrap_err(),
         AuthError::OtsLeafReused { index: 0 }
     );
     assert_eq!(
-        recovered_vault.attempt_raw_ots_sign(1, &[0xbb; 32]).unwrap_err(),
+        recovered_vault
+            .attempt_raw_ots_sign(1, &[0xbb; 32])
+            .unwrap_err(),
         AuthError::OtsLeafReused { index: 1 }
     );
 
@@ -221,18 +249,27 @@ fn replay_domain_cross_chain_and_ots_index_forgery_rejected() {
     // 1. Exact duplicate replay
     assert!(matches!(
         policy.verify_and_apply(&pkt1).unwrap_err(),
-        AuthError::ReplayNonceNotMonotonic { expected_gt: 1, got: 1 }
+        AuthError::ReplayNonceNotMonotonic {
+            expected_gt: 1,
+            got: 1
+        }
     ));
 
     // 2. Domain separation tamper
     let mut wrong_domain = pkt2.clone();
     wrong_domain.intent.domain_tag = "FURLPAY-WRONG-DOMAIN".to_string();
-    assert_eq!(policy.verify_and_apply(&wrong_domain).unwrap_err(), AuthError::DomainMismatch);
+    assert_eq!(
+        policy.verify_and_apply(&wrong_domain).unwrap_err(),
+        AuthError::DomainMismatch
+    );
 
     // 3. Cross-vault replay
     let mut wrong_vault = pkt2.clone();
     wrong_vault.intent.vault_id = "vault-victim-99".to_string();
-    assert_eq!(policy.verify_and_apply(&wrong_vault).unwrap_err(), AuthError::ChainOrVaultMismatch);
+    assert_eq!(
+        policy.verify_and_apply(&wrong_vault).unwrap_err(),
+        AuthError::ChainOrVaultMismatch
+    );
 
     // 4. Attempting forged packet with mismatched wots_sig.leaf_index fails
     let mut mismatch_leaf_pkt = pkt2.clone();

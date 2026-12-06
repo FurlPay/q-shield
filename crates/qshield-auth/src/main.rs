@@ -4,9 +4,9 @@
 //! Stateful SHA-256 Merkle-WOTS+, and pairing-free KoalaBear/SHA-256 Q-SHIELD-ZK).
 
 use ml_dsa::{Keypair, MlDsa44, MlDsa65, MlDsa87, MlDsaParams, SigningKey, VerifyingKey};
-use ml_kem::{Decapsulate, Encapsulate, Kem, MlKem1024, MlKem512, MlKem768};
+use ml_kem::{Decapsulate, Encapsulate, Kem, MlKem512, MlKem768, MlKem1024};
 use qshield_auth::{
-    generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay, HybridVaultSigner,
+    HybridVaultSigner, generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay,
 };
 use qshield_zk::{build_cuccaro_adder, prove_adder_attestation, verify_attestation};
 use std::time::Instant;
@@ -30,7 +30,10 @@ fn bench_mldsa<P: MlDsaParams>(name: &str, rounds: usize) {
     let t1 = Instant::now();
     let mut sig_opt = None;
     for _ in 0..rounds {
-        let sig = sk.expanded_key().sign_deterministic(msg, b"QSHIELD").unwrap();
+        let sig = sk
+            .expanded_key()
+            .sign_deterministic(msg, b"QSHIELD")
+            .unwrap();
         sig_opt = Some(sig);
     }
     let sign_us = t1.elapsed().as_secs_f64() * 1e6 / rounds as f64;
@@ -95,7 +98,9 @@ macro_rules! bench_mlkem_type {
 fn main() {
     println!("FurlPay Q-SHIELD Pure-Rust Benchmark (#![forbid(unsafe_code)])\n");
     println!("### RustCrypto Signatures & Hybrid Engine");
-    println!("| Scheme                   |    PubKey |       Sig |       Keygen |         Sign |       Verify |");
+    println!(
+        "| Scheme                   |    PubKey |       Sig |       Keygen |         Sign |       Verify |"
+    );
     println!("|---|---:|---:|---:|---:|---:|");
     bench_mldsa::<MlDsa44>("Rust ML-DSA-44", 100);
     bench_mldsa::<MlDsa65>("Rust ML-DSA-65", 100);
@@ -110,7 +115,11 @@ fn main() {
     let t_h1 = Instant::now();
     let mut pkts = Vec::new();
     for i in 0..8 {
-        pkts.push(signer.authorize_withdrawal("btc-p2wsh", "bc1qrecipient", 1_000_000 + i).unwrap());
+        pkts.push(
+            signer
+                .authorize_withdrawal("btc-p2wsh", "bc1qrecipient", 1_000_000 + i)
+                .unwrap(),
+        );
     }
     let hybrid_sign_us = t_h1.elapsed().as_secs_f64() * 1e6 / 8.0;
 
@@ -119,7 +128,8 @@ fn main() {
         policy.verify_and_apply(p).unwrap();
     }
     let hybrid_ver_us = t_h2.elapsed().as_secs_f64() * 1e6 / 8.0;
-    let wots_sig_bytes = pkts[0].wots_sig.sig_elements.len() * 32 + pkts[0].wots_sig.merkle_siblings.len() * 32;
+    let wots_sig_bytes =
+        pkts[0].wots_sig.sig_elements.len() * 32 + pkts[0].wots_sig.merkle_siblings.len() * 32;
     let total_sig_bytes = pkts[0].mldsa65_sig.len() + wots_sig_bytes;
     println!(
         "| {:<24} | {:>7} B | {:>7} B | {:>9.1} us | {:>9.1} us | {:>9.1} us |",
@@ -132,7 +142,9 @@ fn main() {
     );
 
     println!("\n### RustCrypto ML-KEM (FIPS 203)");
-    println!("| KEM                      | Ciphertext |       Keygen |        Encap |        Decap |");
+    println!(
+        "| KEM                      | Ciphertext |       Keygen |        Encap |        Decap |"
+    );
     println!("|---|---:|---:|---:|---:|");
     bench_mlkem_type!(MlKem512, "Rust ML-KEM-512", 200);
     bench_mlkem_type!(MlKem768, "Rust ML-KEM-768", 200);
@@ -147,7 +159,10 @@ fn main() {
         let _ = open_from_private_relay(&dk, b"RELAY", &env).unwrap();
     }
     let relay_us = t_r.elapsed().as_secs_f64() * 1e6 / 100.0;
-    println!("\nML-KEM-768 Sealed Hybrid Auth Relay (encap+AES-SHA256-CTR+MAC+decap+open): {:.1} us", relay_us);
+    println!(
+        "\nML-KEM-768 Sealed Hybrid Auth Relay (encap+AES-SHA256-CTR+MAC+decap+open): {:.1} us",
+        relay_us
+    );
 
     // Q-SHIELD-ZK Reversible 64-bit Cuccaro Adder KoalaBear AIR + SHA-256 Merkle Proof
     let circ = build_cuccaro_adder(64);
@@ -165,6 +180,8 @@ fn main() {
         "\n### Q-SHIELD-ZK KoalaBear/SHA-256 Attestation (64-bit Reversible Cuccaro, 129 wires, {} Toffolis, 32 trials, 32 Merkle openings)",
         att.gate_stats.toffoli_count
     );
-    println!("- Prove time: {:.2} ms | Verify time: {:.1} us | Proof size: {} B | Zero BN254 / Zero unsafe code",
-             prove_ms, ver_us, att_json_bytes);
+    println!(
+        "- Prove time: {:.2} ms | Verify time: {:.1} us | Proof size: {} B | Zero BN254 / Zero unsafe code",
+        prove_ms, ver_us, att_json_bytes
+    );
 }

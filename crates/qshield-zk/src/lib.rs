@@ -38,11 +38,7 @@ impl KoalaBear {
 
     #[inline]
     pub fn checked(v: u32) -> Option<Self> {
-        if v < KOALABEAR_P {
-            Some(Self(v))
-        } else {
-            None
-        }
+        if v < KOALABEAR_P { Some(Self(v)) } else { None }
     }
 
     #[inline]
@@ -558,9 +554,18 @@ impl Bip340Schnorr {
 /// Reversible primitive gate matching fault-tolerant MCT (Multiple-Control Toffoli) basis.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GateOp {
-    X { target: u16 },
-    Cnot { ctrl: u16, target: u16 },
-    Toffoli { ctrl_a: u16, ctrl_b: u16, target: u16 },
+    X {
+        target: u16,
+    },
+    Cnot {
+        ctrl: u16,
+        target: u16,
+    },
+    Toffoli {
+        ctrl_a: u16,
+        ctrl_b: u16,
+        target: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -576,14 +581,31 @@ pub struct ReversibleCircuit {
 pub enum ZkAuditError {
     EmptyCircuit,
     InvalidBitWidth,
-    WireOutOfBounds { step: usize, wire: u16, limit: u16 },
-    AliasedWires { step: usize },
-    ZeroToffoliForgery { claimed_width: u16 },
-    InsufficientNonLinearity { toffoli_count: usize, min_required: usize },
-    DirtyAncillaLeakage { wire: u16 },
-    IncorrectFunctionalOutput { trial: usize },
+    WireOutOfBounds {
+        step: usize,
+        wire: u16,
+        limit: u16,
+    },
+    AliasedWires {
+        step: usize,
+    },
+    ZeroToffoliForgery {
+        claimed_width: u16,
+    },
+    InsufficientNonLinearity {
+        toffoli_count: usize,
+        min_required: usize,
+    },
+    DirtyAncillaLeakage {
+        wire: u16,
+    },
+    IncorrectFunctionalOutput {
+        trial: usize,
+    },
     EmptyTrace,
-    AirConstraintViolation { row: usize },
+    AirConstraintViolation {
+        row: usize,
+    },
     MerkleOpeningFailed,
     PolicyBoundExceeded,
 }
@@ -921,9 +943,12 @@ impl TraceRow {
                 None
             }
         };
-        let (Some(a), Some(b), Some(t), Some(t_next)) =
-            (kb(self.pre_a), kb(self.pre_b), kb(self.pre_t), kb(self.post_t))
-        else {
+        let (Some(a), Some(b), Some(t), Some(t_next)) = (
+            kb(self.pre_a),
+            kb(self.pre_b),
+            kb(self.pre_t),
+            kb(self.post_t),
+        ) else {
             return false;
         };
         let one = KoalaBear::ONE;
@@ -1004,7 +1029,10 @@ pub struct MerkleProof {
     pub siblings: Vec<([u8; 32], bool)>, // (sibling_hash, sibling_is_right)
 }
 
-pub fn merkle_root_and_proofs(leaves: &[[u8; 32]], indices: &[usize]) -> ([u8; 32], Vec<MerkleProof>) {
+pub fn merkle_root_and_proofs(
+    leaves: &[[u8; 32]],
+    indices: &[usize],
+) -> ([u8; 32], Vec<MerkleProof>) {
     assert!(!leaves.is_empty());
     let mut levels: Vec<Vec<[u8; 32]>> = Vec::new();
     levels.push(leaves.to_vec());
@@ -1190,7 +1218,11 @@ pub fn verify_attestation(
     if att.width_bits == 0 || att.num_wires < att.width_bits.saturating_mul(2) {
         return Err(ZkAuditError::InvalidBitWidth);
     }
-    if att.gate_stats.x_count.saturating_add(att.gate_stats.cnot_count) != att.gate_stats.clifford_count
+    if att
+        .gate_stats
+        .x_count
+        .saturating_add(att.gate_stats.cnot_count)
+        != att.gate_stats.clifford_count
         || att
             .gate_stats
             .clifford_count
@@ -1290,12 +1322,7 @@ pub struct RecursiveBatchProof {
     pub leaf_attestations: Vec<TransparentAttestation>,
 }
 
-fn recursive_node_hash(
-    left: [u8; 32],
-    right: [u8; 32],
-    toffoli_sum: u64,
-    max_q: u16,
-) -> [u8; 32] {
+fn recursive_node_hash(left: [u8; 32], right: [u8; 32], toffoli_sum: u64, max_q: u16) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(b"QSHIELD-REC-FOLD-V1");
     h.update(left);
@@ -1329,7 +1356,11 @@ pub fn fold_attestations_recursive(
         total_toffoli += att.gate_stats.toffoli_count;
         total_t += att.gate_stats.t_count;
         max_q = max_q.max(att.num_wires);
-        nodes.push((leaf_digest, att.gate_stats.toffoli_count as u64, att.num_wires));
+        nodes.push((
+            leaf_digest,
+            att.gate_stats.toffoli_count as u64,
+            att.num_wires,
+        ));
     }
 
     let mut levels = 0usize;
@@ -1439,15 +1470,15 @@ mod tests {
             width_bits: 16,
             ancilla_wires: vec![32],
             gates: vec![
-                GateOp::Cnot { ctrl: 0, target: 16 },
+                GateOp::Cnot {
+                    ctrl: 0,
+                    target: 16,
+                },
                 GateOp::X { target: 1 },
             ],
         };
         let err = forged.audit_structure().unwrap_err();
-        assert_eq!(
-            err,
-            ZkAuditError::ZeroToffoliForgery { claimed_width: 16 }
-        );
+        assert_eq!(err, ZkAuditError::ZeroToffoliForgery { claimed_width: 16 });
     }
 
     #[test]
@@ -1463,14 +1494,20 @@ mod tests {
                 target: 1, // self-control aliasing!
             }],
         };
-        assert_eq!(aliased.audit_structure().unwrap_err(), ZkAuditError::AliasedWires { step: 0 });
+        assert_eq!(
+            aliased.audit_structure().unwrap_err(),
+            ZkAuditError::AliasedWires { step: 0 }
+        );
 
         let oob = ReversibleCircuit {
             name: "oob_gate".into(),
             num_wires: 8,
             width_bits: 4,
             ancilla_wires: vec![],
-            gates: vec![GateOp::Cnot { ctrl: 0, target: 99 }],
+            gates: vec![GateOp::Cnot {
+                ctrl: 0,
+                target: 99,
+            }],
         };
         assert!(matches!(
             oob.audit_structure().unwrap_err(),
@@ -1606,7 +1643,9 @@ mod tests {
         );
 
         let mut dup_step = att.clone();
-        dup_step.query_openings.push(dup_step.query_openings[0].clone());
+        dup_step
+            .query_openings
+            .push(dup_step.query_openings[0].clone());
         assert_eq!(
             verify_attestation(&dup_step, 64, 64).unwrap_err(),
             ZkAuditError::MerkleOpeningFailed

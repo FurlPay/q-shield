@@ -93,7 +93,13 @@ impl std::error::Error for AuthError {}
 const WOTS_CHAINS: usize = 67;
 const WOTS_MAX_STEPS: usize = 15;
 
-fn hash_chain(seed: [u8; 32], leaf_idx: u64, chain_idx: usize, start_step: usize, steps: usize) -> [u8; 32] {
+fn hash_chain(
+    seed: [u8; 32],
+    leaf_idx: u64,
+    chain_idx: usize,
+    start_step: usize,
+    steps: usize,
+) -> [u8; 32] {
     let mut cur = seed;
     for s in start_step..(start_step + steps) {
         let mut h = Sha256::new();
@@ -221,7 +227,11 @@ impl MerkleOtsSigner {
     /// Enforces single-use atomically at the signer boundary: a leaf is marked
     /// consumed before any WOTS+ signature elements are revealed, preventing
     /// caller bugs or retries from producing two signatures on the same leaf.
-    pub fn sign_leaf(&mut self, leaf_idx: u64, digest: &[u8; 32]) -> Result<WotsSignature, AuthError> {
+    pub fn sign_leaf(
+        &mut self,
+        leaf_idx: u64,
+        digest: &[u8; 32],
+    ) -> Result<WotsSignature, AuthError> {
         let cap = self.capacity();
         if leaf_idx >= cap {
             return Err(AuthError::OtsLeafOutOfRange {
@@ -363,7 +373,12 @@ impl HybridVaultSigner {
     }
 
     /// Restore monotonic counters and consumed/quarantined OTS leaf locks after WAL replay.
-    pub fn restore_wal_state(&mut self, next_seq: u64, next_ots: u64, touched_leaves: &BTreeSet<u64>) {
+    pub fn restore_wal_state(
+        &mut self,
+        next_seq: u64,
+        next_ots: u64,
+        touched_leaves: &BTreeSet<u64>,
+    ) {
         self.next_seq = next_seq.max(1);
         self.next_ots = next_ots;
         for &leaf in touched_leaves {
@@ -462,7 +477,9 @@ impl HybridVaultPolicy {
                 got: pkt.intent.seq_nonce,
             });
         }
-        if pkt.intent.ots_index >= self.ots_capacity || pkt.wots_sig.leaf_index != pkt.intent.ots_index {
+        if pkt.intent.ots_index >= self.ots_capacity
+            || pkt.wots_sig.leaf_index != pkt.intent.ots_index
+        {
             return Err(AuthError::OtsLeafOutOfRange {
                 index: pkt.intent.ots_index,
                 capacity: self.ots_capacity,
@@ -555,7 +572,10 @@ fn compute_ciphertext_mac(shared_secret: &[u8], aad: &[u8], ct_bytes: &[u8]) -> 
     m.finalize().into()
 }
 
-pub fn generate_kem768_relay_keys() -> (<MlKem768 as Kem>::DecapsulationKey, <MlKem768 as Kem>::EncapsulationKey) {
+pub fn generate_kem768_relay_keys() -> (
+    <MlKem768 as Kem>::DecapsulationKey,
+    <MlKem768 as Kem>::EncapsulationKey,
+) {
     MlKem768::generate_keypair()
 }
 
@@ -622,7 +642,10 @@ mod tests {
         // Immediate replay of pkt1 MUST fail strictly
         assert!(matches!(
             policy.verify_and_apply(&pkt1).unwrap_err(),
-            AuthError::ReplayNonceNotMonotonic { expected_gt: 1, got: 1 }
+            AuthError::ReplayNonceNotMonotonic {
+                expected_gt: 1,
+                got: 1
+            }
         ));
 
         policy.verify_and_apply(&pkt2).unwrap();

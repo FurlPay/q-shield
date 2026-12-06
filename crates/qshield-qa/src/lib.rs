@@ -95,7 +95,8 @@ pub fn estimate_ecdlp_resources(
     let toffoli_gates = (base_toffoli * scale.powi(3)).round() as u64;
 
     let magic_q = magic_factory_qubits(platform.qec_cycle_us, 500_000.0);
-    let physical_qubits_surface = ((logical_qubits as f64) * 320.0).round() as u64 + magic_q.min(50_000);
+    let physical_qubits_surface =
+        ((logical_qubits as f64) * 320.0).round() as u64 + magic_q.min(50_000);
 
     let reaction_overhead = 1.5_f64;
     let unprimed_sec = match platform.clock {
@@ -200,7 +201,8 @@ pub fn audit_pqsb_profile(
         findings.push("F-01 MAGIC_BLOCK_SUNSET: hardcoded block 978,653".to_string());
     }
     if uses_max_hits_one {
-        findings.push("F-03 SCAN_TRUNCATION: --max-hits 1 terminates UTXO search early".to_string());
+        findings
+            .push("F-03 SCAN_TRUNCATION: --max-hits 1 terminates UTXO search early".to_string());
     }
     if uses_fork_pool {
         findings.push("F-05 FORK_UNSAFE_POOL: require spawn context".to_string());
@@ -313,12 +315,66 @@ pub struct PqsbBenchmarkProfile {
 }
 
 pub const PQSB_REFERENCE_PROFILES: &[PqsbBenchmarkProfile] = &[
-    PqsbBenchmarkProfile { id: "pqsb-segwit-80", kind: "SegWit v0 (P2WSH)", target_bits: 80.09, script_bytes: 1985, counted_ops: 201, log2_expected_trials: 31.79, rtx5090_mean_s: Some(0.30), m3_laptop_mean_s: Some(72.0) },
-    PqsbBenchmarkProfile { id: "pqsb-segwit-88", kind: "SegWit v0 (P2WSH b.978542)", target_bits: 88.09, script_bytes: 1985, counted_ops: 201, log2_expected_trials: 39.79, rtx5090_mean_s: Some(157.5), m3_laptop_mean_s: Some(18360.0) },
-    PqsbBenchmarkProfile { id: "pqsb-segwit-91", kind: "SegWit v0 (110,8,4 b.978653)", target_bits: 91.42, script_bytes: 2629, counted_ops: 201, log2_expected_trials: 42.64, rtx5090_mean_s: Some(1800.0), m3_laptop_mean_s: None },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-124", kind: "Legacy (4,4,4 b.978535/560)", target_bits: 124.0, script_bytes: 9987, counted_ops: 199, log2_expected_trials: 28.71, rtx5090_mean_s: Some(0.76), m3_laptop_mean_s: Some(16.7) },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-132", kind: "Legacy (4,4,4)", target_bits: 132.0, script_bytes: 10000, counted_ops: 199, log2_expected_trials: 35.15, rtx5090_mean_s: Some(12.6), m3_laptop_mean_s: Some(43.6) },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-140", kind: "Legacy (3,4,5 proj)", target_bits: 140.0, script_bytes: 9995, counted_ops: 198, log2_expected_trials: 41.27, rtx5090_mean_s: None, m3_laptop_mean_s: None },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-80",
+        kind: "SegWit v0 (P2WSH)",
+        target_bits: 80.09,
+        script_bytes: 1985,
+        counted_ops: 201,
+        log2_expected_trials: 31.79,
+        rtx5090_mean_s: Some(0.30),
+        m3_laptop_mean_s: Some(72.0),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-88",
+        kind: "SegWit v0 (P2WSH b.978542)",
+        target_bits: 88.09,
+        script_bytes: 1985,
+        counted_ops: 201,
+        log2_expected_trials: 39.79,
+        rtx5090_mean_s: Some(157.5),
+        m3_laptop_mean_s: Some(18360.0),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-91",
+        kind: "SegWit v0 (110,8,4 b.978653)",
+        target_bits: 91.42,
+        script_bytes: 2629,
+        counted_ops: 201,
+        log2_expected_trials: 42.64,
+        rtx5090_mean_s: Some(1800.0),
+        m3_laptop_mean_s: None,
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-124",
+        kind: "Legacy (4,4,4 b.978535/560)",
+        target_bits: 124.0,
+        script_bytes: 9987,
+        counted_ops: 199,
+        log2_expected_trials: 28.71,
+        rtx5090_mean_s: Some(0.76),
+        m3_laptop_mean_s: Some(16.7),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-132",
+        kind: "Legacy (4,4,4)",
+        target_bits: 132.0,
+        script_bytes: 10000,
+        counted_ops: 199,
+        log2_expected_trials: 35.15,
+        rtx5090_mean_s: Some(12.6),
+        m3_laptop_mean_s: Some(43.6),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-140",
+        kind: "Legacy (3,4,5 proj)",
+        target_bits: 140.0,
+        script_bytes: 9995,
+        counted_ops: 198,
+        log2_expected_trials: 41.27,
+        rtx5090_mean_s: None,
+        m3_laptop_mean_s: None,
+    },
 ];
 
 #[cfg(test)]
@@ -328,8 +384,10 @@ mod tests {
     #[test]
     fn reproduces_babbush_2026_ecdlp_and_poisson_table() {
         let fast = HardwarePlatform::fast_superconducting();
-        let lg = estimate_ecdlp_resources(256, CircuitVariant::LowGate, "secp256k1", &fast, true, 1);
-        let lq = estimate_ecdlp_resources(256, CircuitVariant::LowQubit, "secp256k1", &fast, true, 1);
+        let lg =
+            estimate_ecdlp_resources(256, CircuitVariant::LowGate, "secp256k1", &fast, true, 1);
+        let lq =
+            estimate_ecdlp_resources(256, CircuitVariant::LowQubit, "secp256k1", &fast, true, 1);
         assert_eq!(lg.logical_qubits, 1450);
         assert_eq!(lg.toffoli_gates, 70_000_000);
         assert_eq!(lq.logical_qubits, 1200);

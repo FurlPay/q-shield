@@ -47,13 +47,19 @@ impl WalState {
 
         for rec in records {
             match rec {
-                WalRecord::Reserved { seq_nonce, ots_index } => {
+                WalRecord::Reserved {
+                    seq_nonce,
+                    ots_index,
+                } => {
                     max_seq = Some(max_seq.map_or(*seq_nonce, |m| m.max(*seq_nonce)));
                     max_ots = Some(max_ots.map_or(*ots_index, |m| m.max(*ots_index)));
                     pending.insert(*ots_index);
                     touched.insert(*ots_index);
                 }
-                WalRecord::Committed { seq_nonce, ots_index } => {
+                WalRecord::Committed {
+                    seq_nonce,
+                    ots_index,
+                } => {
                     max_seq = Some(max_seq.map_or(*seq_nonce, |m| m.max(*seq_nonce)));
                     max_ots = Some(max_ots.map_or(*ots_index, |m| m.max(*ots_index)));
                     pending.remove(ots_index);
@@ -142,12 +148,7 @@ impl PersistentHybridVault {
 
         let wal_state = WalState::from_records(&records);
         let mut signer = HybridVaultSigner::from_seeds(
-            domain_tag,
-            chain_id,
-            vault_id,
-            mldsa_seed,
-            ots_seed,
-            ots_height,
+            domain_tag, chain_id, vault_id, mldsa_seed, ots_seed, ots_height,
         );
         signer.restore_wal_state(
             wal_state.next_seq,
@@ -230,7 +231,10 @@ impl PersistentHybridVault {
         guard.wal_state.next_ots = ots_index.saturating_add(1);
 
         // Phase 2 (Sign atomically; updates signer counters & marks leaf consumed)
-        let pkt = match guard.signer.authorize_withdrawal(rail_id, recipient, amount_sat) {
+        let pkt = match guard
+            .signer
+            .authorize_withdrawal(rail_id, recipient, amount_sat)
+        {
             Ok(p) => p,
             Err(e) => {
                 let next_seq = guard.wal_state.next_seq;
