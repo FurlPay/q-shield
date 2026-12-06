@@ -1,0 +1,13 @@
+[package]
+name = "qshield-zk"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD-ZK: Unsafe-free reversible circuit conservation auditor and pairing-free KoalaBear/SHA-256 transparent Merkle proof verifier."
+
+[dependencies]
+sha2 = "0.10.9"
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"

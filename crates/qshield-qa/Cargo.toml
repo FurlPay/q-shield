@@ -1,0 +1,9 @@
+[package]
+name = "qshield-qa"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD-QA & Q-SHIELD-CIRCUIT: Pure-Rust ECDLP/RSA resource estimator, Poisson mempool on-spend risk model, and PQSB/BIP-360 audit engine."
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }

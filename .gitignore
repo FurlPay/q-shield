@@ -1,0 +1,31 @@
+# Rust / Cargo
+target/
+**/target/
+Cargo.lock
+
+# Lean 4 / Lake
+.lake/
+**/.lake/
+*.olean
+
+# C / C++ builds
+*.o
+*.so
+*.dylib
+*.exe
+*.out
+native-bench/pqc_bench
+cpp/qshield_cpp
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local artifacts / secrets (never commit keypairs)
+*.key.json
+*.secret.json
+.env
+.DS_Store

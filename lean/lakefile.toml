@@ -1,0 +1,6 @@
+name = "qshield"
+version = "0.1.0"
+defaultTargets = ["QShield"]
+
+[[lean_lib]]
+name = "QShield"

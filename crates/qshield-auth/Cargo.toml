@@ -1,0 +1,15 @@
+[package]
+name = "qshield-auth"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD-PQC & Q-SHIELD-FIN: Hybrid FIPS 204 ML-DSA + FIPS 203 ML-KEM + Stateful SHA-256 Merkle-OTS withdrawal authorization engine."
+
+[dependencies]
+qshield-zk = { path = "../qshield-zk" }
+ml-dsa = "0.1.2"
+ml-kem = { version = "0.3.4", features = ["getrandom"] }
+sha2 = "0.10.9"
+zeroize = "1.9.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
