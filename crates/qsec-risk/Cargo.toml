@@ -1,0 +1,11 @@
+[package]
+name = "qsec-risk"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Independent operational and quantum risk scoring for Q-SECURITY findings."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

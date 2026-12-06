@@ -1,0 +1,11 @@
+[package]
+name = "qshield-crypto"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Deterministic source-code cryptographic inventory scanner for Q-SHIELD."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

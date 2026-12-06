@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-finding.schema.json",
+  "title": "Q-SECURITY normalized finding",
+  "description": "A validated finding as stored in the append-only finding store. Quantum risk and present-day exploitability are independent fields and must never be merged into a single score.",
+  "type": "object",
+  "required": [
+    "id",
+    "product",
+    "module",
+    "rule_id",
+    "title",
+    "category",
+    "asset",
+    "severity",
+    "confidence",
+    "status",
+    "quantum_risk",
+    "description",
+    "impact",
+    "remediation",
+    "engagement_id",
+    "discovered_at",
+    "updated_at",
+    "last_seen_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(QSH|QTH|QAT|QBK|QEX|QUN|QBR)-[0-9a-f]{20}$"
+    },
+    "product": {
+      "enum": ["q-shield", "q-threat", "q-attack", "q-break", "q-expose", "q-unshield", "q-breach"]
+    },
+    "module": { "type": "string", "minLength": 1 },
+    "rule_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "asset": {
+      "type": "object",
+      "required": ["kind", "identifier"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_file",
+            "dependency",
+            "repository",
+            "container_image",
+            "cloud_resource",
+            "endpoint",
+            "domain",
+            "wallet_address",
+            "chain",
+            "configuration",
+            "binary",
+            "protocol",
+            "key_material",
+            "other"
+          ]
+        },
+        "identifier": { "type": "string", "minLength": 1 },
+        "criticality": { "enum": ["low", "medium", "high", "critical"] },
+        "exposure": { "enum": ["local", "internal", "partner", "public", "external"] }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "type": ["object", "null"],
+      "required": ["file", "line", "column", "snippet"],
+      "properties": {
+        "file": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "snippet": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "severity": { "enum": ["informational", "low", "medium", "high", "critical"] },
+    "confidence": { "enum": ["suspected", "low", "medium", "high", "confirmed"] },
+    "status": {
+      "enum": [
+        "discovered",
+        "triaged",
+        "confirmed",
+        "remediation_planned",
+        "fixed",
+        "verified",
+        "false_positive",
+        "accepted_risk",
+        "reopened"
+      ]
+    },
+    "quantum_risk": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "SHOR_BROKEN",
+        "GROVER_REDUCED",
+        "CLASSICALLY_BROKEN",
+        "PQ_IMPLEMENTED_UNVERIFIED",
+        "HYBRID_PQ",
+        "PQ_ACCEPTABLE",
+        "UNKNOWN"
+      ]
+    },
+    "exploitability": {
+      "enum": ["NOT_DEMONSTRATED", "UNKNOWN", "THEORETICAL", "PRESENT_DAY_EXPLOITABLE"]
+    },
+    "description": { "type": "string" },
+    "impact": { "type": "string" },
+    "remediation": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "source", "locator", "excerpt", "sha256", "captured_at", "redacted"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": [
+              "file_snippet",
+              "command_output",
+              "hash_observation",
+              "http_observation",
+              "log_excerpt",
+              "artifact"
+            ]
+          },
+          "source": { "type": "string" },
+          "locator": { "type": "string" },
+          "excerpt": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "captured_at": { "type": "string" },
+          "redacted": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "engagement_id": { "type": "string", "minLength": 1 },
+    "discovered_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "last_seen_at": { "type": "string" },
+    "occurrences": { "type": "integer", "minimum": 1 },
+    "owner": { "type": ["string", "null"] },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "actor", "reason", "at"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "actor": { "type": "string" },
+          "reason": { "type": "string" },
+          "at": { "type": "string" }
+        }
+      }
+    },
+    "false_positive_reason": { "type": ["string", "null"] },
+    "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "risk": {
+      "type": ["object", "null"],
+      "required": ["operational_score", "quantum_score", "priority"],
+      "properties": {
+        "operational_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "quantum_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "priority": { "enum": ["informational", "low", "medium", "high", "critical"] },
+        "quantum_planning": {
+          "enum": ["immediate", "planned", "monitor", "not_applicable"]
+        },
+        "rationale": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence_case": {
+      "type": ["object", "null"],
+      "description": "QSEC-02 versioned evidence lifecycle. See qsec-evidence-case.schema.json for the standalone contract; the state enum is repeated here so this schema validates offline without cross-file resolution.",
+      "required": [
+        "schema_version",
+        "case_id",
+        "finding_id",
+        "state",
+        "evidence_ids",
+        "created_at",
+        "updated_at",
+        "case_sha256"
+      ],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "case_id": { "type": "string", "minLength": 3 },
+        "finding_id": { "type": "string", "minLength": 3 },
+        "state": {
+          "enum": [
+            "DISCOVERED",
+            "EVIDENCE_COLLECTED",
+            "VALIDATED",
+            "DEMONSTRATED",
+            "REMEDIATED",
+            "REJECTED"
+          ]
+        },
+        "evidence_ids": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "enum": ["suspected", "low", "medium", "high", "confirmed"] },
+        "case_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

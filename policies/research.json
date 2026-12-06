@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "id": "qsec-research-default",
+  "description": "Research policy: scoped experiments, critical-only release gate, present-day findings reported but not release-blocking by default.",
+  "mode": "research",
+  "allowed_products": [
+    "q-shield",
+    "q-break",
+    "q-expose"
+  ],
+  "fail_on": "critical",
+  "alert_min_severity": "high",
+  "require_scope": true,
+  "require_evidence_for_confirmation": true,
+  "block_present_day_exploitable": false
+}
