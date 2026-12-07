@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "qshield-attack",
     "qshield-zk",
     "qshield-auth",
     "qshield-qa",

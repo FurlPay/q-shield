@@ -692,6 +692,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "qshield-attack"
+version = "0.1.0"
+dependencies = [
+ "falcon-rust",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "qshield-auth"
 version = "0.1.0"
 dependencies = [
