@@ -1,0 +1,71 @@
+﻿cargo : warning: unused import: `MlDsaParams`
+At line:2 char:1
++ cargo run --release --offline -q -p qshield-chain --bin pqc_bench 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: unused import: `MlDsaParams`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ --> qshield-chain\src\bin\pqc_bench.rs:8:32
+  |
+8 | use ml_dsa::{Keypair, MlDsa44, MlDsaParams, SigningKey};
+  |                                ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+env: windows / x86_64 / 12 threads
+{
+  "note": "same process, same machine, same profile",
+  "profile": "release",
+  "results": [
+    {
+      "implementation": "ml-dsa (RustCrypto)",
+      "keygen_us": {
+        "median": 255.7,
+        "p95": 312.4
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1312,
+      "samples": 100,
+      "scheme": "ML-DSA-44",
+      "secret_key_bytes": 2560,
+      "sign_us": {
+        "median": 795.9,
+        "p95": 2674.4
+      },
+      "signature_bytes": 2420,
+      "standard": "FIPS 204 (final)",
+      "status": "MEASURED",
+      "verify_us": {
+        "median": 110.5,
+        "p95": 132.2
+      }
+    },
+    {
+      "caveat": "draft-standard encoding; keys and signatures may not be compatible with final FIPS 206",
+      "implementation": "falcon-rs 0.4.0 (port of c-fn-dsa, Thomas Pornin)",
+      "keygen_us": {
+        "median": 4192.2,
+        "p95": 6674.9
+      },
+      "post_quantum": true,
+      "public_key_bytes": 897,
+      "samples": 100,
+      "scheme": "FN-DSA-512 (Falcon-512)",
+      "secret_key_bytes": 1345,
+      "sign_us": {
+        "median": 522.9,
+        "p95": 659.3
+      },
+      "signature_bytes": 666,
+      "standard": "draft FIPS 206 - NOT final",
+      "status": "MEASURED",
+      "verify_us": {
+        "median": 34.6,
+        "p95": 38.2
+      }
+    }
+  ],
+  "samples": 100,
+  "schema": "qshield-pqc-bench/1.0",
+  "warmup": 10
+}

@@ -1,0 +1,37 @@
+﻿FurlPay Q-SHIELD Rust Global Benchmark Complete (N >= 30 samples/bench, wrote "../results\\rust_benchmarks.json")
+
+| Division | Benchmark | Op | N | Median (us) | P95 (us) | 95% CI (us) | Ops/sec |
+|---|---|---|---:|---:|---:|---|---:|
+| Q-SHIELD-CIRCUIT | Reversible Cuccaro 64b Sim | execute_trace | 40 | 100.0 | 103.4 | [99.9, 101.8] | 9914.2 |
+| Q-SHIELD-QA | Babbush26 + Poisson Model | evaluate | 100 | 0.1 | 0.2 | [0.1, 0.1] | 8928571.4 |
+| Q-SHIELD-ZK | KoalaBear+SHA256 64b Adder | prove | 30 | 1955.8 | 2132.1 | [1959.3, 2003.4] | 504.7 |
+| Q-SHIELD-ZK | KoalaBear+SHA256 64b Adder | verify | 40 | 16.6 | 16.8 | [16.6, 16.9] | 59772.9 |
+| Q-SHIELD-ZK | Recursive Fold (4 leaves / L=2) | fold_and_prove | 30 | 70.0 | 74.5 | [70.2, 71.8] | 14089.1 |
+| Q-SHIELD-ZK | Recursive Fold (4 leaves / L=2) | verify_batch | 30 | 69.8 | 73.6 | [69.7, 71.0] | 14216.7 |
+| Q-SHIELD-PQC | BIP-340 Schnorr secp256k1 | sign | 30 | 6329.2 | 6746.2 | [6356.9, 6498.9] | 155.6 |
+| Q-SHIELD-PQC | BIP-340 Schnorr secp256k1 | verify | 30 | 7074.6 | 7250.7 | [7057.9, 7149.5] | 140.8 |
+| Q-SHIELD-PQC | Rust ML-DSA-44 | keygen | 40 | 251.9 | 331.1 | [254.0, 281.3] | 3735.9 |
+| Q-SHIELD-PQC | Rust ML-DSA-44 | sign | 40 | 304.2 | 311.4 | [304.7, 309.2] | 3258.0 |
+| Q-SHIELD-PQC | Rust ML-DSA-44 | verify | 40 | 110.2 | 113.8 | [110.2, 110.9] | 9043.6 |
+| Q-SHIELD-PQC | Rust ML-DSA-65 | keygen | 40 | 442.0 | 569.3 | [461.1, 519.0] | 2040.7 |
+| Q-SHIELD-PQC | Rust ML-DSA-65 | sign | 40 | 1367.5 | 1737.1 | [1386.8, 1483.2] | 696.9 |
+| Q-SHIELD-PQC | Rust ML-DSA-65 | verify | 40 | 170.3 | 183.9 | [171.9, 175.2] | 5762.8 |
+| Q-SHIELD-PQC | Rust ML-DSA-87 | keygen | 40 | 635.9 | 681.4 | [637.4, 651.7] | 1551.5 |
+| Q-SHIELD-PQC | Rust ML-DSA-87 | sign | 40 | 3233.9 | 3314.0 | [3237.7, 3257.4] | 307.9 |
+| Q-SHIELD-PQC | Rust ML-DSA-87 | verify | 40 | 258.4 | 272.0 | [258.9, 265.9] | 3811.3 |
+| Q-SHIELD-PQC | Rust ML-KEM-512 | keygen | 40 | 52.3 | 65.4 | [52.5, 55.0] | 18602.9 |
+| Q-SHIELD-PQC | Rust ML-KEM-512 | encap | 40 | 61.5 | 65.0 | [61.4, 62.1] | 16188.4 |
+| Q-SHIELD-PQC | Rust ML-KEM-512 | decap | 40 | 83.7 | 87.4 | [83.7, 84.8] | 11868.4 |
+| Q-SHIELD-PQC | Rust ML-KEM-768 | keygen | 40 | 88.4 | 92.1 | [88.3, 90.0] | 11215.2 |
+| Q-SHIELD-PQC | Rust ML-KEM-768 | encap | 40 | 97.8 | 104.8 | [98.5, 100.3] | 10061.1 |
+| Q-SHIELD-PQC | Rust ML-KEM-768 | decap | 40 | 128.3 | 143.1 | [128.8, 133.1] | 7635.5 |
+| Q-SHIELD-PQC | Rust ML-KEM-1024 | keygen | 40 | 134.7 | 139.2 | [134.7, 135.7] | 7396.3 |
+| Q-SHIELD-PQC | Rust ML-KEM-1024 | encap | 40 | 142.8 | 146.4 | [142.9, 143.9] | 6973.7 |
+| Q-SHIELD-PQC | Rust ML-KEM-1024 | decap | 40 | 181.5 | 210.1 | [182.8, 189.5] | 5372.1 |
+| Q-SHIELD-FIN | ML-DSA-65+Merkle-WOTS+ (H=8) | authorize_withdrawal | 40 | 1701.6 | 4382.1 | [1649.3, 2485.2] | 483.7 |
+| Q-SHIELD-FIN | ML-DSA-65+Merkle-WOTS+ (H=8) | verify_and_apply | 40 | 354.4 | 376.3 | [354.9, 359.9] | 2797.7 |
+| Q-SHIELD-FIN | ML-KEM-768 Settlement Relay | seal_and_open | 40 | 362.6 | 368.8 | [363.1, 366.8] | 2739.8 |
+
+Side-Channel Welch t-test:
+- ML-DSA-65 KeyGen (Fixed vs Varying Seed): N=180 | fixed=380.5 us, var=383.2 us | t=-0.888 | pass(|t|<4.5)=true
+- ML-KEM-768 FO Decap (Valid vs Invalid CT): N=180 | fixed=129.2 us, var=129.4 us | t=-0.387 | pass(|t|<4.5)=true
