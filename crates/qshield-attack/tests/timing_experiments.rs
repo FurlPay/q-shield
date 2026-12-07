@@ -1,116 +1,83 @@
-//! Timing experiments: positive control first, then the real targets.
+//! Positive/negative control validation of the timing pipeline.
 //!
-//! Order matters. The positive control runs FIRST. If the pipeline cannot
-//! separate an intentionally variable-time function from a constant one, every
-//! later result is uninterpretable and is reported as such.
+//! Order matters: the positive control runs FIRST. If the pipeline cannot
+//! separate a 40x workload difference, no later result is interpretable.
 
-use qshield_attack::timing::{positive_control, welch, Stats, Comparison};
+use qshield_attack::timing::{Policy, Robust};
 
-fn measure<F: Fn()>(n: usize, f: F) -> Stats {
-    let mut samples = Vec::with_capacity(n);
+fn measure(n: usize, f: &dyn Fn()) -> Robust {
+    let mut v = Vec::with_capacity(n);
     for _ in 0..n {
         let t = std::time::Instant::now();
         f();
-        samples.push(t.elapsed().as_nanos() as f64);
+        v.push(t.elapsed().as_nanos() as f64);
     }
-    Stats::of(samples)
+    Robust::of(v)
 }
 
-/// Warm up so the allocator, cache and frequency governor settle.
-fn warmup<F: Fn()>(f: &F) {
+fn workload(iterations: u64) {
+    let mut a = 0u64;
+    for i in 0..iterations {
+        a = a.wrapping_mul(6364136223846793005).wrapping_add(i);
+    }
+    std::hint::black_box(a);
+}
+
+#[test]
+fn positive_control_must_be_detected() {
     for _ in 0..200 {
-        f();
+        workload(1);
+        workload(400);
     }
-}
-
-fn control_comparison(n: usize) -> Comparison {
-    warmup(&|| {
-        std::hint::black_box(positive_control(10));
-    });
-    let fast = measure(n, || {
-        std::hint::black_box(positive_control(10));
-    });
-    let slow = measure(n, || {
-        std::hint::black_box(positive_control(400));
-    });
-    welch(&fast, &slow)
-}
-
-#[test]
-fn positive_control_must_be_detected_or_the_pipeline_is_unusable() {
-    let c = control_comparison(300);
+    // Workloads large enough to exceed the timer tick, still 256x apart.
+    let a = measure(300, &|| workload(1_000));
+    let b = measure(300, &|| workload(256_000));
+    let v = Policy::default().assess(&a, &b);
     println!(
-        "control: fast mean={:.0}ns slow mean={:.0}ns t={:.2} df={:.0}",
-        c.a.mean, c.b.mean, c.t_statistic, c.welch_df
-    );
-    assert!(
-        c.materially_different,
-        "PIPELINE BROKEN: the harness cannot detect a 40x workload difference, so no timing result it produces is trustworthy"
-    );
-}
-
-#[test]
-fn falcon512_signing_timing_between_short_and_long_messages() {
-    use falcon_rust::falcon512;
-    let (sk, _pk) = falcon512::keygen([77u8; 32]);
-    let short = b"a";
-    let long = vec![b'a'; 1024];
-    warmup(&|| {
-        std::hint::black_box(falcon512::sign(short, &sk));
-    });
-    let (mut av, mut bv) = (Vec::new(), Vec::new());
-    for _ in 0..300 {
-        let t = std::time::Instant::now();
-        std::hint::black_box(falcon512::sign(short, &sk));
-        av.push(t.elapsed().as_nanos() as f64);
-        let t = std::time::Instant::now();
-        std::hint::black_box(falcon512::sign(&long, &sk));
-        bv.push(t.elapsed().as_nanos() as f64);
-    }
-    let a = Stats::of(av);
-    let b = Stats::of(bv);
-    let c = welch(&a, &b);
-    println!(
-        "falcon sign: median {:.0}ns vs {:.0}ns, t={:.2}, materially_different={}",
-        a.median, b.median, c.t_statistic, c.materially_different
-    );
-    // Message length is public, so a difference here is NOT a secret leak.
-    assert!(a.n == 300 && b.n == 300);
-}
-
-#[test]
-fn identical_workloads_must_not_be_reported_as_different() {
-    use falcon_rust::falcon512;
-    let (sk, _pk) = falcon512::keygen([78u8; 32]);
-    warmup(&|| {
-        std::hint::black_box(falcon512::sign(b"same", &sk));
-    });
-    // Interleaved: time-varying noise hits both classes equally.
-    let (mut av, mut bv) = (Vec::new(), Vec::new());
-    for _ in 0..300 {
-        let t = std::time::Instant::now();
-        std::hint::black_box(falcon512::sign(b"same", &sk));
-        av.push(t.elapsed().as_nanos() as f64);
-        let t = std::time::Instant::now();
-        std::hint::black_box(falcon512::sign(b"same", &sk));
-        bv.push(t.elapsed().as_nanos() as f64);
-    }
-    let a = Stats::of(av);
-    let b = Stats::of(bv);
-    let c = welch(&a, &b);
-    println!(
-        "null test: batch1 median={:.0}ns batch2 median={:.0}ns t={:.2}",
+        "positive control: {:.0}ns vs {:.0}ns delta={:.0}%",
         a.median,
         b.median,
-        c.t_statistic
+        v.relative_delta * 100.0
     );
-    // A real effect larger than 10% means the harness is drifting, not that
-    // the code varies. That must fail loudly.
-    let delta = (b.median - a.median).abs() / a.median;
-    assert!(
-        delta < 0.10,
-        "HARNESS DRIFT: identical workloads differ by {:.0}% (t={:.2})",
-        delta * 100.0,
-        c.t_statistic
+    assert!(v.material, "PIPELINE BROKEN: 256x workload not detectable");
+}
+
+#[test]
+fn negative_control_identical_workloads_are_not_flagged() {
+    use falcon_rust::falcon512;
+    let (sk, _pk) = falcon512::keygen([78u8; 32]);
+    let f = || {
+        std::hint::black_box(falcon512::sign(b"same", &sk));
+    };
+    for _ in 0..100 {
+        f();
+    }
+    // Randomized interleaved ordering: each sample is assigned to class A or B
+    // by a reproducible permutation, so ambient drift cannot favour a class.
+    let mut va = Vec::new();
+    let mut vb = Vec::new();
+    let mut s = 0x9E3779B97F4A7C15u64;
+    for _ in 0..800 {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        let t = std::time::Instant::now();
+        f();
+        let ns = t.elapsed().as_nanos() as f64;
+        if s % 2 == 0 {
+            va.push(ns);
+        } else {
+            vb.push(ns);
+        }
+    }
+    let a = Robust::of(va);
+    let b = Robust::of(vb);
+    let v = Policy::default().assess(&a, &b);
+    println!(
+        "negative control: {:.0}ns vs {:.0}ns delta={:.2}%",
+        a.median,
+        b.median,
+        v.relative_delta * 100.0
     );
+    assert!(!v.material, "identical workloads reported as different");
 }

@@ -1,0 +1,40 @@
+{
+  "schema": "qshield.je_div_source_mapping/1",
+  "symbolization": "llvm-symbolizer (MSVC 14.44.35207 toolchain), full DWARF from a debuginfo=2 build",
+  "mappings": [
+    {
+      "address": "0x14000107F",
+      "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+      "file": "core/src/ptr/mod.rs",
+      "line": 848,
+      "column": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "address": "0x14000109A",
+      "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+      "file": "core/src/ptr/mod.rs",
+      "line": 848,
+      "column": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "address": "0x140014BA3",
+      "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+      "file": "falcon-rust-0.3.1/src/cyclotomic_fourier.rs",
+      "line": 175,
+      "column": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "address": "0x140014BE2",
+      "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+      "file": "falcon-rust-0.3.1/src/cyclotomic_fourier.rs",
+      "line": 178,
+      "column": 0,
+      "confidence": "EXACT"
+    }
+  ],
+  "unknown_mappings": [],
+  "note": "Every mapping was produced by a symbolizer run against the actual artefact and then confirmed by reading the cited source. None was inferred from the mnemonic."
+}

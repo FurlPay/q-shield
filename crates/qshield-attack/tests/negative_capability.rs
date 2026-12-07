@@ -49,11 +49,10 @@ fn only_a_capture_counts_as_physical() {
 
 #[test]
 fn a_single_timing_ratio_is_not_reported_as_leakage() {
-    use qshield_attack::timing::{welch, Stats};
-    // 0.2% difference with tight variance reaches significance but must not
-    // be called material.
-    let a: Vec<f64> = (0..300).map(|_| 1_200_000.0).collect();
-    let b: Vec<f64> = (0..300).map(|i| 1_202_400.0 + (i % 3) as f64).collect();
-    let c = welch(&Stats::of(a), &Stats::of(b));
-    assert!(!c.materially_different, "sub-1% difference flagged as material: t={}", c.t_statistic);
+    use qshield_attack::timing::{Policy, Robust};
+    // 0.2% difference must not be called material, however tight the variance.
+    let a = Robust::of((0..300).map(|_| 1_200_000.0).collect());
+    let b = Robust::of((0..300).map(|i| 1_202_400.0 + (i % 3) as f64).collect());
+    let v = Policy::default().assess(&a, &b);
+    assert!(!v.material, "sub-1% difference flagged as material: delta={}", v.relative_delta);
 }

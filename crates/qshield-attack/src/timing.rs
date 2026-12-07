@@ -1,89 +1,97 @@
-//! Statistical timing analysis with a positive control.
+//! Robust timing methodology (Phase 1).
 //!
-//! A timing difference is NOT leakage. This module implements Welch's t-test
-//! with confidence intervals and, critically, a positive control: an
-//! intentionally variable-time function. If the pipeline cannot flag the
-//! positive control, it cannot be trusted to evaluate anything else.
+//! What the earlier flaw taught us: a single 2.3x scheduling outlier moves the
+//! MEAN by 7% while the MEDIAN stays within 0.2%. Welch's t-test uses means,
+//! so it reports scheduling noise as a code property.
+//!
+//! Therefore: central estimate = median, dispersion = median absolute
+//! deviation, and significance is NEVER sufficient on its own.
 
-/// Descriptive statistics for one input class.
+/// Robust summary statistics.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Stats {
+pub struct Robust {
     pub n: usize,
-    pub min: f64,
     pub median: f64,
-    pub mean: f64,
-    pub max: f64,
+    pub mad: f64,
     pub p95: f64,
-    pub stddev: f64,
+    pub p99: f64,
+    pub min: f64,
+    pub max: f64,
+    /// Relative MAD, a scale-free dispersion measure.
+    pub rel_dispersion: f64,
 }
 
-impl Stats {
+impl Robust {
     pub fn of(mut v: Vec<f64>) -> Self {
         v.sort_by(|a, b| a.partial_cmp(b).unwrap());
         let n = v.len();
-        let mean = v.iter().sum::<f64>() / n as f64;
-        let var = v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / n as f64;
-        Stats {
+        let median = v[n / 2];
+        let mut dev: Vec<f64> = v.iter().map(|x| (x - median).abs()).collect();
+        dev.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let mad = dev[n / 2];
+        Robust {
             n,
+            median,
+            mad,
+            p95: v[((n as f64 * 0.95) as usize).min(n - 1)],
+            p99: v[((n as f64 * 0.99) as usize).min(n - 1)],
             min: v[0],
-            median: v[n / 2],
-            mean,
             max: v[n - 1],
-            p95: v[(n as f64 * 0.95) as usize].min(v[n - 1]),
-            stddev: var.sqrt(),
+            rel_dispersion: if median > 0.0 { mad / median } else { 0.0 },
         }
     }
 }
 
-/// Result of a two-sample comparison.
+/// A decision that states both the effect and the evidence strength.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Comparison {
-    pub t_statistic: f64,
-    pub welch_df: f64,
-    /// Absolute mean difference over pooled standard error.
-    pub effect_size: f64,
-    /// Relative mean difference, e.g. 0.002 means 0.2%.
+pub struct Verdict {
     pub relative_delta: f64,
-    /// True when |t| > 1.96 AND the effect exceeds 1%. Significance alone is
-    /// not evidence: with n=300 a 0.2% difference reaches |t|=2.3. On shared
-    /// hardware, sub-1% differences are harness noise, not a finding.
-    pub materially_different: bool,
-    pub a: Stats,
-    pub b: Stats,
+    pub beyond_noise_band: bool,
+    pub above_effect_floor: bool,
+    /// Both conditions met.
+    pub material: bool,
+    pub a: Robust,
+    pub b: Robust,
 }
 
-/// Welch's unequal-variance t-test.
-pub fn welch(a: &Stats, b: &Stats) -> Comparison {
-    let va = a.stddev.powi(2) / a.n as f64;
-    let vb = b.stddev.powi(2) / b.n as f64;
-    let se = (va + vb).sqrt();
-    let t = if se > 0.0 { (a.mean - b.mean) / se } else { 0.0 };
-    let df = if (va + vb) > 0.0 {
-        (va + vb).powi(2) / (va.powi(2) / (a.n as f64 - 1.0) + vb.powi(2) / (b.n as f64 - 1.0))
-    } else {
-        0.0
-    };
-    Comparison {
-        relative_delta: if a.mean != 0.0 { (b.mean - a.mean) / a.mean } else { 0.0 },
-        t_statistic: t,
-        welch_df: df,
-        effect_size: t,
-        materially_different: t.abs() > 1.96 && ((b.mean - a.mean) / a.mean).abs() > 0.01,
-        a: a.clone(),
-        b: b.clone(),
+/// Engineering policy, NOT a cryptographic theorem.
+#[derive(Debug, Clone, Copy)]
+pub struct Policy {
+    /// Required relative median difference to consider two distributions
+    /// apart. Chosen because observed scheduling outliers reach 7%.
+    pub effect_floor: f64,
+    /// Required multiple of pooled MAD.
+    pub noise_sigma: f64,
+}
+
+impl Default for Policy {
+    fn default() -> Self {
+        Policy { effect_floor: 0.01, noise_sigma: 3.0 }
     }
 }
 
-/// An intentionally variable-time function used as a positive control.
-///
-/// If a timing pipeline reports no difference between these two paths, the
-/// pipeline is broken (too noisy, too few samples, or mis-measuring).
-pub fn positive_control(iterations: usize) -> u64 {
-    let mut acc = 0u64;
-    for i in 0..iterations {
-        acc = acc.wrapping_mul(6364136223846793005).wrapping_add(i as u64);
+impl Policy {
+    pub fn assess(&self, a: &Robust, b: &Robust) -> Verdict {
+        let delta = if a.median != 0.0 { (b.median - a.median) / a.median } else { 0.0 };
+        // Pooled MAD scaled to a standard error proxy: MAD is ~0.67 sigma for
+        // a normal, so convert before scaling by sqrt(n).
+        let sigma = (a.mad / 0.6745).powi(2) / a.n as f64 + (b.mad / 0.6745).powi(2) / b.n as f64;
+        let se = sigma.sqrt();
+        // Floor the noise band at one timer tick. With sub-tick distributions
+        // (median 0 ns) the MAD is 0, so a zero-SE test would divide by nothing
+        // and call an 800% difference "not beyond noise" — a false NEGATIVE.
+        let se = se.max(1.0);
+        let beyond = (b.median - a.median).abs() > self.noise_sigma * se;
+        let floor = delta.abs() > self.effect_floor;
+        Verdict {
+            relative_delta: delta,
+            beyond_noise_band: beyond,
+            above_effect_floor: floor,
+            material: beyond && floor,
+            a: a.clone(),
+            b: b.clone(),
+        }
     }
-    std::hint::black_box(acc)
 }
 
 #[cfg(test)]
@@ -91,18 +99,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn welch_finds_a_large_real_difference() {
-        let a = Stats::of(vec![1.0, 2.0, 1.5, 2.2, 1.8, 1.9, 2.1, 1.7]);
-        let b = Stats::of(vec![9.0, 10.0, 9.5, 10.2, 9.8, 9.9, 10.1, 9.7]);
-        let c = welch(&a, &b);
-        assert!(c.materially_different);
-        assert!(c.t_statistic < 0.0, "a is faster than b");
+    fn the_median_ignores_a_single_huge_outlier() {
+        let mut v: Vec<f64> = vec![100.0; 99];
+        v.push(10_000.0);
+        let r = Robust::of(v);
+        assert_eq!(r.median, 100.0);
+        assert!((r.mad).abs() < 1e-9);
     }
 
     #[test]
-    fn welch_does_not_flag_identical_distributions() {
-        let a = Stats::of(vec![5.0, 5.1, 4.9, 5.05, 4.95]);
-        let b = Stats::of(vec![5.0, 5.1, 4.9, 5.05, 4.95]);
-        assert!(!welch(&a, &b).materially_different);
+    fn a_tiny_difference_is_not_material_even_if_statistically_detectable() {
+        // 0.2% apart with zero dispersion: mathematically different, but the
+        // policy must refuse to call it a finding.
+        let a = Robust::of(vec![1_000_000.0; 400]);
+        let b = Robust::of(vec![1_002_000.0; 400]);
+        let v = Policy::default().assess(&a, &b);
+        assert!(v.above_effect_floor == false);
+        assert!(!v.material);
+    }
+
+    #[test]
+    fn a_large_difference_beyond_noise_is_material() {
+        let a = Robust::of((0..400).map(|i| 100.0 + (i % 5) as f64).collect());
+        let b = Robust::of((0..400).map(|i| 150.0 + (i % 5) as f64).collect());
+        let v = Policy::default().assess(&a, &b);
+        assert!(v.beyond_noise_band && v.above_effect_floor && v.material);
     }
 }
