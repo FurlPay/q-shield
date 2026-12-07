@@ -1,0 +1,773 @@
+{
+  "checks": [
+    {
+      "detail": "p95_us is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:p95_us",
+      "severity": "warn"
+    },
+    {
+      "detail": "mean_us is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:mean_us",
+      "severity": "warn"
+    },
+    {
+      "detail": "stddev_us is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:stddev_us",
+      "severity": "warn"
+    },
+    {
+      "detail": "ci95 is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:ci95",
+      "severity": "warn"
+    },
+    {
+      "detail": "throughput_ops_s is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:throughput_ops_s",
+      "severity": "warn"
+    },
+    {
+      "detail": "min_max_us is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:min_max_us",
+      "severity": "warn"
+    },
+    {
+      "detail": "raw_samples is not stated by any of the 48 rows; it stays UNKNOWN",
+      "name": "metric_absent:raw_samples",
+      "severity": "warn"
+    }
+  ],
+  "generated_unix": 1796655449,
+  "methodology": {
+    "confidence_interval": "mean +/- 1.96*stddev/sqrt(n), computed by qshield-bench around the MEAN",
+    "high_variability": "coefficient of variation >= 0.30",
+    "median_in_ci": "reported when the median falls outside the CI; legitimate for skewed/long-tailed distributions",
+    "outliers": "p95/median >= 4 or stddev/mean >= 1",
+    "throughput": "expected = 1e6/median_us; the harness derives ops/s from the mean, so divergence is flagged, never corrected"
+  },
+  "reliability": "HIGH",
+  "rows": [
+    {
+      "checks": [
+        {
+          "detail": "502",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "455",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "427.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "426.8",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "375.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "372.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ecdsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ECDSA secp256k1/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "37.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "36.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "36.9",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "36.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "105.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "103.8",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "classical-ed25519",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ Ed25519/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "135.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "108.9",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "570.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "473.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "125.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "124.7",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-44/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "191.7",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "188.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "1051.5",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "732.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "193.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "191.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-65/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "275",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "277.7",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "775.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "1103.2",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "299.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "306.2",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "lattice-ml-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-DSA-87/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "46.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/decap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "47.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/decap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "30.6",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/encap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "31.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/encap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "46.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "46.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "pq-kem-ml-kem",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ ML-KEM-768/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "656.2",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "720.4",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "16332.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "16588.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/sign",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "931.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "934.5",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hash-slh-dsa",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/verify",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "79.5",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/decap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "80.8",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/decap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "99.2",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/encap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "100.1",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/encap",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "85.3",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/keygen",
+      "outliers": [],
+      "variability_cv": null
+    },
+    {
+      "checks": [
+        {
+          "detail": "85.2",
+          "name": "median_present",
+          "severity": "pass"
+        }
+      ],
+      "class": "hybrid-kx",
+      "consistent": true,
+      "contaminated": false,
+      "key": "Q-SHIELD-CPP/C++ X25519MLKEM768/keygen",
+      "outliers": [],
+      "variability_cv": null
+    }
+  ],
+  "run_id": "run-id:C++ OpenSSL 3.5.5 repeated runs",
+  "schema": "qshield-bench-validation/1",
+  "source_sha256": "05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5"
+}

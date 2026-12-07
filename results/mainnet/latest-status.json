@@ -1,0 +1,65 @@
+{
+  "observed_at": "2026-12-07T10:32:22Z",
+  "networks": [
+    {
+      "network": "bitcoin-mainnet",
+      "family": "bitcoin",
+      "priority": "P0",
+      "chain_id": "bip122:000000000019d6689c085ae165831e93",
+      "providers_ok": 2,
+      "providers_total": 2,
+      "tip_height": 979150,
+      "verification": "multi_source",
+      "observed_at": "2026-12-07T10:32:22Z",
+      "failed_providers": []
+    },
+    {
+      "network": "ethereum-mainnet",
+      "family": "ethereum",
+      "priority": "P0",
+      "chain_id": "eip155:1",
+      "providers_ok": 2,
+      "providers_total": 2,
+      "tip_height": 26577760,
+      "verification": "multi_source",
+      "observed_at": "2026-12-07T10:32:22Z",
+      "failed_providers": []
+    },
+    {
+      "network": "tron-mainnet",
+      "family": "tron",
+      "priority": "P0",
+      "chain_id": "tron:mainnet",
+      "providers_ok": 2,
+      "providers_total": 2,
+      "tip_height": 88655008,
+      "verification": "multi_source",
+      "observed_at": "2026-12-07T10:32:22Z",
+      "failed_providers": []
+    },
+    {
+      "network": "solana-mainnet",
+      "family": "solana",
+      "priority": "P0",
+      "chain_id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "providers_ok": 2,
+      "providers_total": 2,
+      "tip_height": 456563122,
+      "verification": "multi_source",
+      "observed_at": "2026-12-07T10:32:22Z",
+      "failed_providers": []
+    },
+    {
+      "network": "algorand-mainnet",
+      "family": "algorand",
+      "priority": "P0",
+      "chain_id": "algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k",
+      "providers_ok": 2,
+      "providers_total": 2,
+      "tip_height": 67658240,
+      "verification": "multi_source",
+      "observed_at": "2026-12-07T10:32:22Z",
+      "failed_providers": []
+    }
+  ]
+}

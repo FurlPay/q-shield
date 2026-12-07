@@ -63,6 +63,16 @@ Before engineering Q-SHIELD, our research team audited the complete primary base
    - `posture.py` (automated custody exposure & NIST IR 8547 / Chrome 2027 compliance scoring),
    - Complete unit & adversarial negative test suite (`python/tests/test_qshield.py`).
 
+## 3.1 Q-SECURITY shared platform (implemented 2026-12-06)
+
+The Q-SECURITY programme extends this repository with a product-neutral foundation and one complete pipeline: deterministic scan → validated finding → sealed evidence → separate operational/quantum risk → hash-chained store → JSON/CSV/SARIF/Markdown reports → policy gate → alert bridge.
+
+Implemented crates: `qsec-core`, `qsec-evidence`, `qsec-findings`, `qsec-risk`, `qsec-scope`, `qsec-storage`, `qsec-report`, `qsec-policy`, `qshield-crypto`, `qsec-orchestrator`, `qsec-alerts`, `qshield-cli`, `qsec-products`, `qsec-audit`, `qsec-product-cli`, `qsec-validation`. Invariants, commands and current limitations are documented in [`docs/QSECURITY_PLATFORM.md`](./docs/QSECURITY_PLATFORM.md).
+
+**QSEC-02 (evidence intelligence and independent validation) is implemented.** Findings now carry a versioned, hash-sealed evidence case (`DISCOVERED → EVIDENCE_COLLECTED → VALIDATED → DEMONSTRATED → REMEDIATED`, with `REJECTED` terminal from any non-terminal state). `qsec-validation` is the only component that may advance a case; it runs fifteen deterministic rules, is fail-closed on missing, malformed, stale or inconsistent evidence, refuses to promote on AI-generated claims alone, records every decision in the hash-chained audit log, and produces a sealed reproducible report. Scanner output still stops at `EVIDENCE_COLLECTED` with `NOT_DEMONSTRATED` exploitability. Measured on 2026-12-06: 149 tests pass across the 18-package QSEC slice and 187 across the workspace, with 0 failures.
+
+This section does not change any FurlPay PQC claim or production configuration. Offensive products remain scaffold-only until fail-closed scope, audit logging and human-authorization controls are exercised by tests.
+
 ---
 
 ## 4. Phased Verification & External Challenge Protocol

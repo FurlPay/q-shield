@@ -1,0 +1,13 @@
+[package]
+name = "pqsb-merkle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Domain-separated SHA-256 Merkle trees, multi-proof node deduplication, and PQSB pinned commitment/tag verification."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+sha2 = "0.10.9"
+serde = { version = "1.0.229", features = ["derive"] }
+subtle = "2.6.1"
+thiserror = "2.0.21"

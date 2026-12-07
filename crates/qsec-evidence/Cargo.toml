@@ -1,0 +1,13 @@
+[package]
+name = "qsec-evidence"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Tamper-evident evidence records and sealed manifests for Q-SECURITY findings."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+thiserror = "2.0.21"

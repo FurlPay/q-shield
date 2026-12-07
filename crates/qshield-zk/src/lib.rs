@@ -32,6 +32,16 @@ impl KoalaBear {
     pub const ONE: Self = Self(1);
 
     #[inline]
+    pub fn is_canonical(self) -> bool {
+        self.0 < KOALABEAR_P
+    }
+
+    #[inline]
+    pub fn checked(v: u32) -> Option<Self> {
+        if v < KOALABEAR_P { Some(Self(v)) } else { None }
+    }
+
+    #[inline]
     pub fn from_u64(v: u64) -> Self {
         Self((v % (KOALABEAR_P as u64)) as u32)
     }
@@ -544,9 +554,18 @@ impl Bip340Schnorr {
 /// Reversible primitive gate matching fault-tolerant MCT (Multiple-Control Toffoli) basis.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GateOp {
-    X { target: u16 },
-    Cnot { ctrl: u16, target: u16 },
-    Toffoli { ctrl_a: u16, ctrl_b: u16, target: u16 },
+    X {
+        target: u16,
+    },
+    Cnot {
+        ctrl: u16,
+        target: u16,
+    },
+    Toffoli {
+        ctrl_a: u16,
+        ctrl_b: u16,
+        target: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -562,14 +581,31 @@ pub struct ReversibleCircuit {
 pub enum ZkAuditError {
     EmptyCircuit,
     InvalidBitWidth,
-    WireOutOfBounds { step: usize, wire: u16, limit: u16 },
-    AliasedWires { step: usize },
-    ZeroToffoliForgery { claimed_width: u16 },
-    InsufficientNonLinearity { toffoli_count: usize, min_required: usize },
-    DirtyAncillaLeakage { wire: u16 },
-    IncorrectFunctionalOutput { trial: usize },
+    WireOutOfBounds {
+        step: usize,
+        wire: u16,
+        limit: u16,
+    },
+    AliasedWires {
+        step: usize,
+    },
+    ZeroToffoliForgery {
+        claimed_width: u16,
+    },
+    InsufficientNonLinearity {
+        toffoli_count: usize,
+        min_required: usize,
+    },
+    DirtyAncillaLeakage {
+        wire: u16,
+    },
+    IncorrectFunctionalOutput {
+        trial: usize,
+    },
     EmptyTrace,
-    AirConstraintViolation { row: usize },
+    AirConstraintViolation {
+        row: usize,
+    },
     MerkleOpeningFailed,
     PolicyBoundExceeded,
 }
@@ -907,9 +943,12 @@ impl TraceRow {
                 None
             }
         };
-        let (Some(a), Some(b), Some(t), Some(t_next)) =
-            (kb(self.pre_a), kb(self.pre_b), kb(self.pre_t), kb(self.post_t))
-        else {
+        let (Some(a), Some(b), Some(t), Some(t_next)) = (
+            kb(self.pre_a),
+            kb(self.pre_b),
+            kb(self.pre_t),
+            kb(self.post_t),
+        ) else {
             return false;
         };
         let one = KoalaBear::ONE;
@@ -990,7 +1029,10 @@ pub struct MerkleProof {
     pub siblings: Vec<([u8; 32], bool)>, // (sibling_hash, sibling_is_right)
 }
 
-pub fn merkle_root_and_proofs(leaves: &[[u8; 32]], indices: &[usize]) -> ([u8; 32], Vec<MerkleProof>) {
+pub fn merkle_root_and_proofs(
+    leaves: &[[u8; 32]],
+    indices: &[usize],
+) -> ([u8; 32], Vec<MerkleProof>) {
     assert!(!leaves.is_empty());
     let mut levels: Vec<Vec<[u8; 32]>> = Vec::new();
     levels.push(leaves.to_vec());
@@ -1170,8 +1212,25 @@ pub fn verify_attestation(
     max_allowed_qubits: u16,
     max_allowed_toffoli: usize,
 ) -> Result<(), ZkAuditError> {
-    if att.trace_len == 0 || att.query_openings.is_empty() {
+    if att.trace_len == 0 || att.query_openings.is_empty() || att.trial_count == 0 {
         return Err(ZkAuditError::EmptyTrace);
+    }
+    if att.width_bits == 0 || att.num_wires < att.width_bits.saturating_mul(2) {
+        return Err(ZkAuditError::InvalidBitWidth);
+    }
+    if att
+        .gate_stats
+        .x_count
+        .saturating_add(att.gate_stats.cnot_count)
+        != att.gate_stats.clifford_count
+        || att
+            .gate_stats
+            .clifford_count
+            .saturating_add(att.gate_stats.toffoli_count)
+            != att.trace_len
+        || att.gate_stats.t_count != att.gate_stats.toffoli_count.saturating_mul(4)
+    {
+        return Err(ZkAuditError::PolicyBoundExceeded);
     }
     if att.gate_stats.toffoli_count == 0 {
         return Err(ZkAuditError::ZeroToffoliForgery {
@@ -1193,9 +1252,52 @@ pub fn verify_attestation(
         return Err(ZkAuditError::PolicyBoundExceeded);
     }
 
+    let mut seen_steps = BTreeSet::new();
     for (row, proof) in &att.query_openings {
         if proof.leaf_index != row.step || row.step >= att.trace_len {
             return Err(ZkAuditError::MerkleOpeningFailed);
+        }
+        if !seen_steps.insert(row.step) {
+            return Err(ZkAuditError::MerkleOpeningFailed);
+        }
+        match row.gate {
+            GateOp::X { target } => {
+                if target >= att.num_wires {
+                    return Err(ZkAuditError::WireOutOfBounds {
+                        step: row.step,
+                        wire: target,
+                        limit: att.num_wires,
+                    });
+                }
+            }
+            GateOp::Cnot { ctrl, target } => {
+                if ctrl >= att.num_wires || target >= att.num_wires {
+                    return Err(ZkAuditError::WireOutOfBounds {
+                        step: row.step,
+                        wire: ctrl.max(target),
+                        limit: att.num_wires,
+                    });
+                }
+                if ctrl == target {
+                    return Err(ZkAuditError::AliasedWires { step: row.step });
+                }
+            }
+            GateOp::Toffoli {
+                ctrl_a,
+                ctrl_b,
+                target,
+            } => {
+                if ctrl_a >= att.num_wires || ctrl_b >= att.num_wires || target >= att.num_wires {
+                    return Err(ZkAuditError::WireOutOfBounds {
+                        step: row.step,
+                        wire: ctrl_a.max(ctrl_b).max(target),
+                        limit: att.num_wires,
+                    });
+                }
+                if ctrl_a == ctrl_b || ctrl_a == target || ctrl_b == target {
+                    return Err(ZkAuditError::AliasedWires { step: row.step });
+                }
+            }
         }
         if !row.check_koalabear_air() {
             return Err(ZkAuditError::AirConstraintViolation { row: row.step });
@@ -1220,12 +1322,7 @@ pub struct RecursiveBatchProof {
     pub leaf_attestations: Vec<TransparentAttestation>,
 }
 
-fn recursive_node_hash(
-    left: [u8; 32],
-    right: [u8; 32],
-    toffoli_sum: u64,
-    max_q: u16,
-) -> [u8; 32] {
+fn recursive_node_hash(left: [u8; 32], right: [u8; 32], toffoli_sum: u64, max_q: u16) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(b"QSHIELD-REC-FOLD-V1");
     h.update(left);
@@ -1259,7 +1356,11 @@ pub fn fold_attestations_recursive(
         total_toffoli += att.gate_stats.toffoli_count;
         total_t += att.gate_stats.t_count;
         max_q = max_q.max(att.num_wires);
-        nodes.push((leaf_digest, att.gate_stats.toffoli_count as u64, att.num_wires));
+        nodes.push((
+            leaf_digest,
+            att.gate_stats.toffoli_count as u64,
+            att.num_wires,
+        ));
     }
 
     let mut levels = 0usize;
@@ -1299,6 +1400,9 @@ pub fn verify_recursive_batch(
     )?;
     if recomputed.aggregated_root != batch.aggregated_root
         || recomputed.total_toffoli_count != batch.total_toffoli_count
+        || recomputed.total_t_count != batch.total_t_count
+        || recomputed.leaf_count != batch.leaf_count
+        || recomputed.max_qubits != batch.max_qubits
         || recomputed.recursion_levels != batch.recursion_levels
     {
         return Err(ZkAuditError::MerkleOpeningFailed);
@@ -1366,15 +1470,15 @@ mod tests {
             width_bits: 16,
             ancilla_wires: vec![32],
             gates: vec![
-                GateOp::Cnot { ctrl: 0, target: 16 },
+                GateOp::Cnot {
+                    ctrl: 0,
+                    target: 16,
+                },
                 GateOp::X { target: 1 },
             ],
         };
         let err = forged.audit_structure().unwrap_err();
-        assert_eq!(
-            err,
-            ZkAuditError::ZeroToffoliForgery { claimed_width: 16 }
-        );
+        assert_eq!(err, ZkAuditError::ZeroToffoliForgery { claimed_width: 16 });
     }
 
     #[test]
@@ -1390,14 +1494,20 @@ mod tests {
                 target: 1, // self-control aliasing!
             }],
         };
-        assert_eq!(aliased.audit_structure().unwrap_err(), ZkAuditError::AliasedWires { step: 0 });
+        assert_eq!(
+            aliased.audit_structure().unwrap_err(),
+            ZkAuditError::AliasedWires { step: 0 }
+        );
 
         let oob = ReversibleCircuit {
             name: "oob_gate".into(),
             num_wires: 8,
             width_bits: 4,
             ancilla_wires: vec![],
-            gates: vec![GateOp::Cnot { ctrl: 0, target: 99 }],
+            gates: vec![GateOp::Cnot {
+                ctrl: 0,
+                target: 99,
+            }],
         };
         assert!(matches!(
             oob.audit_structure().unwrap_err(),
@@ -1491,5 +1601,61 @@ mod tests {
 
         batch.total_toffoli_count = 0; // attempt conservation cheat
         assert!(verify_recursive_batch(&batch, 64, 64).is_err());
+
+        // Attempt total_t_count, leaf_count, and max_qubits conservation cheats
+        let clean_batch = fold_attestations_recursive(
+            vec![
+                prove_adder_attestation(&c1, 8, 8, 64, 64).unwrap(),
+                prove_adder_attestation(&c2, 8, 8, 64, 64).unwrap(),
+            ],
+            64,
+            64,
+        )
+        .unwrap();
+
+        let mut t_cheat = clean_batch.clone();
+        t_cheat.total_t_count = 1;
+        assert!(verify_recursive_batch(&t_cheat, 64, 64).is_err());
+
+        let mut leaf_cheat = clean_batch.clone();
+        leaf_cheat.leaf_count = 99;
+        assert!(verify_recursive_batch(&leaf_cheat, 64, 64).is_err());
+
+        let mut q_cheat = clean_batch.clone();
+        q_cheat.max_qubits = 4;
+        assert!(verify_recursive_batch(&q_cheat, 64, 64).is_err());
+    }
+
+    #[test]
+    fn rejects_koalabear_wraparound_and_metadata_forgeries() {
+        assert!(KoalaBear::checked(KOALABEAR_P - 1).is_some());
+        assert!(KoalaBear::checked(KOALABEAR_P).is_none());
+        assert!(KoalaBear::checked(u32::MAX).is_none());
+
+        let circ = build_cuccaro_adder(8);
+        let att = prove_adder_attestation(&circ, 8, 8, 64, 64).unwrap();
+
+        let mut stat_cheat = att.clone();
+        stat_cheat.gate_stats.t_count = 0;
+        assert_eq!(
+            verify_attestation(&stat_cheat, 64, 64).unwrap_err(),
+            ZkAuditError::PolicyBoundExceeded
+        );
+
+        let mut dup_step = att.clone();
+        dup_step
+            .query_openings
+            .push(dup_step.query_openings[0].clone());
+        assert_eq!(
+            verify_attestation(&dup_step, 64, 64).unwrap_err(),
+            ZkAuditError::MerkleOpeningFailed
+        );
+
+        let mut zero_trial = att;
+        zero_trial.trial_count = 0;
+        assert_eq!(
+            verify_attestation(&zero_trial, 64, 64).unwrap_err(),
+            ZkAuditError::EmptyTrace
+        );
     }
 }

@@ -1,0 +1,49 @@
+{
+  "seed": 20261206,
+  "iterations_per_target": 2000,
+  "total_iterations": 10000,
+  "total_invariant_violations": 0,
+  "all_passed": true,
+  "targets": [
+    {
+      "target": "withdrawal_intent",
+      "iterations": 2000,
+      "valid_checks": 2000,
+      "adversarial_rejections": 2000,
+      "invariant_violations": 0,
+      "failures": []
+    },
+    {
+      "target": "serialization",
+      "iterations": 2000,
+      "valid_checks": 200,
+      "adversarial_rejections": 1800,
+      "invariant_violations": 0,
+      "failures": []
+    },
+    {
+      "target": "signatures",
+      "iterations": 2000,
+      "valid_checks": 483,
+      "adversarial_rejections": 4200,
+      "invariant_violations": 0,
+      "failures": []
+    },
+    {
+      "target": "bitcoin_script",
+      "iterations": 2000,
+      "valid_checks": 1688,
+      "adversarial_rejections": 4312,
+      "invariant_violations": 0,
+      "failures": []
+    },
+    {
+      "target": "zk_verifier",
+      "iterations": 2000,
+      "valid_checks": 4002,
+      "adversarial_rejections": 4500,
+      "invariant_violations": 0,
+      "failures": []
+    }
+  ]
+}

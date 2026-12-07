@@ -1,0 +1,154 @@
+{
+  "capabilities": {
+    "em_traces": false,
+    "fault_injection": false,
+    "power_traces": false,
+    "software": true,
+    "timing_samples": true
+  },
+  "caveat": "No power, EM or fault experiment was executed. NOT_RUN means the hardware was absent, not that the attack failed.",
+  "citations": [
+    {
+      "algorithm": "Falcon",
+      "authors": [
+        "Kang Li",
+        "Shouran Ma",
+        "Haochen Dou",
+        "Qian Guo"
+      ],
+      "id": "ePrint-2025-2159",
+      "note": "abstract read from eprint.iacr.org",
+      "title": "One Fell Swoop: A Single-Trace Key-Recovery Attack on the Falcon Signing Algorithm",
+      "url": "https://eprint.iacr.org/2025/2159",
+      "verification": "VERIFIED"
+    },
+    {
+      "algorithm": "Falcon",
+      "authors": [
+        "Youngchang Kim",
+        "Yongseong Park",
+        "Jaeho Jeon",
+        "Young-Sik Kim"
+      ],
+      "id": "ePrint-2026-2656",
+      "note": "abstract read; numbers (11 signatures median, 50/50 keys) taken from the review, not the abstract",
+      "title": "Falcon Key Recovery from Joint Sampler Leakages",
+      "url": "https://eprint.iacr.org/2026/2656",
+      "verification": "VERIFIED"
+    },
+    {
+      "algorithm": "Falcon",
+      "authors": [
+        "Merve Karabulut",
+        "Panasayya Yalla",
+        "Reza Azarderakhsh",
+        "Mehran Mozaffari Kermani"
+      ],
+      "id": "ePrint-2026-2908",
+      "note": "title and authors confirmed; targets a step before sampler/NTT",
+      "title": "From Decoding Leakage to Full Key Recovery: A Single-Trace Attack on FALCON",
+      "url": "https://eprint.iacr.org/2026/2908",
+      "verification": "VERIFIED"
+    },
+    {
+      "algorithm": "Falcon",
+      "authors": [
+        "Gaspard Billaud",
+        "Alexis Viandon",
+        "Gauthier Cler"
+      ],
+      "id": "ePrint-2026-3095",
+      "note": "abstract read from eprint.iacr.org",
+      "title": "Falcon Punch: A Practical Electromagnetic Fault Attack on Falcon Signature Verification",
+      "url": "https://eprint.iacr.org/2026/3095",
+      "verification": "VERIFIED"
+    },
+    {
+      "algorithm": "ML-DSA",
+      "authors": [
+        "Yulong Meng"
+      ],
+      "id": "ePrint-2026-2567",
+      "note": "abstract read from eprint.iacr.org",
+      "title": "A Systematic Evaluation of Fault Attacks and Countermeasures on ML-DSA Rejection Sampling",
+      "url": "https://eprint.iacr.org/2026/2567",
+      "verification": "VERIFIED"
+    }
+  ],
+  "cpu": "host CPU (recorded per run)",
+  "experiments": [
+    {
+      "id": "FALCON-SC-001",
+      "note": "hardware absent: requires POWER_TRACES (single-trace key recovery (ePrint 2026/2908)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "POWER_TRACES",
+      "target": "Falcon-512 secret-key decoding"
+    },
+    {
+      "id": "FALCON-SC-002",
+      "note": "hardware absent: requires POWER_TRACES (joint sampler leakage (ePrint 2026/2656)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "POWER_TRACES",
+      "target": "Falcon-512 Gaussian sampler"
+    },
+    {
+      "id": "FALCON-SC-003",
+      "note": "hardware absent: requires POWER_TRACES (single-trace recovery (ePrint 2025/2159)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "POWER_TRACES",
+      "target": "Falcon signing FP/FFT path"
+    },
+    {
+      "id": "FALCON-FAULT-001",
+      "note": "hardware absent: requires FAULT_INJECTION (EM fault accepts forged signature (ePrint 2026/3095)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "FAULT_INJECTION",
+      "target": "Falcon verification"
+    },
+    {
+      "id": "MLDSA-SC-001",
+      "note": "hardware absent: requires POWER_TRACES (horizontal fusion, ~4 traces unprotected (CCS 2026)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "POWER_TRACES",
+      "target": "ML-DSA-87 key recovery"
+    },
+    {
+      "id": "MLDSA-FAULT-001",
+      "note": "hardware absent: requires FAULT_INJECTION (fault into rejection checks (ePrint 2026/2567)), which this host does not have",
+      "outcome": "NOT_RUN",
+      "requirement": "FAULT_INJECTION",
+      "target": "ML-DSA rejection sampling"
+    },
+    {
+      "id": "TIMING-001",
+      "note": "median fixed=20807300ns varied=20901100ns ratio=1.00x; no leakage model applied",
+      "outcome": "INCONCLUSIVE",
+      "requirement": "TIMING_SAMPLES",
+      "target": "Falcon-512 signing"
+    }
+  ],
+  "schema": "qshield-psiab/1.0",
+  "state_fault_codes": [
+    "INDEX_REUSE",
+    "ROLLBACK",
+    "CONCURRENT_ADVANCE",
+    "EXHAUSTED"
+  ],
+  "summary": {
+    "executed": 1,
+    "not_run": 6,
+    "observed": 0,
+    "total": 7
+  },
+  "unverified_pending": [
+    "SHIFT SNARE (Springer, J. Cryptogr. Eng. 2026)",
+    "Secret Key Recovery of FALCON using SPA (TCHES 2026 i2)",
+    "Rejection Matters (DATE 2026, IEEE)",
+    "When Module Lattice Leaks (ACM CCS 2026)",
+    "A Tight Security Analysis of the FIPS-205 Standard (ePrint 2026/632)",
+    "NIST IR 8547 (October 2026)",
+    "RFC 9958 (June 2026)",
+    "EIP-8310 (2026)",
+    "SLH-DSA deep-learning and CPA studies"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "qsec-offensive-authorized",
+  "description": "Offensive policy: explicit authorization required, high-severity gate, present-day exploitation blocks release.",
+  "mode": "offensive_authorized",
+  "allowed_products": [
+    "q-shield",
+    "q-attack",
+    "q-unshield",
+    "q-breach"
+  ],
+  "fail_on": "high",
+  "alert_min_severity": "high",
+  "require_scope": true,
+  "require_evidence_for_confirmation": true,
+  "block_present_day_exploitable": true
+}

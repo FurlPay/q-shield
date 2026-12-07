@@ -1,0 +1,179 @@
+{
+  "comparison_caveat": "the two runs were captured in materially different environments; a difference between them may reflect the environment rather than the code",
+  "environment": {
+    "arch": "x86_64",
+    "compiler": "g++ (see cpp/Makefile)",
+    "compiler_version": null,
+    "cpu_model": null,
+    "framework": null,
+    "openssl_version": "3.5.5 repeated runs\"",
+    "optimization": null,
+    "os": null,
+    "samples_per_benchmark": null,
+    "threads": null,
+    "warmup": 10
+  },
+  "environment_differences": [
+    {
+      "field": "arch",
+      "latest": "x86_64",
+      "previous": "UNKNOWN"
+    },
+    {
+      "field": "compiler",
+      "latest": "g++ (see cpp/Makefile)",
+      "previous": "UNKNOWN"
+    },
+    {
+      "field": "openssl_version",
+      "latest": "OpenSSL 3.5.5 27 Jan 2026",
+      "previous": "UNKNOWN"
+    }
+  ],
+  "environment_previous_unused": {
+    "arch": null,
+    "compiler": null,
+    "compiler_version": null,
+    "cpu_model": null,
+    "crypto_library_version": null,
+    "framework": null,
+    "openssl_version": null,
+    "optimization": null,
+    "os": null,
+    "profile": null,
+    "samples_per_benchmark": null,
+    "threads": null,
+    "warmup": null
+  },
+  "environment_unknown_fields": [
+    "cpu_model",
+    "os",
+    "compiler_version",
+    "optimization",
+    "threads",
+    "samples_per_benchmark"
+  ],
+  "latest": {
+    "captured_unix": 1796652997143,
+    "measurement_id": "derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+    "parent_sha256": "057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+    "rows": 48,
+    "run_id": "C++ OpenSSL 3.5.5 repeated runs",
+    "source_format": "dataset",
+    "source_path": "dataset-cpp-runs.json",
+    "source_sha256": "05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5"
+  },
+  "previous": {
+    "captured_unix": 1796650714834,
+    "measurement_id": "artifact:d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a",
+    "parent_sha256": null,
+    "rows": 24,
+    "run_id": null,
+    "source_format": "cpp",
+    "source_path": "cpp_bench-previous.txt",
+    "source_sha256": "d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a"
+  },
+  "runs": [
+    {
+      "captured_unix": 1796652997143,
+      "measurement_id": "derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+      "parent_sha256": "057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+      "rows": 48,
+      "run_id": "C++ OpenSSL 3.5.5 repeated runs",
+      "source_format": "dataset",
+      "source_path": "dataset-cpp-runs.json",
+      "source_sha256": "05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5"
+    },
+    {
+      "captured_unix": 1796651070158,
+      "measurement_id": "artifact:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+      "parent_sha256": null,
+      "rows": 24,
+      "run_id": null,
+      "source_format": "cpp",
+      "source_path": "cpp_bench.txt",
+      "source_sha256": "057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d"
+    },
+    {
+      "captured_unix": 1796651049689,
+      "measurement_id": "artifact:3c18f1dc5d5f7e67eab3f636bdce2df868db991ab1bdb9b2185613191d050c3d",
+      "parent_sha256": null,
+      "rows": 3,
+      "run_id": "QShield financial integration",
+      "source_format": "dataset",
+      "source_path": "dataset-financial.json",
+      "source_sha256": "3c18f1dc5d5f7e67eab3f636bdce2df868db991ab1bdb9b2185613191d050c3d"
+    },
+    {
+      "captured_unix": 1796650903441,
+      "measurement_id": "dataset:pqc_bench cross-algorithm",
+      "parent_sha256": null,
+      "rows": 6,
+      "run_id": "pqc_bench cross-algorithm",
+      "source_format": "dataset-mapping",
+      "source_path": "dataset-pqc-bench.json",
+      "source_sha256": "60502a0d607ce9352a8c213539a840e716324dd5abcd6ed3dab61a18bf5a7759"
+    },
+    {
+      "captured_unix": 1796650903440,
+      "measurement_id": "artifact:2188b3d3a75da0dcc1bc28cccb7fe9eedcf7988349f822e92b480b5ec669ed22",
+      "parent_sha256": null,
+      "rows": 10,
+      "run_id": "ML-KEM full suite",
+      "source_format": "dataset",
+      "source_path": "dataset-mlkem-suite.json",
+      "source_sha256": "2188b3d3a75da0dcc1bc28cccb7fe9eedcf7988349f822e92b480b5ec669ed22"
+    },
+    {
+      "captured_unix": 1796650903438,
+      "measurement_id": "dataset:ML-DSA repeated runs",
+      "parent_sha256": null,
+      "rows": 27,
+      "run_id": "ML-DSA repeated runs",
+      "source_format": "dataset",
+      "source_path": "dataset-mldsa-runs.json",
+      "source_sha256": "1a389c8a6f939d60affeaa9f287613641489e07618c1ff3d7d991028a9dd4dcf"
+    },
+    {
+      "captured_unix": 1796650714834,
+      "measurement_id": "artifact:d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a",
+      "parent_sha256": null,
+      "rows": 24,
+      "run_id": null,
+      "source_format": "cpp",
+      "source_path": "cpp_bench-previous.txt",
+      "source_sha256": "d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a"
+    },
+    {
+      "captured_unix": 1796650569144,
+      "measurement_id": "artifact:3388ae43fb6b209ac044d31846d09ff8cd592b018008d4fda1e74b440c6a5d76",
+      "parent_sha256": null,
+      "rows": 29,
+      "run_id": null,
+      "source_format": "rust",
+      "source_path": "stdout-run3.txt",
+      "source_sha256": "3388ae43fb6b209ac044d31846d09ff8cd592b018008d4fda1e74b440c6a5d76"
+    },
+    {
+      "captured_unix": 1796650567422,
+      "measurement_id": "artifact:48c60d9fa1f947a68a0d45b8c2bb29b30b8cc171bbf47de31d8c3941be4cea92",
+      "parent_sha256": null,
+      "rows": 29,
+      "run_id": null,
+      "source_format": "rust",
+      "source_path": "stdout-run2.txt",
+      "source_sha256": "48c60d9fa1f947a68a0d45b8c2bb29b30b8cc171bbf47de31d8c3941be4cea92"
+    },
+    {
+      "captured_unix": 1796650565540,
+      "measurement_id": "dataset:qshield-pqc-bench/1.0",
+      "parent_sha256": null,
+      "rows": 6,
+      "run_id": "pqc-harness",
+      "source_format": "pqc-harness",
+      "source_path": "pqc_bench.txt",
+      "source_sha256": "860385b00484c204c6a7cf71119020c3a9fe6a930a13c55afe71e4e3302e8303"
+    }
+  ],
+  "schema": "qshield-bench-run-manifest/1"
+}

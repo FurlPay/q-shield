@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-scope.schema.json",
+  "title": "Q-SECURITY authorization scope",
+  "description": "An expiring, product-specific, fail-closed authorization document. Offensive products additionally require offensive_authorized=true and an explicit approval_reference.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engagement_id",
+    "organization",
+    "operator",
+    "authorized_by",
+    "approval_reference",
+    "created_at",
+    "not_before_epoch",
+    "expires_at_epoch",
+    "products",
+    "targets"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "engagement_id": { "type": "string", "minLength": 1 },
+    "organization": { "type": "string", "minLength": 1 },
+    "operator": { "type": "string", "minLength": 1 },
+    "authorized_by": { "type": "string", "minLength": 1 },
+    "approval_reference": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string" },
+    "not_before_epoch": { "type": "integer", "minimum": 0 },
+    "expires_at_epoch": { "type": "integer", "minimum": 1 },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": ["q-shield", "q-threat", "q-attack", "q-break", "q-expose", "q-unshield", "q-breach"]
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {
+            "enum": ["path", "domain", "ip_cidr", "repository", "wallet_address", "chain", "endpoint"]
+          },
+          "value": { "type": "string", "minLength": 1 },
+          "allow_children": { "type": "boolean", "default": false }
+        },
+        "additionalProperties": false
+      }
+    },
+    "offensive_authorized": { "type": "boolean", "default": false },
+    "allowed_actions": { "type": "array", "items": { "type": "string" } },
+    "evidence_retention_days": { "type": "integer", "minimum": 1, "default": 90 },
+    "emergency_stop": { "type": "string" }
+  },
+  "additionalProperties": false
+}

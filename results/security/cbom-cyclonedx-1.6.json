@@ -1,0 +1,2364 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:0a6e9417-399a-4911-ba67-e67249f55727",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-06T15:13:03Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "qshield-cbom-scanner",
+          "version": "0.2.0"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "qshield:nistReference",
+        "value": "NIST IR 8547 (Oct 2026)"
+      },
+      {
+        "name": "qshield:pqcReadyAssets",
+        "value": "35"
+      },
+      {
+        "name": "qshield:quantumVulnerableAssets",
+        "value": "15"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-871c8fd467e2",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/pqsb-core/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-core/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-5244fca79765",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/pqsb-key-management/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-key-management/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-18cf335aee8d",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/pqsb-merkle/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-merkle/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-dc96271f6d0a",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/pqsb-serialization/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-serialization/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-ffd07cbb8d34",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/pqsb-signatures/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-signatures/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-b3761238ae6c",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/qshield-alerts/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-alerts/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-b833110cb456",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-auth/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-257b52ec52ed",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-auth/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-1b5ac6af23d8",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/qshield-auth/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-88d9cd19df7b",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-bench/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-dcc858a3de9b",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-bench/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-f3ad4e5d38d5",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/qshield-bitcoin-monitor/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bitcoin-monitor/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-77ec6907a339",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/qshield-fuzz/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-fuzz/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-sha-2-256-26b6673c5f63",
+      "name": "SHA-2-256",
+      "description": "Discovered in crates/qshield-zk/Cargo.toml (rust-workspace-dependency)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "QUANTUM_RESISTANT_256_HASH"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "rust-workspace-dependency"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-zk/Cargo.toml"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "256-bit collision-resistant hash retains >=128-bit security margin against Grover."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-d6a48a45e358",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/pqsb-bitcoin-script/src/lib.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-bitcoin-script/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-75766f78095c",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/pqsb-core/src/ec.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-core/src/ec.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-d5d7013ab43f",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/pqsb-core/src/lib.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-core/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-slh-dsa-9a16127997d2",
+      "name": "SLH-DSA",
+      "description": "Discovered in crates/pqsb-signatures/src/hash_based.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA",
+          "parameterSetIdentifier": "128s",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_205_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-signatures/src/hash_based.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 205 stateless hash-based signature standard."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-slh-dsa-62e78b4a7eae",
+      "name": "SLH-DSA",
+      "description": "Discovered in crates/pqsb-signatures/src/lib.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA",
+          "parameterSetIdentifier": "128s",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_205_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/pqsb-signatures/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 205 stateless hash-based signature standard."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-f9baf8c17f54",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-auth/src/lib.rs (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-3557f83ca5f2",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-auth/src/lib.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-b56bbc78f0a4",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-auth/src/main.rs (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-d55794d3d93e",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-auth/src/main.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-9d60bc23bdd3",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-auth/src/persistent.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-auth/src/persistent.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-5e4a1c090fa2",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/qshield-bench/src/main.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-bip-340-schnorr-d9cb4d8afa0f",
+      "name": "BIP-340-Schnorr",
+      "description": "Discovered in crates/qshield-bench/src/main.rs (bitcoin-taproot-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin-taproot-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-cf6621b929fd",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-bench/src/main.rs (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-23593667da03",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-bench/src/main.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bench/src/main.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-741c6f1bf257",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/qshield-bitcoin-monitor/src/classifier.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bitcoin-monitor/src/classifier.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-8bbae67863aa",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/qshield-bitcoin-monitor/src/lib.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-bitcoin-monitor/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-bip-340-schnorr-d7ce08cef932",
+      "name": "BIP-340-Schnorr",
+      "description": "Discovered in crates/qshield-fuzz/src/lib.rs (bitcoin-taproot-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin-taproot-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-fuzz/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-5672557e07e4",
+      "name": "ML-KEM-768",
+      "description": "Discovered in crates/qshield-fuzz/src/lib.rs (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-fuzz/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-2c02cd533136",
+      "name": "ML-DSA-65",
+      "description": "Discovered in crates/qshield-fuzz/src/lib.rs (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-fuzz/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-908ad5c63618",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/qshield-qa/src/lib.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-qa/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-a4c1f55336b8",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in crates/qshield-zk/src/lib.rs (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-zk/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-bip-340-schnorr-fde049f5627c",
+      "name": "BIP-340-Schnorr",
+      "description": "Discovered in crates/qshield-zk/src/lib.rs (bitcoin-taproot-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin-taproot-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "crates/qshield-zk/src/lib.rs"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-ffae5646775a",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in cpp/qshield_bench.cpp (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_bench.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ed25519-fcd011da6616",
+      "name": "Ed25519",
+      "description": "Discovered in cpp/qshield_bench.cpp (classical-signature-benchmark)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "parameterSetIdentifier": "Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "classical-signature-benchmark"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_bench.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Ed25519 is Shor-vulnerable; track ecosystem transition to ML-DSA / SLH-DSA with human-gated upgrades."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-9412f8e0bdbc",
+      "name": "ML-KEM-768",
+      "description": "Discovered in cpp/qshield_bench.cpp (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_bench.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-00e796c85573",
+      "name": "ML-DSA-65",
+      "description": "Discovered in cpp/qshield_bench.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_bench.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-slh-dsa-ef34927754c3",
+      "name": "SLH-DSA",
+      "description": "Discovered in cpp/qshield_bench.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA",
+          "parameterSetIdentifier": "128s",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_205_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_bench.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 205 stateless hash-based signature standard."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-971a7f4918f0",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in cpp/qshield_cpp.cpp (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_cpp.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ed25519-a4d8b5e5a504",
+      "name": "Ed25519",
+      "description": "Discovered in cpp/qshield_cpp.cpp (classical-signature-benchmark)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "parameterSetIdentifier": "Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "classical-signature-benchmark"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_cpp.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Ed25519 is Shor-vulnerable; track ecosystem transition to ML-DSA / SLH-DSA with human-gated upgrades."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-ebf2e2b66ecd",
+      "name": "ML-DSA-65",
+      "description": "Discovered in cpp/qshield_cpp.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_cpp.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-slh-dsa-8264cedeec59",
+      "name": "SLH-DSA",
+      "description": "Discovered in cpp/qshield_cpp.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA",
+          "parameterSetIdentifier": "128s",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_205_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_cpp.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 205 stateless hash-based signature standard."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ecdsa-secp256k1-509537774170",
+      "name": "ECDSA-secp256k1",
+      "description": "Discovered in cpp/qshield_diff.cpp (bitcoin/evm-signing-research)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECC",
+          "parameterSetIdentifier": "secp256k1",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "DEPRECATED_AFTER_2030_DISALLOWED_2035"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "bitcoin/evm-signing-research"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_diff.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Elliptic-curve signature depends on chain/protocol consensus; plan hybrid/P2MR readiness with human approval."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-kem-768-e94e3e0a0b82",
+      "name": "ML-KEM-768",
+      "description": "Discovered in cpp/qshield_diff.cpp (post-quantum-kem)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_203_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-kem"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_diff.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "Key establishment ONLY (FIPS 203). Do not substitute ML-KEM for digital signatures."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-33a9a98e044a",
+      "name": "ML-DSA-65",
+      "description": "Discovered in cpp/qshield_diff.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_diff.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-slh-dsa-33458877a4ca",
+      "name": "SLH-DSA",
+      "description": "Discovered in cpp/qshield_diff.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA",
+          "parameterSetIdentifier": "128s",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_205_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_diff.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 205 stateless hash-based signature standard."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cbom-ml-dsa-65-b35f2337e5bb",
+      "name": "ML-DSA-65",
+      "description": "Discovered in cpp/qshield_tsan.cpp (post-quantum-signature)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qshield:quantumRiskClass",
+          "value": "PQC_READY"
+        },
+        {
+          "name": "qshield:nistIr8547Status",
+          "value": "FIPS_204_STANDARD"
+        },
+        {
+          "name": "qshield:surface",
+          "value": "post-quantum-signature"
+        },
+        {
+          "name": "qshield:componentLocation",
+          "value": "cpp/qshield_tsan.cpp"
+        },
+        {
+          "name": "qshield:migrationGuidance",
+          "value": "FIPS 204 PQC digital signature standard; pair with domain separation in hybrids."
+        },
+        {
+          "name": "qshield:humanApprovalRequired",
+          "value": "false"
+        }
+      ]
+    }
+  ]
+}

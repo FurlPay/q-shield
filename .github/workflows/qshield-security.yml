@@ -1,0 +1,174 @@
+name: Q-SHIELD Security
+
+# Production hardening note: pin third-party GitHub Actions (checkout, setup-python,
+# upload-artifact, rust-toolchain) to audited full commit SHAs before protected release enforcement.
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: qshield-security-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Configure Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies & Elan Lean v4.35.0
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r python/requirements-alerts.txt
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Run Rust workspace, Q-SECURITY, qshield-alerts & qshield-bitcoin-monitor checks
+        run: |
+          for crate in qshield-auth qshield-zk qshield-qa qshield-fuzz qshield-alerts qshield-bitcoin-monitor \
+                       qsec-core qsec-evidence qsec-findings qsec-risk qsec-scope qsec-storage \
+                       qsec-report qsec-policy qshield-crypto qsec-orchestrator qsec-alerts qshield-cli \
+                       qsec-products qsec-audit qsec-product-cli; do
+            grep -q '#!\[forbid(unsafe_code)\]' "crates/$crate/src/lib.rs"
+          done
+          cargo fmt --manifest-path crates/Cargo.toml \
+            -p qshield-alerts -p qshield-bitcoin-monitor \
+            -p qsec-core -p qsec-evidence -p qsec-findings -p qsec-risk -p qsec-scope -p qsec-storage \
+            -p qsec-report -p qsec-policy -p qshield-crypto -p qsec-orchestrator -p qsec-alerts -p qshield-cli \
+            -p qsec-products -p qsec-audit -p qsec-product-cli \
+            --check
+          cargo clippy --manifest-path crates/Cargo.toml \
+            -p qshield-alerts -p qshield-bitcoin-monitor \
+            -p qsec-core -p qsec-evidence -p qsec-findings -p qsec-risk -p qsec-scope -p qsec-storage \
+            -p qsec-report -p qsec-policy -p qshield-crypto -p qsec-orchestrator -p qsec-alerts -p qshield-cli \
+            -p qsec-products -p qsec-audit -p qsec-product-cli \
+            --all-targets -- -D warnings
+          cargo test --manifest-path crates/Cargo.toml --workspace --offline || cargo test --manifest-path crates/Cargo.toml --workspace
+
+      - name: Q-SECURITY product CLI fail-closed smoke test
+        run: |
+          set -euo pipefail
+          cargo run --manifest-path crates/Cargo.toml -p qsec-product-cli --bin q-threat -- status
+          cargo run --manifest-path crates/Cargo.toml -p qsec-product-cli --bin q-attack -- status
+
+          set +e
+          cargo run --manifest-path crates/Cargo.toml -p qsec-product-cli --bin q-attack -- \
+            authorize /tmp/qshield-missing-scope.json /tmp/target \
+            --approval CI-APPROVAL --actor ci --audit /tmp/qshield/audit.jsonl
+          DENIED_EXIT=$?
+          set -e
+          if [ "$DENIED_EXIT" -ne 3 ]; then
+            echo "expected missing scope to be denied with exit 3, got $DENIED_EXIT"
+            exit 1
+          fi
+          cargo run --manifest-path crates/Cargo.toml -p qsec-product-cli --bin q-attack -- \
+            verify-audit /tmp/qshield/audit.jsonl
+
+      - name: Q-SECURITY end-to-end fixture scan and tamper-evident store check
+        run: |
+          set -euo pipefail
+          cargo run --manifest-path crates/Cargo.toml -p qshield-cli -- \
+            scan fixtures/vulnerable-dapp \
+            --store /tmp/qshield/findings.jsonl \
+            --out /tmp/qshield/reports \
+            --fail-on critical
+          cargo run --manifest-path crates/Cargo.toml -p qshield-cli -- \
+            verify-store --store /tmp/qshield/findings.jsonl
+          cargo run --manifest-path crates/Cargo.toml -p qshield-cli -- \
+            scan fixtures/clean-service --no-store --out /tmp/qshield/clean --fail-on critical
+
+          set +e
+          cargo run --manifest-path crates/Cargo.toml -p qshield-cli -- \
+            scan fixtures/vulnerable-dapp --no-store --out /tmp/qshield/gate
+          GATE_EXIT=$?
+          set -e
+          if [ "$GATE_EXIT" -ne 2 ]; then
+            echo "expected defensive policy to block high-severity findings (exit 2), got $GATE_EXIT"
+            exit 1
+          fi
+
+          python - <<'PY'
+          import json
+
+          report = json.load(open("/tmp/qshield/reports/findings.json", encoding="utf-8"))
+          assert report["summary"]["total"] >= 30
+          assert any(f["quantum_risk"] == "SHOR_BROKEN" for f in report["findings"])
+          assert all(f["status"] == "discovered" for f in report["findings"])
+          assert all(f["exploitability"] == "NOT_DEMONSTRATED" for f in report["findings"])
+          assert all(f["evidence"] for f in report["findings"])
+
+          sarif = json.load(open("/tmp/qshield/reports/findings.sarif", encoding="utf-8"))
+          assert sarif["version"] == "2.1.0"
+          run = json.load(open("/tmp/qshield/reports/run.json", encoding="utf-8"))
+          assert run["policy"]["passed"] is True
+          assert run["findings"] == report["summary"]["total"]
+
+          clean = json.load(open("/tmp/qshield/clean/findings.json", encoding="utf-8"))
+          assert not any(f["quantum_risk"] == "SHOR_BROKEN" for f in clean["findings"])
+          print("Q-SECURITY fixture assertions passed:", report["summary"]["total"], "findings")
+          PY
+
+      - name: Validate policy and schema JSON syntax
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in sorted(Path("policies").glob("*.json")) + sorted(Path("schemas").glob("*.json")):
+              with path.open(encoding="utf-8") as handle:
+                  json.load(handle)
+              print("valid JSON:", path)
+          PY
+
+      - name: Supply-chain dependency check (cargo-deny licenses, bans & sources)
+        if: always()
+        run: |
+          if command -v cargo-deny >/dev/null 2>&1 || cargo deny --version >/dev/null 2>&1; then
+            cargo deny --manifest-path crates/Cargo.toml check licenses bans sources
+          else
+            echo "cargo-deny not preinstalled on runner; skipping optional binary check"
+          fi
+
+      - name: Run Python alert & Bitcoin exposure unit/delivery suites
+        env:
+          PYTHONPATH: ${{ github.workspace }}/python
+        run: pytest -v python/tests
+
+      - name: Run Q-SHIELD automated verification scan & write CI summary
+        env:
+          PYTHONPATH: ${{ github.workspace }}/python
+        run: |
+          python -m qshield.cli scan --profile full --summary-out "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload security findings artifact for notification workflow
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qshield-security-findings
+          retention-days: 30
+          path: |
+            results/security/findings.jsonl
+            results/security/findings.db
+            results/security/notification_delivery.jsonl
+            results/security/cbom-cyclonedx-1.6.json

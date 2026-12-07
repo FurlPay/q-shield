@@ -168,7 +168,11 @@ PQSB_SCRIPT_LAYOUTS: dict[str, PqsbScriptLayout] = {
 
 def pqsb_segwit_ways_log2(n_comms: int, h_positions: int, c_pins: int) -> float:
     """Computes log2(W) = sum log2(N-3i+2) + sum log2(N-c-l+1) per PQSB Sec 6.3."""
-    if not (0 <= c_pins <= h_positions and n_comms > h_positions + c_pins):
+    if not (
+        0 <= c_pins <= h_positions
+        and n_comms > h_positions + c_pins
+        and (n_comms + 2) > 3 * c_pins
+    ):
         raise ValueError("invalid PQSB SegWit pool parameters")
     log2_w = 0.0
     for i in range(1, c_pins + 1):
@@ -176,6 +180,25 @@ def pqsb_segwit_ways_log2(n_comms: int, h_positions: int, c_pins: int) -> float:
     for l in range(c_pins + 1, h_positions + 1):
         log2_w += math.log2(n_comms - c_pins - l + 1)
     return log2_w
+
+
+def validate_solver_job_range(g_start: int, gate_count: int) -> None:
+    """F-04 remediation: reject MODE_POOL / locktime ranges overflowing 32-bit unsigned space."""
+    if g_start < 0 or gate_count <= 0:
+        raise ValueError(f"invalid solver range g_start={g_start}, gate_count={gate_count}")
+    if g_start + gate_count > 0x1_0000_0000:
+        raise OverflowError(
+            f"F-04 uint32 overflow: g_start ({g_start}) + gate_count ({gate_count}) > 2^32"
+        )
+
+
+def resolve_platform_tool(name: str, is_windows: bool | None = None) -> str:
+    """F-05 remediation: resolve OS-native executable suffix (.exe on Windows)."""
+    import os
+    win = (os.name == "nt") if is_windows is None else is_windows
+    if win and not name.lower().endswith(".exe"):
+        return f"{name}.exe"
+    return name
 
 
 def pqsb_forgery_mining_cost(

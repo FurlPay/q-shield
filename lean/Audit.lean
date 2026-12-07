@@ -1,8 +1,11 @@
 import QShield
 
+#print axioms QShield.DomainSeparation.take_drop_append
+#print axioms QShield.DomainSeparation.decode_encodeChunk
 #print axioms QShield.DomainSeparation.decode_encodeIntent
 #print axioms QShield.DomainSeparation.encodeIntent_injective
 #print axioms QShield.HybridCombiner.composite_forgery_implies_both
+#print axioms QShield.HybridCombiner.filter_length_le_of_imp
 #print axioms QShield.HybridCombiner.finite_win_count_le_min
 #print axioms QShield.ReplayMonotonicity.applyTx_preserves_valid
 #print axioms QShield.ReplayMonotonicity.applyTx_strict_monotonicity
@@ -11,5 +14,20 @@ import QShield
 #print axioms QShield.ScriptStack.clampedIdx_bounded
 #print axioms QShield.ScriptStack.opRoll_preserves_length
 #print axioms QShield.ScriptStack.pick_past_comms_not_commit20
+#print axioms QShield.ScriptStack.opRoll_mem_picked
 #print axioms QShield.ScriptStack.roll_past_comms_not_commit20
 #print axioms QShield.ScriptStack.hashChain_no_backward_opening
+#print axioms QShield.Conformance.encodeLE_length
+#print axioms QShield.Conformance.decodeLE_encodeLE
+#print axioms QShield.Conformance.decodeChunkLE_encodeChunkLE
+#print axioms QShield.Conformance.decodeIntentLE_encodeIntentLE
+#print axioms QShield.Conformance.encodeIntentLE_injective
+#print axioms QShield.PqsbFormal.walReserve_preserves_invariant
+#print axioms QShield.PqsbFormal.reserved_slot_never_reallocated
+#print axioms QShield.PqsbFormal.deterministic_verify_accepts_and_rejects
+#print axioms QShield.PqsbFormal.merkleFoldStep_deterministic
+#print axioms QShield.PqsbFormal.spendOutpoint_prevents_replay
+#eval IO.println s!"CONFORMANCE_VECTOR_0_HEX={QShield.Conformance.referenceConformanceHex}"
+#eval IO.println s!"CONFORMANCE_VECTOR_1_HEX={QShield.Conformance.conformanceVector1Hex}"
+#eval IO.println s!"CONFORMANCE_VECTOR_2_HEX={QShield.Conformance.conformanceVector2Hex}"
+#eval IO.println s!"CONFORMANCE_VECTOR_3_HEX={QShield.Conformance.conformanceVector3Hex}"

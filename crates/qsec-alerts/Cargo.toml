@@ -1,0 +1,15 @@
+[package]
+name = "qsec-alerts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Bridge from Q-SECURITY findings to the existing qshield-alerts delivery engine."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+qsec-findings = { path = "../qsec-findings" }
+qshield-alerts = { path = "../qshield-alerts" }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+qsec-evidence = { path = "../qsec-evidence" }

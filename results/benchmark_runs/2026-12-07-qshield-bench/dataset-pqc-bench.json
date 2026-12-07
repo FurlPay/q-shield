@@ -1,0 +1,85 @@
+{
+  "dataset": "pqc_bench cross-algorithm",
+  "schema": "qshield-pqc-bench/1.0",
+  "source_file": "pqc_bench.txt",
+  "warmup": 10,
+  "samples": 100,
+  "profile": "release",
+  "distinct_schemes": 2,
+  "warning": "The six values span TWO schemes and THREE operations, not six algorithms.",
+  "mapping": [
+    {
+      "scheme": "ML-DSA-44",
+      "implementation": "ml-dsa (RustCrypto)",
+      "operation": "keygen",
+      "standard": "FIPS 204 (final)",
+      "status": "MEASURED",
+      "median_us": 255.7,
+      "p95_us": 312.4,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.keygen_us"
+    },
+    {
+      "scheme": "ML-DSA-44",
+      "implementation": "ml-dsa (RustCrypto)",
+      "operation": "sign",
+      "standard": "FIPS 204 (final)",
+      "status": "MEASURED",
+      "median_us": 795.9,
+      "p95_us": 2674.4,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.sign_us"
+    },
+    {
+      "scheme": "ML-DSA-44",
+      "implementation": "ml-dsa (RustCrypto)",
+      "operation": "verify",
+      "standard": "FIPS 204 (final)",
+      "status": "MEASURED",
+      "median_us": 110.5,
+      "p95_us": 132.2,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.verify_us"
+    },
+    {
+      "scheme": "FN-DSA-512 (Falcon-512)",
+      "implementation": "falcon-rs 0.4.0 (port of c-fn-dsa, Thomas Pornin)",
+      "operation": "keygen",
+      "standard": "draft FIPS 206 - NOT final",
+      "status": "MEASURED",
+      "median_us": 4192.2,
+      "p95_us": 6674.9,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.keygen_us"
+    },
+    {
+      "scheme": "FN-DSA-512 (Falcon-512)",
+      "implementation": "falcon-rs 0.4.0 (port of c-fn-dsa, Thomas Pornin)",
+      "operation": "sign",
+      "standard": "draft FIPS 206 - NOT final",
+      "status": "MEASURED",
+      "median_us": 522.9,
+      "p95_us": 659.3,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.sign_us"
+    },
+    {
+      "scheme": "FN-DSA-512 (Falcon-512)",
+      "implementation": "falcon-rs 0.4.0 (port of c-fn-dsa, Thomas Pornin)",
+      "operation": "verify",
+      "standard": "draft FIPS 206 - NOT final",
+      "status": "MEASURED",
+      "median_us": 34.6,
+      "p95_us": 38.2,
+      "samples": 100,
+      "source_file": "results/benchmark_runs/2026-12-07-qshield-bench/pqc_bench.txt",
+      "source_path": "results[].payload.verify_us"
+    }
+  ],
+  "unresolved": 0
+}

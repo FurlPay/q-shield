@@ -1,7 +1,9 @@
 # Rust / Cargo
 target/
 **/target/
-Cargo.lock
+# Workspace lockfile is tracked: cryptographic dependency resolution must be
+# reproducible across machines and CI (decision 2026-12-07).
+!crates/Cargo.lock
 
 # Lean 4 / Lake
 .lake/
@@ -17,6 +19,11 @@ Cargo.lock
 native-bench/pqc_bench
 cpp/qshield_cpp
 cpp/qshield_bench
+cpp/qshield_diff
+cpp/qshield_san
+cpp/qshield_tsan
+cpp/qshield_pqsb_opt
+*.wal.jsonl
 
 # Python
 __pycache__/
@@ -30,3 +37,15 @@ __pycache__/
 *.secret.json
 .env
 .DS_Store
+
+# Q-SHIELD generated scan output, findings and audit logs.
+# Reproducible artifacts that may embed local operational paths.
+qshield-data/
+*.sarif
+
+# Generated evaluation and benchmark output. Tracked results files stay tracked.
+reports/generated/
+
+# Nested Cargo build caches inside benchmark target trees.
+*target-dbg/
+*target-dbg

@@ -60,6 +60,9 @@ impl WithdrawalIntent {
     }
 }
 
+pub mod persistent;
+pub use persistent::{PersistentHybridVault, WalRecord, WalState};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AuthError {
     DomainMismatch,
@@ -71,6 +74,8 @@ pub enum AuthError {
     MlDsaVerifyFailed,
     MerkleOtsVerifyFailed,
     EnvelopeMacFailed,
+    WalIoError(String),
+    SignerPoisoned,
 }
 
 impl fmt::Display for AuthError {
@@ -88,7 +93,13 @@ impl std::error::Error for AuthError {}
 const WOTS_CHAINS: usize = 67;
 const WOTS_MAX_STEPS: usize = 15;
 
-fn hash_chain(seed: [u8; 32], leaf_idx: u64, chain_idx: usize, start_step: usize, steps: usize) -> [u8; 32] {
+fn hash_chain(
+    seed: [u8; 32],
+    leaf_idx: u64,
+    chain_idx: usize,
+    start_step: usize,
+    steps: usize,
+) -> [u8; 32] {
     let mut cur = seed;
     for s in start_step..(start_step + steps) {
         let mut h = Sha256::new();
@@ -147,11 +158,13 @@ pub struct WotsSignature {
     pub merkle_siblings: Vec<([u8; 32], bool)>,
 }
 
-/// Stateful Winternitz + Binary Merkle One-Time Signature tree with Zeroize on drop.
+/// Stateful Winternitz + Binary Merkle One-Time Signature tree with Zeroize on drop
+/// and mandatory single-use leaf tracking.
 pub struct MerkleOtsSigner {
     master_seed: [u8; 32],
     height: u32,
     tree_levels: Vec<Vec<[u8; 32]>>,
+    consumed_leaves: BTreeSet<u64>,
 }
 
 impl Drop for MerkleOtsSigner {
@@ -181,6 +194,7 @@ impl MerkleOtsSigner {
             master_seed,
             height,
             tree_levels,
+            consumed_leaves: BTreeSet::new(),
         }
     }
 
@@ -192,13 +206,41 @@ impl MerkleOtsSigner {
         1u64 << self.height
     }
 
-    pub fn sign_leaf(&self, leaf_idx: u64, digest: &[u8; 32]) -> Result<WotsSignature, AuthError> {
+    /// Permanently quarantine a leaf index (e.g., on WAL crash recovery) so it
+    /// can never produce a signature even if signing never completed cleanly.
+    pub fn mark_quarantined(&mut self, leaf_idx: u64) {
+        self.consumed_leaves.insert(leaf_idx);
+    }
+
+    /// Returns true if `leaf_idx` has already been used or quarantined.
+    pub fn is_consumed(&self, leaf_idx: u64) -> bool {
+        self.consumed_leaves.contains(&leaf_idx)
+    }
+
+    /// Total number of consumed + quarantined OTS leaves tracked by this signer.
+    pub fn consumed_count(&self) -> usize {
+        self.consumed_leaves.len()
+    }
+
+    /// Sign `digest` with one-time leaf `leaf_idx`.
+    ///
+    /// Enforces single-use atomically at the signer boundary: a leaf is marked
+    /// consumed before any WOTS+ signature elements are revealed, preventing
+    /// caller bugs or retries from producing two signatures on the same leaf.
+    pub fn sign_leaf(
+        &mut self,
+        leaf_idx: u64,
+        digest: &[u8; 32],
+    ) -> Result<WotsSignature, AuthError> {
         let cap = self.capacity();
         if leaf_idx >= cap {
             return Err(AuthError::OtsLeafOutOfRange {
                 index: leaf_idx,
                 capacity: cap,
             });
+        }
+        if !self.consumed_leaves.insert(leaf_idx) {
+            return Err(AuthError::OtsLeafReused { index: leaf_idx });
         }
         let digits = digest_to_wots_digits(digest);
         let mut sig_elements = Vec::with_capacity(WOTS_CHAINS);
@@ -318,6 +360,41 @@ impl HybridVaultSigner {
         }
     }
 
+    pub fn peek_next_slot(&self) -> (u64, u64) {
+        (self.next_seq, self.next_ots)
+    }
+
+    pub fn ots_capacity(&self) -> u64 {
+        self.ots_tree.capacity()
+    }
+
+    pub fn is_ots_consumed(&self, leaf_idx: u64) -> bool {
+        self.ots_tree.is_consumed(leaf_idx)
+    }
+
+    /// Restore monotonic counters and consumed/quarantined OTS leaf locks after WAL replay.
+    pub fn restore_wal_state(
+        &mut self,
+        next_seq: u64,
+        next_ots: u64,
+        touched_leaves: &BTreeSet<u64>,
+    ) {
+        self.next_seq = next_seq.max(1);
+        self.next_ots = next_ots;
+        for &leaf in touched_leaves {
+            self.ots_tree.mark_quarantined(leaf);
+        }
+    }
+
+    /// Low-level raw leaf signing helper exposed for OTS single-use enforcement tests.
+    pub fn attempt_raw_ots_sign(
+        &mut self,
+        leaf_idx: u64,
+        digest: &[u8; 32],
+    ) -> Result<WotsSignature, AuthError> {
+        self.ots_tree.sign_leaf(leaf_idx, digest)
+    }
+
     pub fn authorize_withdrawal(
         &mut self,
         rail_id: &str,
@@ -326,6 +403,17 @@ impl HybridVaultSigner {
     ) -> Result<HybridAuthorizationPacket, AuthError> {
         let seq_nonce = self.next_seq;
         let ots_index = self.next_ots;
+        let cap = self.ots_tree.capacity();
+        if ots_index >= cap {
+            return Err(AuthError::OtsLeafOutOfRange {
+                index: ots_index,
+                capacity: cap,
+            });
+        }
+        if self.ots_tree.is_consumed(ots_index) {
+            return Err(AuthError::OtsLeafReused { index: ots_index });
+        }
+
         let intent = WithdrawalIntent {
             domain_tag: self.expected_domain.clone(),
             chain_id: self.chain_id,
@@ -339,6 +427,12 @@ impl HybridVaultSigner {
         let canonical = intent.canonical_bytes();
         let digest = intent.digest();
 
+        // Advance monotonic counters and consume OTS leaf BEFORE emitting signatures
+        // so failed retries cannot reuse an already-touched nonce or OTS leaf index.
+        let wots_sig = self.ots_tree.sign_leaf(ots_index, &digest)?;
+        self.next_seq = self.next_seq.saturating_add(1);
+        self.next_ots = self.next_ots.saturating_add(1);
+
         // Sign component 1: FIPS 204 ML-DSA-65 deterministic with domain context
         let sig = self
             .mldsa_sk
@@ -346,12 +440,6 @@ impl HybridVaultSigner {
             .sign_deterministic(&canonical, self.expected_domain.as_bytes())
             .map_err(|_| AuthError::MlDsaSignFailed)?;
         let mldsa65_sig = sig.encode().to_vec();
-
-        // Sign component 2: Statelessly verifiable SHA-256 WOTS+ under Merkle root
-        let wots_sig = self.ots_tree.sign_leaf(ots_index, &digest)?;
-
-        self.next_seq += 1;
-        self.next_ots += 1;
 
         Ok(HybridAuthorizationPacket {
             intent,
@@ -389,7 +477,9 @@ impl HybridVaultPolicy {
                 got: pkt.intent.seq_nonce,
             });
         }
-        if pkt.intent.ots_index >= self.ots_capacity || pkt.wots_sig.leaf_index != pkt.intent.ots_index {
+        if pkt.intent.ots_index >= self.ots_capacity
+            || pkt.wots_sig.leaf_index != pkt.intent.ots_index
+        {
             return Err(AuthError::OtsLeafOutOfRange {
                 index: pkt.intent.ots_index,
                 capacity: self.ots_capacity,
@@ -482,7 +572,10 @@ fn compute_ciphertext_mac(shared_secret: &[u8], aad: &[u8], ct_bytes: &[u8]) -> 
     m.finalize().into()
 }
 
-pub fn generate_kem768_relay_keys() -> (<MlKem768 as Kem>::DecapsulationKey, <MlKem768 as Kem>::EncapsulationKey) {
+pub fn generate_kem768_relay_keys() -> (
+    <MlKem768 as Kem>::DecapsulationKey,
+    <MlKem768 as Kem>::EncapsulationKey,
+) {
     MlKem768::generate_keypair()
 }
 
@@ -549,7 +642,10 @@ mod tests {
         // Immediate replay of pkt1 MUST fail strictly
         assert!(matches!(
             policy.verify_and_apply(&pkt1).unwrap_err(),
-            AuthError::ReplayNonceNotMonotonic { expected_gt: 1, got: 1 }
+            AuthError::ReplayNonceNotMonotonic {
+                expected_gt: 1,
+                got: 1
+            }
         ));
 
         policy.verify_and_apply(&pkt2).unwrap();

@@ -1,0 +1,12 @@
+[package]
+name = "pqsb-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Independent clean-room secp256k1 ECDSA, BIP-66 DER, SHA-1/SHA-256/RIPEMD-160/HASH160, and PQSB short-distance predicate engine."
+
+[dependencies]
+sha2 = "0.10.9"
+serde = { version = "1.0.229", features = ["derive"] }
+zeroize = "1.9.2"
+thiserror = "2.0.21"

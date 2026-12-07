@@ -1,0 +1,13 @@
+[package]
+name = "qsec-findings"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Normalized Q-SECURITY finding model with evidence, lifecycle and validation rules."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+qsec-evidence = { path = "../qsec-evidence" }
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.10.9"
+thiserror = "2.0.21"

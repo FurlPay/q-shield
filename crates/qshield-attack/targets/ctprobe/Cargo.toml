@@ -1,0 +1,11 @@
+[package]
+name = "qshield-ctprobe"
+version = "0.1.0"
+edition = "2021"
+description = "Probe binary built at fixed optimization levels for constant-time inspection"
+
+# Its own workspace: it must not join the QShield workspace.
+[workspace]
+
+[dependencies]
+falcon-rust = "0.3.1"

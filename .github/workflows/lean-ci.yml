@@ -1,0 +1,31 @@
+name: Lean 4 Formal Verification CI (Lean v4.35.0)
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Elan and Lean v4.35.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4 QShield library & audit zero-sorry axioms
+        run: |
+          cd lean
+          elan run leanprover/lean4:v4.35.0 lake build
+          elan run leanprover/lean4:v4.35.0 lake env lean Audit.lean | tee /tmp/lean_audit.log
+          if grep -q "sorryAx" /tmp/lean_audit.log; then
+            echo "ERROR: sorryAx detected in Lean audit!"
+            exit 1
+          fi
+      - name: Run Lean <-> Python canonical byte conformance verifier
+        run: python3 formal/lean_rust_conformance/verify_conformance.py

@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const b = fs.readFileSync(process.argv[2]);
+const u32 = (o) => b.readUInt32LE(o);
+const BLOCK = u32(32), FPM = u32(48), DIRBYTES = u32(52);
+const nDir = Math.ceil(DIRBYTES / BLOCK);
+const idx = []; for (let i = 0; i < nDir; i++) idx.push(u32(FPM + i * 4));
+const dir = Buffer.alloc(nDir * BLOCK);
+idx.forEach((k, i) => b.copy(dir, i * BLOCK, k * BLOCK, k * BLOCK + BLOCK));
+const n = dir.readUInt32LE(0);
+const sizes = []; for (let i = 0; i < n; i++) sizes.push(dir.readUInt32LE(4 + i * 4));
+console.log(JSON.stringify({ FPM, DIRBYTES, nDir, idx, nStreams: n, sizes: sizes.slice(0, 8) }));

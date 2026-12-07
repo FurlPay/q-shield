@@ -1,0 +1,243 @@
+{
+  "hardware": "AMD Ryzen 5 4600H (WSL2 Linux x86_64, 10 vCPUs, AVX2 + SHA-NI, no AVX-512)",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "workload": "PQSB Level 80 Mode-4 BIP-143 double-SHA256 P2WSH midstate search (count=2^21)",
+  "samples_per_config": 30,
+  "backends_available": {
+    "x86_64_avx2": true,
+    "x86_64_shani": true,
+    "nvidia_cuda_nvcc": false,
+    "apple_metal": false,
+    "arm_neon_sha256_hw": false
+  },
+  "upstream_pqsb_cpu": {
+    "search_cpu_o2_lanes8_t1": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 2.589,
+        "mean_m_tries_per_sec": 2.545,
+        "stddev_m_tries_per_sec": 0.376,
+        "p95_m_tries_per_sec": 3.084,
+        "min_m_tries_per_sec": 1.705,
+        "max_m_tries_per_sec": 3.178
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 2.587,
+        "mean_m_tries_per_sec": 2.53,
+        "stddev_m_tries_per_sec": 0.373,
+        "p95_m_tries_per_sec": 3.071,
+        "min_m_tries_per_sec": 1.7,
+        "max_m_tries_per_sec": 3.169
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_cpu_o2_lanes8_t4": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 9.986,
+        "mean_m_tries_per_sec": 9.725,
+        "stddev_m_tries_per_sec": 0.535,
+        "p95_m_tries_per_sec": 10.486,
+        "min_m_tries_per_sec": 8.389,
+        "max_m_tries_per_sec": 10.486
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 9.732,
+        "mean_m_tries_per_sec": 9.589,
+        "stddev_m_tries_per_sec": 0.506,
+        "p95_m_tries_per_sec": 10.152,
+        "min_m_tries_per_sec": 8.148,
+        "max_m_tries_per_sec": 10.237
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_cpu_o3_lanes8_t4": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 11.651,
+        "mean_m_tries_per_sec": 11.444,
+        "stddev_m_tries_per_sec": 0.707,
+        "p95_m_tries_per_sec": 12.336,
+        "min_m_tries_per_sec": 9.118,
+        "max_m_tries_per_sec": 12.336
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 11.219,
+        "mean_m_tries_per_sec": 11.148,
+        "stddev_m_tries_per_sec": 0.641,
+        "p95_m_tries_per_sec": 11.907,
+        "min_m_tries_per_sec": 8.866,
+        "max_m_tries_per_sec": 11.988
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_cpu_o3_lanes8_t10": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 17.476,
+        "mean_m_tries_per_sec": 16.907,
+        "stddev_m_tries_per_sec": 0.809,
+        "p95_m_tries_per_sec": 17.476,
+        "min_m_tries_per_sec": 14.98,
+        "max_m_tries_per_sec": 17.476
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 16.472,
+        "mean_m_tries_per_sec": 16.348,
+        "stddev_m_tries_per_sec": 0.681,
+        "p95_m_tries_per_sec": 17.129,
+        "min_m_tries_per_sec": 14.602,
+        "max_m_tries_per_sec": 17.241
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_shani_o2_lanes1_t1": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 3.813,
+        "mean_m_tries_per_sec": 3.813,
+        "stddev_m_tries_per_sec": 0.279,
+        "p95_m_tries_per_sec": 4.194,
+        "min_m_tries_per_sec": 3.178,
+        "max_m_tries_per_sec": 4.28
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 3.813,
+        "mean_m_tries_per_sec": 3.788,
+        "stddev_m_tries_per_sec": 0.275,
+        "p95_m_tries_per_sec": 4.151,
+        "min_m_tries_per_sec": 3.154,
+        "max_m_tries_per_sec": 4.224
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_shani_o2_lanes1_t4": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 13.107,
+        "mean_m_tries_per_sec": 12.677,
+        "stddev_m_tries_per_sec": 1.304,
+        "p95_m_tries_per_sec": 13.981,
+        "min_m_tries_per_sec": 9.533,
+        "max_m_tries_per_sec": 14.98
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 12.739,
+        "mean_m_tries_per_sec": 12.409,
+        "stddev_m_tries_per_sec": 1.278,
+        "p95_m_tries_per_sec": 13.804,
+        "min_m_tries_per_sec": 9.367,
+        "max_m_tries_per_sec": 14.998
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_shani_o3_lanes1_t4": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 14.98,
+        "mean_m_tries_per_sec": 14.818,
+        "stddev_m_tries_per_sec": 2.291,
+        "p95_m_tries_per_sec": 17.476,
+        "min_m_tries_per_sec": 8.738,
+        "max_m_tries_per_sec": 19.065
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 14.769,
+        "mean_m_tries_per_sec": 14.469,
+        "stddev_m_tries_per_sec": 2.192,
+        "p95_m_tries_per_sec": 17.532,
+        "min_m_tries_per_sec": 8.722,
+        "max_m_tries_per_sec": 18.243
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    },
+    "search_shani_o3_lanes1_t10": {
+      "internal_solver": {
+        "samples": 30,
+        "median_m_tries_per_sec": 26.214,
+        "mean_m_tries_per_sec": 25.061,
+        "stddev_m_tries_per_sec": 3.123,
+        "p95_m_tries_per_sec": 29.959,
+        "min_m_tries_per_sec": 19.065,
+        "max_m_tries_per_sec": 29.959
+      },
+      "wall_end_to_end": {
+        "samples": 30,
+        "median_m_tries_per_sec": 24.365,
+        "mean_m_tries_per_sec": 24.165,
+        "stddev_m_tries_per_sec": 2.876,
+        "p95_m_tries_per_sec": 28.605,
+        "min_m_tries_per_sec": 17.771,
+        "max_m_tries_per_sec": 28.727
+      },
+      "searched_per_run": 2097152,
+      "status": "BENCHMARKED"
+    }
+  },
+  "qshield_cpp_opt": {
+    "threads_4": {
+      "engine": "Q-SHIELD C++20 4-Way Interleaved SHA-NI Mode-4 Solver",
+      "has_x86_shani": true,
+      "self_test_openssl_bit_exact": true,
+      "portable_shani_hit_agreement": true,
+      "hit_sample_128k": 2,
+      "samples": 30,
+      "single_thread": {
+        "threads": 1,
+        "median_m_tries_per_sec": 3.092,
+        "mean_m_tries_per_sec": 3.208,
+        "stddev_m_tries_per_sec": 0.761,
+        "p95_m_tries_per_sec": 4.426,
+        "checksum": 1257
+      },
+      "multi_thread": {
+        "threads": 4,
+        "median_m_tries_per_sec": 12.314,
+        "mean_m_tries_per_sec": 12.655,
+        "stddev_m_tries_per_sec": 2.044,
+        "p95_m_tries_per_sec": 16.672,
+        "scaling_factor": 3.982,
+        "checksum": 2133
+      }
+    },
+    "threads_10": {
+      "engine": "Q-SHIELD C++20 4-Way Interleaved SHA-NI Mode-4 Solver",
+      "has_x86_shani": true,
+      "self_test_openssl_bit_exact": true,
+      "portable_shani_hit_agreement": true,
+      "hit_sample_128k": 2,
+      "samples": 30,
+      "single_thread": {
+        "threads": 1,
+        "median_m_tries_per_sec": 3.42,
+        "mean_m_tries_per_sec": 3.59,
+        "stddev_m_tries_per_sec": 0.786,
+        "p95_m_tries_per_sec": 4.663,
+        "checksum": 1257
+      },
+      "multi_thread": {
+        "threads": 10,
+        "median_m_tries_per_sec": 30.174,
+        "mean_m_tries_per_sec": 29.439,
+        "stddev_m_tries_per_sec": 4.019,
+        "p95_m_tries_per_sec": 34.016,
+        "scaling_factor": 8.823,
+        "checksum": 5067
+      }
+    }
+  }
+}

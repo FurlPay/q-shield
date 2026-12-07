@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-evidence-case.schema.json",
+  "title": "Q-SECURITY versioned evidence case (QSEC-02)",
+  "description": "Hash-sealed append-only lifecycle record for one finding. Only qsec-validation advances the state. DISCOVERED and EVIDENCE_COLLECTED are scanner-reachable; VALIDATED and above require an independent validator.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "case_id",
+    "finding_id",
+    "state",
+    "evidence_ids",
+    "confidence",
+    "created_at",
+    "updated_at",
+    "case_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "qsec-evidence/2.0"
+    },
+    "case_id": { "type": "string", "minLength": 3 },
+    "finding_id": {
+      "type": "string",
+      "pattern": "^(QSH|QTH|QAT|QBK|QEX|QUN|QBR)-[0-9a-f]{20}$"
+    },
+    "state": {
+      "enum": [
+        "DISCOVERED",
+        "EVIDENCE_COLLECTED",
+        "VALIDATED",
+        "DEMONSTRATED",
+        "REMEDIATED",
+        "REJECTED"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "confidence": {
+      "enum": ["suspected", "low", "medium", "high", "confirmed"]
+    },
+    "reproduction": { "$ref": "#/$defs/reference" },
+    "remediation": { "$ref": "#/$defs/reference" },
+    "verification": { "$ref": "#/$defs/reference" },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "actor", "reason", "at"],
+        "properties": {
+          "from": { "$ref": "#/$defs/state" },
+          "to": { "$ref": "#/$defs/state" },
+          "actor": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "case_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "state": {
+      "enum": [
+        "DISCOVERED",
+        "EVIDENCE_COLLECTED",
+        "VALIDATED",
+        "DEMONSTRATED",
+        "REMEDIATED",
+        "REJECTED"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "required": ["reference", "sha256", "recorded_at", "recorded_by"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "recorded_by": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

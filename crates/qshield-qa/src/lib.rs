@@ -12,6 +12,14 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+pub mod ecdlp_model;
+
+#[cfg(test)]
+mod tests_ecdlp_model;
+
+#[cfg(test)]
+mod tests_spend_viability;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClockArchitecture {
     FastClock, // Superconducting, photonic, silicon spin (~1 us QEC cycles)
@@ -55,7 +63,45 @@ impl HardwarePlatform {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Result of asking whether an on-spend attack is actually achievable.
+///
+/// A logical circuit estimate cannot establish this. Physical resources, a
+/// mempool competition window and an explicit feasibility criterion are all
+/// required, and none of them are derived by this crate. The previous
+/// implementation returned platform.clock == FastClock, which reported
+/// viable purely because a fast-clock hardware profile had been selected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpendViability {
+    /// Part of the required model is missing. Not a yes and not a no.
+    Unverified,
+    /// A complete physical model exists but execution is infeasible.
+    NotViable,
+    /// A complete physical model exists and the criterion is met.
+    Viable,
+}
+
+impl SpendViability {
+    pub fn label(&self) -> &'static str {
+        match self {
+            SpendViability::Unverified => "UNVERIFIED",
+            SpendViability::NotViable => "NOT_VIABLE",
+            SpendViability::Viable => "VIABLE",
+        }
+    }
+
+    pub fn is_established(&self) -> bool {
+        !matches!(self, SpendViability::Unverified)
+    }
+}
+
+/// Always Unverified today: no sourced error-correction model, no scheduling
+/// model and no competition-window criterion are bundled with this crate.
+/// Parameters are accepted so call sites stay stable once a sourced model is
+/// integrated; they are deliberately unused rather than guessed at.
+pub fn on_spend_viability(_platform: &HardwarePlatform, _primed: bool) -> SpendViability {
+    SpendViability::Unverified
+}
+
 pub struct EcdlpResourceEstimate {
     pub curve_name: String,
     pub field_bits: u32,
@@ -66,7 +112,9 @@ pub struct EcdlpResourceEstimate {
     pub magic_factory_qubits_for_500k_tps: u64,
     pub unprimed_runtime_min: f64,
     pub online_runtime_min: f64,
-    pub on_spend_viable: bool,
+    /// Four-state viability. Unverified is the only value reachable from a
+    /// logical circuit estimate; see on_spend_viability.
+    pub on_spend_viable: SpendViability,
 }
 
 /// Computes physical qubits required for 500k T-states/sec at 50,000 qubit-rounds per T state.
@@ -95,7 +143,8 @@ pub fn estimate_ecdlp_resources(
     let toffoli_gates = (base_toffoli * scale.powi(3)).round() as u64;
 
     let magic_q = magic_factory_qubits(platform.qec_cycle_us, 500_000.0);
-    let physical_qubits_surface = ((logical_qubits as f64) * 320.0).round() as u64 + magic_q.min(50_000);
+    let physical_qubits_surface =
+        ((logical_qubits as f64) * 320.0).round() as u64 + magic_q.min(50_000);
 
     let reaction_overhead = 1.5_f64;
     let unprimed_sec = match platform.clock {
@@ -126,7 +175,7 @@ pub fn estimate_ecdlp_resources(
         magic_factory_qubits_for_500k_tps: magic_q,
         unprimed_runtime_min,
         online_runtime_min,
-        on_spend_viable: platform.clock == ClockArchitecture::FastClock,
+        on_spend_viable: on_spend_viability(platform, primed),
     }
 }
 
@@ -200,7 +249,8 @@ pub fn audit_pqsb_profile(
         findings.push("F-01 MAGIC_BLOCK_SUNSET: hardcoded block 978,653".to_string());
     }
     if uses_max_hits_one {
-        findings.push("F-03 SCAN_TRUNCATION: --max-hits 1 terminates UTXO search early".to_string());
+        findings
+            .push("F-03 SCAN_TRUNCATION: --max-hits 1 terminates UTXO search early".to_string());
     }
     if uses_fork_pool {
         findings.push("F-05 FORK_UNSAFE_POOL: require spawn context".to_string());
@@ -240,22 +290,38 @@ impl ResumeScanCursor {
     }
 }
 
-/// Exact PQSB SegWit pool-assignment count W = prod_{i=1..c} (N-3i+2) * prod_{l=c+1..h} (N-c-l+1)
-/// per Espresso Systems (Dec 2026) Section 6.3 & 6.4.
-pub fn pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> f64 {
-    assert!(c_pins <= h_positions && n_comms > h_positions + c_pins);
+/// Checked non-panicking PQSB SegWit pool-assignment count `log2(W)` per Espresso Systems Sec 6.3-6.4.
+/// Returns `None` if parameters violate collision/pinning positivity (`N + 2 <= 3*c` or `N <= h + c`).
+pub fn try_pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> Option<f64> {
+    if c_pins > h_positions
+        || n_comms <= h_positions.saturating_add(c_pins)
+        || n_comms.saturating_add(2) <= c_pins.saturating_mul(3)
+    {
+        return None;
+    }
     let mut log2_w = 0.0_f64;
     for i in 1..=c_pins {
         let term = (n_comms as f64) - 3.0 * (i as f64) + 2.0;
-        assert!(term > 0.0);
+        if term <= 0.0 {
+            return None;
+        }
         log2_w += term.log2();
     }
     for l in (c_pins + 1)..=h_positions {
         let term = (n_comms as f64) - (c_pins as f64) - (l as f64) + 1.0;
-        assert!(term > 0.0);
+        if term <= 0.0 {
+            return None;
+        }
         log2_w += term.log2();
     }
-    log2_w
+    Some(log2_w)
+}
+
+/// Exact PQSB SegWit pool-assignment count W = prod_{i=1..c} (N-3i+2) * prod_{l=c+1..h} (N-c-l+1)
+/// per Espresso Systems (Dec 2026) Section 6.3 & 6.4.
+pub fn pqsb_segwit_ways_log2(n_comms: u32, h_positions: u32, c_pins: u32) -> f64 {
+    try_pqsb_segwit_ways_log2(n_comms, h_positions, c_pins)
+        .expect("invalid PQSB SegWit pool combinatorics: require c <= h, N > h + c, N + 2 > 3*c")
 }
 
 /// Mining-reward forgery opportunity cost per Espresso Systems (Dec 2026) Section 8.3.
@@ -297,12 +363,66 @@ pub struct PqsbBenchmarkProfile {
 }
 
 pub const PQSB_REFERENCE_PROFILES: &[PqsbBenchmarkProfile] = &[
-    PqsbBenchmarkProfile { id: "pqsb-segwit-80", kind: "SegWit v0 (P2WSH)", target_bits: 80.09, script_bytes: 1985, counted_ops: 201, log2_expected_trials: 31.79, rtx5090_mean_s: Some(0.30), m3_laptop_mean_s: Some(72.0) },
-    PqsbBenchmarkProfile { id: "pqsb-segwit-88", kind: "SegWit v0 (P2WSH b.978542)", target_bits: 88.09, script_bytes: 1985, counted_ops: 201, log2_expected_trials: 39.79, rtx5090_mean_s: Some(157.5), m3_laptop_mean_s: Some(18360.0) },
-    PqsbBenchmarkProfile { id: "pqsb-segwit-91", kind: "SegWit v0 (110,8,4 b.978653)", target_bits: 91.42, script_bytes: 2629, counted_ops: 201, log2_expected_trials: 42.64, rtx5090_mean_s: Some(1800.0), m3_laptop_mean_s: None },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-124", kind: "Legacy (4,4,4 b.978535/560)", target_bits: 124.0, script_bytes: 9987, counted_ops: 199, log2_expected_trials: 28.71, rtx5090_mean_s: Some(0.76), m3_laptop_mean_s: Some(16.7) },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-132", kind: "Legacy (4,4,4)", target_bits: 132.0, script_bytes: 10000, counted_ops: 199, log2_expected_trials: 35.15, rtx5090_mean_s: Some(12.6), m3_laptop_mean_s: Some(43.6) },
-    PqsbBenchmarkProfile { id: "pqsb-legacy-140", kind: "Legacy (3,4,5 proj)", target_bits: 140.0, script_bytes: 9995, counted_ops: 198, log2_expected_trials: 41.27, rtx5090_mean_s: None, m3_laptop_mean_s: None },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-80",
+        kind: "SegWit v0 (P2WSH)",
+        target_bits: 80.09,
+        script_bytes: 1985,
+        counted_ops: 201,
+        log2_expected_trials: 31.79,
+        rtx5090_mean_s: Some(0.30),
+        m3_laptop_mean_s: Some(72.0),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-88",
+        kind: "SegWit v0 (P2WSH b.978542)",
+        target_bits: 88.09,
+        script_bytes: 1985,
+        counted_ops: 201,
+        log2_expected_trials: 39.79,
+        rtx5090_mean_s: Some(157.5),
+        m3_laptop_mean_s: Some(18360.0),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-segwit-91",
+        kind: "SegWit v0 (110,8,4 b.978653)",
+        target_bits: 91.42,
+        script_bytes: 2629,
+        counted_ops: 201,
+        log2_expected_trials: 42.64,
+        rtx5090_mean_s: Some(1800.0),
+        m3_laptop_mean_s: None,
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-124",
+        kind: "Legacy (4,4,4 b.978535/560)",
+        target_bits: 124.0,
+        script_bytes: 9987,
+        counted_ops: 199,
+        log2_expected_trials: 28.71,
+        rtx5090_mean_s: Some(0.76),
+        m3_laptop_mean_s: Some(16.7),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-132",
+        kind: "Legacy (4,4,4)",
+        target_bits: 132.0,
+        script_bytes: 10000,
+        counted_ops: 199,
+        log2_expected_trials: 35.15,
+        rtx5090_mean_s: Some(12.6),
+        m3_laptop_mean_s: Some(43.6),
+    },
+    PqsbBenchmarkProfile {
+        id: "pqsb-legacy-140",
+        kind: "Legacy (3,4,5 proj)",
+        target_bits: 140.0,
+        script_bytes: 9995,
+        counted_ops: 198,
+        log2_expected_trials: 41.27,
+        rtx5090_mean_s: None,
+        m3_laptop_mean_s: None,
+    },
 ];
 
 #[cfg(test)]
@@ -312,8 +432,10 @@ mod tests {
     #[test]
     fn reproduces_babbush_2026_ecdlp_and_poisson_table() {
         let fast = HardwarePlatform::fast_superconducting();
-        let lg = estimate_ecdlp_resources(256, CircuitVariant::LowGate, "secp256k1", &fast, true, 1);
-        let lq = estimate_ecdlp_resources(256, CircuitVariant::LowQubit, "secp256k1", &fast, true, 1);
+        let lg =
+            estimate_ecdlp_resources(256, CircuitVariant::LowGate, "secp256k1", &fast, true, 1);
+        let lq =
+            estimate_ecdlp_resources(256, CircuitVariant::LowQubit, "secp256k1", &fast, true, 1);
         assert_eq!(lg.logical_qubits, 1450);
         assert_eq!(lg.toffoli_gates, 70_000_000);
         assert_eq!(lq.logical_qubits, 1200);
@@ -352,6 +474,8 @@ mod tests {
         // PQSB Section 6.4 exact W counts & Section 8.3 mining-reward forgery costs
         assert!((pqsb_segwit_ways_log2(79, 9, 4) - 55.33).abs() < 0.05);
         assert!((pqsb_segwit_ways_log2(110, 8, 4) - 53.43).abs() < 0.05);
+        // Fuzz-discovered combinatorics boundary: 23 > 11 + 11 yet 23 - 3*11 + 2 <= 0
+        assert!(try_pqsb_segwit_ways_log2(23, 11, 11).is_none());
         let econ91 = pqsb_forgery_economics(91.42, 79.04, 3.125);
         assert!((econ91.equivalent_bitcoin_blocks - 10660.0).abs() < 500.0);
         assert!(econ91.subsidy_cost_btc > 30_000.0);

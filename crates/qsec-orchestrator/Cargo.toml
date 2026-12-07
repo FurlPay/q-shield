@@ -1,0 +1,15 @@
+[package]
+name = "qsec-orchestrator"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Scan-to-finding orchestration, deduplication and lifecycle ingestion for Q-SECURITY."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+qsec-evidence = { path = "../qsec-evidence" }
+qsec-findings = { path = "../qsec-findings" }
+qsec-risk = { path = "../qsec-risk" }
+qsec-storage = { path = "../qsec-storage" }
+qshield-crypto = { path = "../qshield-crypto" }
+thiserror = "2.0.21"

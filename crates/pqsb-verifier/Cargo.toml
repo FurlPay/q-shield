@@ -1,0 +1,17 @@
+[package]
+name = "pqsb-verifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Fail-closed Bitcoin Script, P2WSH, Legacy, and PQSB transaction verifier with UTXO replay protection."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+pqsb-serialization = { path = "../pqsb-serialization" }
+pqsb-transaction = { path = "../pqsb-transaction" }
+pqsb-bitcoin-script = { path = "../pqsb-bitcoin-script" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+pqsb-signatures = { path = "../pqsb-signatures" }

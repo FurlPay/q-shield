@@ -1,0 +1,27 @@
+name: C++20 CI (OpenSSL PQC & ASan/UBSan Sanitizers)
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cpp-sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install C++20 toolchain & OpenSSL dev headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make libssl-dev openssl
+      - name: Check OpenSSL version & build C++20 targets
+        run: |
+          openssl version
+          make -C cpp all qshield_diff
+      - name: Build and run ASan + UBSan negative security harness
+        run: make -C cpp test-sanitizers
+      - name: Build and run ThreadSanitizer (TSan) concurrency harness
+        run: make -C cpp test-tsan
+      - name: Run C++20 canonical & PQC microbenchmarks
+        run: ./cpp/qshield_cpp

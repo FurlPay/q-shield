@@ -1,0 +1,34 @@
+# Q-SHIELD Bitcoin intelligence channels.
+#
+# One engine, six domains, six destinations. These are Discord endpoint
+# identifiers, not chain credentials: nothing in this file can write to a
+# blockchain, and no wallet or key material appears here.
+
+[bitcoin]
+engine = "qshield-chain btc-intel"
+read_only = true
+domains = ["mainnet", "provider", "liquid", "taproot", "coinbase", "pqc"]
+
+[channels.btc-mainnet-alerts]
+channel_id = "1579452768853434469"
+webhook = "https://discord.com/api/webhooks/1579452843474296953/Engdj9a7TsVyz_ElDwFZH5_9x5vhKSZ-o6XA6AIrHsJz-GxvYy24BhpXR6_0lu89JEbS"
+
+[channels.btc-provider-alerts]
+channel_id = "1579452777912991777"
+webhook = "https://discord.com/api/webhooks/1579452846896586885/6EbLENpTCobKXEy_U3ZJIZvPMI2cnk30jpJUiO4YB1gVb76wG-wOdHm6CcI7Vucb7A_m"
+
+[channels.btc-liquid-alerts]
+channel_id = "1579452781788528711"
+webhook = "https://discord.com/api/webhooks/1579452850726113410/5-xuVaDy1hnoj8Bczq4OB2MrwWcqUoHRSAkKBrsVOhJJGjXICP5H2OrWpTOQSrZcUHIs"
+
+[channels.btc-taproot-alerts]
+channel_id = "1579452784753770576"
+webhook = "https://discord.com/api/webhooks/1579452855197245461/13hKwludNe4PEjfeEqDHHZBWD5YcTKh7faihaV3VV24MZD60OINPrHl-qd1eI7XvkGzT"
+
+[channels.btc-coinbase-alerts]
+channel_id = "1579452792547053629"
+webhook = "https://discord.com/api/webhooks/1579452858443501569/AXuPxnrNEEhH5iThwpJVWDD6E7stTGmStQfm-e_V1mYXQm9AZyLSl6Zh-mWgk7SQz8Dc"
+
+[channels.btc-pqc-alerts]
+channel_id = "1579452795306905661"
+webhook = "https://discord.com/api/webhooks/1579452861744414861/zJpW4jnRupEstY5kNlc0Czcd3OjV57yjtj7LoZuDgWv31lwPdNhJuW_QtqTnLK7MkYW1"

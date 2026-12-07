@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qshield-scan.schema.json",
+  "title": "Q-SHIELD cryptographic inventory scan",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ruleset_version",
+    "root",
+    "started_at",
+    "finished_at",
+    "duration_ms",
+    "files_scanned",
+    "files_skipped",
+    "bytes_scanned",
+    "hits",
+    "errors"
+  ],
+  "properties": {
+    "schema_version": { "const": "qshield-scan/1.0" },
+    "ruleset_version": { "type": "string", "minLength": 1 },
+    "root": { "type": "string" },
+    "started_at": { "type": "string" },
+    "finished_at": { "type": "string" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "files_scanned": { "type": "integer", "minimum": 0 },
+    "files_skipped": { "type": "integer", "minimum": 0 },
+    "bytes_scanned": { "type": "integer", "minimum": 0 },
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "category",
+          "family",
+          "algorithm",
+          "severity",
+          "quantum_risk",
+          "file",
+          "line",
+          "column",
+          "snippet",
+          "description",
+          "impact",
+          "remediation",
+          "tags"
+        ],
+        "properties": {
+          "rule_id": { "type": "string", "pattern": "^QS-CRYPTO-[0-9]{3}$" },
+          "title": { "type": "string" },
+          "category": { "type": "string" },
+          "family": { "type": "string" },
+          "algorithm": { "type": "string" },
+          "severity": { "enum": ["informational", "low", "medium", "high", "critical"] },
+          "quantum_risk": {
+            "enum": [
+              "NOT_APPLICABLE",
+              "SHOR_BROKEN",
+              "GROVER_REDUCED",
+              "CLASSICALLY_BROKEN",
+              "PQ_IMPLEMENTED_UNVERIFIED",
+              "HYBRID_PQ",
+              "PQ_ACCEPTABLE",
+              "UNKNOWN"
+            ]
+          },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "column": { "type": "integer", "minimum": 1 },
+          "snippet": { "type": "string" },
+          "description": { "type": "string" },
+          "impact": { "type": "string" },
+          "remediation": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "message"],
+        "properties": {
+          "file": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

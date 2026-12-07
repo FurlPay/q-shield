@@ -1,0 +1,12 @@
+[package]
+name = "qsec-products"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Product registry, capability profiles and fail-closed offensive authorization for Q-SECURITY."
+
+[dependencies]
+qsec-core = { path = "../qsec-core" }
+qsec-scope = { path = "../qsec-scope" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

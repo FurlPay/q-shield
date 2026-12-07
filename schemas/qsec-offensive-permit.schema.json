@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://furlpay.example/schemas/qsec-offensive-permit.schema.json",
+  "title": "Q-SECURITY offensive authorization permit",
+  "description": "Audit artifact produced after a scope, approval, actor and audit log are validated. A permit does not expand scope and does not authorize an unimplemented engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "permit_id",
+    "product",
+    "engagement_id",
+    "target",
+    "actor",
+    "approval_reference",
+    "action",
+    "issued_at_epoch",
+    "expires_at_epoch",
+    "authorization_token",
+    "scope_expanding"
+  ],
+  "properties": {
+    "permit_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "product": {
+      "enum": ["q-attack", "q-unshield", "q-breach"]
+    },
+    "engagement_id": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "actor": { "type": "string", "minLength": 1 },
+    "approval_reference": { "type": "string", "minLength": 1 },
+    "action": {
+      "const": "authorized-offensive-testing"
+    },
+    "issued_at_epoch": { "type": "integer", "minimum": 0 },
+    "expires_at_epoch": { "type": "integer", "minimum": 1 },
+    "authorization_token": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope_expanding": {
+      "const": false,
+      "description": "Always false. Permits never add targets or actions."
+    }
+  }
+}

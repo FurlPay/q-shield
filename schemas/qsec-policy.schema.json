@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://q-security.dev/schemas/qsec-policy.schema.json",
+  "title": "Q-SECURITY release and alert policy",
+  "description": "A release/alert policy. It cannot authorize targets; scope is a separate control.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "description",
+    "mode",
+    "allowed_products",
+    "fail_on",
+    "alert_min_severity",
+    "require_scope",
+    "require_evidence_for_confirmation",
+    "block_present_day_exploitable"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "mode": { "enum": ["defensive", "research", "offensive_authorized"] },
+    "allowed_products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": ["q-shield", "q-threat", "q-attack", "q-break", "q-expose", "q-unshield", "q-breach"]
+      }
+    },
+    "fail_on": { "enum": ["informational", "low", "medium", "high", "critical"] },
+    "alert_min_severity": { "enum": ["medium", "high", "critical"] },
+    "require_scope": { "type": "boolean" },
+    "require_evidence_for_confirmation": { "type": "boolean" },
+    "block_present_day_exploitable": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

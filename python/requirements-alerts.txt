@@ -1,0 +1,4 @@
+# Minimal runtime dependencies for FurlPay Q-SHIELD SMTP email alerts and CI summaries.
+# Core notification, SMTP TLS/STARTTLS, TOML parsing, and SQLite persistence use Python 3.12 stdlib.
+# pytest is included for automated local verification and CI delivery checks.
+pytest>=8.0

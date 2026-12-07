@@ -1,0 +1,13 @@
+[package]
+name = "qshield-alerts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Central Security Alert & Email Notification Engine (SMTP Email + GitHub Actions CI Summary)."
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+thiserror = "2.0.21"
+zeroize = "1.9.2"

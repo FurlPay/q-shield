@@ -1,0 +1,255 @@
+{
+  "os": "windows",
+  "arch": "x86_64",
+  "cpu_threads": 12,
+  "min_samples_enforced": 30,
+  "benchmarks": [
+    {
+      "name": "WOTS+ (w=16, SHA-256)",
+      "category": "sign",
+      "samples": 30,
+      "median_us": 26.8,
+      "p95_us": 29.9,
+      "p99_us": 37.1,
+      "mean_us": 27.299999999999994,
+      "stddev_us": 1.975540083291062,
+      "ops_per_sec": 37313.432835820895,
+      "sig_bytes": 2144,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "WOTS+ (w=16, SHA-256)",
+      "category": "verify",
+      "samples": 30,
+      "median_us": 81.05000000000001,
+      "p95_us": 86.5,
+      "p99_us": 88.9,
+      "mean_us": 81.66666666666666,
+      "stddev_us": 1.9950513489776334,
+      "ops_per_sec": 12338.062924120912,
+      "sig_bytes": 2144,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "WOTS+ (w=4, SHA-256)",
+      "category": "sign",
+      "samples": 30,
+      "median_us": 24.0,
+      "p95_us": 27.0,
+      "p99_us": 27.8,
+      "mean_us": 24.63333333333333,
+      "stddev_us": 1.1704208890272185,
+      "ops_per_sec": 41666.666666666664,
+      "sig_bytes": 4256,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "WOTS+ (w=4, SHA-256)",
+      "category": "verify",
+      "samples": 30,
+      "median_us": 33.2,
+      "p95_us": 33.300000000000004,
+      "p99_us": 33.4,
+      "mean_us": 33.23999999999999,
+      "stddev_us": 0.0563241847975047,
+      "ops_per_sec": 30120.48192771084,
+      "sig_bytes": 4256,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "Lamport OTS (SHA-256)",
+      "category": "verify",
+      "samples": 30,
+      "median_us": 127.79999999999998,
+      "p95_us": 136.0,
+      "p99_us": 137.4,
+      "mean_us": 129.34333333333336,
+      "stddev_us": 2.7729833720397994,
+      "ops_per_sec": 7824.72613458529,
+      "sig_bytes": 8192,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "XMSS (H=4, w=16)",
+      "category": "keygen",
+      "samples": 30,
+      "median_us": 1688.6,
+      "p95_us": 1761.8,
+      "p99_us": 2583.4,
+      "mean_us": 1721.486666666667,
+      "stddev_us": 163.42020246809344,
+      "ops_per_sec": 592.2065616487031,
+      "sig_bytes": 2272,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "XMSS (H=8, w=16)",
+      "category": "verify",
+      "samples": 30,
+      "median_us": 81.0,
+      "p95_us": 85.9,
+      "p99_us": 89.5,
+      "mean_us": 81.64666666666668,
+      "stddev_us": 1.9333254062461345,
+      "ops_per_sec": 12345.67901234568,
+      "sig_bytes": 2400,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "PQSB SegWit-Pin (N=79, h=9, k=4)",
+      "category": "keygen+script",
+      "samples": 30,
+      "median_us": 188.95,
+      "p95_us": 213.20000000000002,
+      "p99_us": 429.5,
+      "mean_us": 199.86666666666667,
+      "stddev_us": 43.786853115371585,
+      "ops_per_sec": 5292.405398253507,
+      "sig_bytes": 3420,
+      "pubkey_bytes": 32
+    },
+    {
+      "name": "PQSB SegWit-Pin (N=79, h=9, k=4)",
+      "category": "consensus_vm_verify",
+      "samples": 30,
+      "median_us": 87667.55,
+      "p95_us": 92336.8,
+      "p99_us": 92569.9,
+      "mean_us": 88051.96333333332,
+      "stddev_us": 2031.5288088095108,
+      "ops_per_sec": 11.406729171740285,
+      "sig_bytes": 3997,
+      "pubkey_bytes": 34
+    }
+  ],
+  "pqsb_solver_rate_tries_per_sec": 252152.04203314026,
+  "pqsb_economic_catalog": [
+    {
+      "id": "pqsb-pins-64",
+      "level_bits": 64,
+      "script_bytes": 1985,
+      "spend_vbytes_est": 1094,
+      "fee_1sat_vb": 1094,
+      "fee_5sat_vb": 5470,
+      "fee_20sat_vb": 21880,
+      "owner_expected_tries_log2": 15.788008597109883,
+      "forgery_bound_log2": -64.09310921331586
+    },
+    {
+      "id": "pqsb-pins-72",
+      "level_bits": 72,
+      "script_bytes": 1985,
+      "spend_vbytes_est": 1094,
+      "fee_1sat_vb": 1094,
+      "fee_5sat_vb": 5470,
+      "fee_20sat_vb": 21880,
+      "owner_expected_tries_log2": 23.788008597109883,
+      "forgery_bound_log2": -72.09310920046455
+    },
+    {
+      "id": "pqsb-pins-80",
+      "level_bits": 80,
+      "script_bytes": 1985,
+      "spend_vbytes_est": 1094,
+      "fee_1sat_vb": 1094,
+      "fee_5sat_vb": 5470,
+      "fee_20sat_vb": 21880,
+      "owner_expected_tries_log2": 31.788008597109883,
+      "forgery_bound_log2": -80.09310918708391
+    },
+    {
+      "id": "pqsb-pins-87",
+      "level_bits": 87,
+      "script_bytes": 2176,
+      "spend_vbytes_est": 1107,
+      "fee_1sat_vb": 1107,
+      "fee_5sat_vb": 5535,
+      "fee_20sat_vb": 22140,
+      "owner_expected_tries_log2": 37.78773313807082,
+      "forgery_bound_log2": -86.99999988864946
+    },
+    {
+      "id": "pqsb-pins-88",
+      "level_bits": 88,
+      "script_bytes": 1985,
+      "spend_vbytes_est": 1093,
+      "fee_1sat_vb": 1093,
+      "fee_5sat_vb": 5465,
+      "fee_20sat_vb": 21860,
+      "owner_expected_tries_log2": 39.78800859710988,
+      "forgery_bound_log2": -88.09310913569067
+    },
+    {
+      "id": "pqsb-pins-91",
+      "level_bits": 91,
+      "script_bytes": 2629,
+      "spend_vbytes_est": 1203,
+      "fee_1sat_vb": 1203,
+      "fee_5sat_vb": 6015,
+      "fee_20sat_vb": 24060,
+      "owner_expected_tries_log2": 42.67375506330701,
+      "forgery_bound_log2": -91.41503748821515
+    },
+    {
+      "id": "pqsb-pins-95",
+      "level_bits": 95,
+      "script_bytes": 2176,
+      "spend_vbytes_est": 1106,
+      "fee_1sat_vb": 1106,
+      "fee_5sat_vb": 5530,
+      "fee_20sat_vb": 22120,
+      "owner_expected_tries_log2": 45.78773313807082,
+      "forgery_bound_log2": -94.99997251300348
+    }
+  ],
+  "scheme_summaries": [
+    {
+      "name": "PQSB SegWit Pinned (N=79, h=9, k=4, Level 80)",
+      "stateful": true,
+      "sig_bytes": 3420,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": true,
+      "security_assumption": "HASH160 preimage at rest (150b); 80b search in flight"
+    },
+    {
+      "name": "PQSB Paper Table 1 Pinned (N=110, h=8, k=4, Level 91.42)",
+      "stateful": true,
+      "sig_bytes": 3860,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": true,
+      "security_assumption": "HASH160 preimage at rest (150b); 91.42b search in flight"
+    },
+    {
+      "name": "XMSS-SHA256 (H=8, WOTS+ w=16, 256-leaf)",
+      "stateful": true,
+      "sig_bytes": 2400,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": false,
+      "security_assumption": "QROM SHA-256 2nd-preimage / PRF (128b PQ / 256b classical)"
+    },
+    {
+      "name": "XMSS-SHA256 (H=8, WOTS+ w=4, 256-leaf)",
+      "stateful": true,
+      "sig_bytes": 4512,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": false,
+      "security_assumption": "QROM SHA-256 2nd-preimage / PRF (faster sign/ver vs w=16, 1.88x larger)"
+    },
+    {
+      "name": "Lamport OTS (SHA-256, 256-bit)",
+      "stateful": true,
+      "sig_bytes": 8192,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": false,
+      "security_assumption": "One-way SHA-256 preimage (single use only)"
+    },
+    {
+      "name": "FIPS 205 SLH-DSA-SHA2-128s (Stateless Ref)",
+      "stateful": false,
+      "sig_bytes": 7856,
+      "pubkey_bytes": 32,
+      "bitcoin_consensus_today": false,
+      "security_assumption": "Stateless hypertree + FORS hash preimages (128b PQ)"
+    }
+  ]
+}

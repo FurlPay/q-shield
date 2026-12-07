@@ -1,0 +1,12 @@
+[package]
+name = "pqsb-serialization"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Canonical wire serialization, minimal Bitcoin VarInt/CScriptNum, Bech32/Bech32m (P2WSH/P2MR), Base58Check, and cross-language conformance."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+sha2 = "0.10.9"
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

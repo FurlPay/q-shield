@@ -1,0 +1,145 @@
+{
+  "generated_at": "2026-12-07T10:14:44Z",
+  "networks": [
+    {
+      "report": {
+        "network": "bitcoin-mainnet",
+        "chain_id": "bip122:000000000019d6689c085ae165831e93",
+        "providers": [
+          {
+            "provider": "blockstream",
+            "ok": true,
+            "latency_ms": 833,
+            "error": null,
+            "payload": "979149"
+          },
+          {
+            "provider": "mempool-space",
+            "ok": true,
+            "latency_ms": 1178,
+            "error": null,
+            "payload": "979149"
+          }
+        ],
+        "tip_height": 979149,
+        "verification": "multi_source",
+        "observed_at": "2026-12-07T10:14:44Z",
+        "latency_ms": 0
+      },
+      "priority": "P0",
+      "family": "bitcoin"
+    },
+    {
+      "report": {
+        "network": "ethereum-mainnet",
+        "chain_id": "eip155:1",
+        "providers": [
+          {
+            "provider": "publicnode",
+            "ok": true,
+            "latency_ms": 252,
+            "error": null,
+            "payload": "26577672"
+          },
+          {
+            "provider": "drpc",
+            "ok": true,
+            "latency_ms": 182,
+            "error": null,
+            "payload": "26577672"
+          }
+        ],
+        "tip_height": 26577672,
+        "verification": "multi_source",
+        "observed_at": "2026-12-07T10:14:44Z",
+        "latency_ms": 0
+      },
+      "priority": "P0",
+      "family": "ethereum"
+    },
+    {
+      "report": {
+        "network": "tron-mainnet",
+        "chain_id": "tron:mainnet",
+        "providers": [
+          {
+            "provider": "trongrid",
+            "ok": true,
+            "latency_ms": 485,
+            "error": null,
+            "payload": "88654655"
+          },
+          {
+            "provider": "tronscan",
+            "ok": true,
+            "latency_ms": 394,
+            "error": null,
+            "payload": "88654655"
+          }
+        ],
+        "tip_height": 88654655,
+        "verification": "multi_source",
+        "observed_at": "2026-12-07T10:14:44Z",
+        "latency_ms": 0
+      },
+      "priority": "P0",
+      "family": "tron"
+    },
+    {
+      "report": {
+        "network": "solana-mainnet",
+        "chain_id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "providers": [
+          {
+            "provider": "solana-labs",
+            "ok": true,
+            "latency_ms": 212,
+            "error": null,
+            "payload": "456558147"
+          },
+          {
+            "provider": "publicnode",
+            "ok": true,
+            "latency_ms": 235,
+            "error": null,
+            "payload": "456558149"
+          }
+        ],
+        "tip_height": 456558149,
+        "verification": "multi_source",
+        "observed_at": "2026-12-07T10:14:44Z",
+        "latency_ms": 0
+      },
+      "priority": "P0",
+      "family": "solana"
+    },
+    {
+      "report": {
+        "network": "algorand-mainnet",
+        "chain_id": "algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k",
+        "providers": [
+          {
+            "provider": "algonode",
+            "ok": true,
+            "latency_ms": 242,
+            "error": null,
+            "payload": "67657859"
+          },
+          {
+            "provider": "algonode-indexer",
+            "ok": true,
+            "latency_ms": 161,
+            "error": null,
+            "payload": "67657859"
+          }
+        ],
+        "tip_height": 67657859,
+        "verification": "multi_source",
+        "observed_at": "2026-12-07T10:14:44Z",
+        "latency_ms": 0
+      },
+      "priority": "P0",
+      "family": "algorand"
+    }
+  ]
+}

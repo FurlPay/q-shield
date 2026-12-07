@@ -1,0 +1,103 @@
+{
+  "schema": "qshield.je_div_source_mapping/1",
+  "status": "WITHDRAWN",
+  "correction": {
+    "date": "2026-12-07",
+    "reference_commit": "753316c",
+    "reason": "Previous function-level classifications are withdrawn pending independent symbolization verification.",
+    "detail": [
+      "The corresponding executable and PDB GUIDs match for all four binaries, eliminating PDB/EXE GUID mismatch as the current explanation.",
+      "However, LLVM symbolization continues to produce disputed function attribution that has not been reconciled with independently verified executable instruction bytes.",
+      "The underlying cause remains UNKNOWN."
+    ],
+    "conclusion": "No conclusions about function attribution, source mapping, secret dependency, or timing sensitivity should be inferred from the previous classifications."
+  },
+  "classifications": {
+    "function_attribution": "UNKNOWN",
+    "source_mapping": "UNKNOWN",
+    "secret_dependency": "UNKNOWN",
+    "timing_sensitivity": "UNKNOWN",
+    "demonstrated_leakage": "NOT_ASSESSED"
+  },
+  "mappings": [
+    {
+      "address": "0x14000107F",
+      "function": "UNKNOWN",
+      "file": "UNKNOWN",
+      "line": "UNKNOWN",
+      "column": "UNKNOWN",
+      "confidence": "UNKNOWN",
+      "instruction_present": true
+    },
+    {
+      "address": "0x14000109A",
+      "function": "UNKNOWN",
+      "file": "UNKNOWN",
+      "line": "UNKNOWN",
+      "column": "UNKNOWN",
+      "confidence": "UNKNOWN",
+      "instruction_present": true
+    },
+    {
+      "address": "0x140014BA3",
+      "function": "UNKNOWN",
+      "file": "UNKNOWN",
+      "line": "UNKNOWN",
+      "column": "UNKNOWN",
+      "confidence": "UNKNOWN",
+      "instruction_present": true
+    },
+    {
+      "address": "0x140014BE2",
+      "function": "UNKNOWN",
+      "file": "UNKNOWN",
+      "line": "UNKNOWN",
+      "column": "UNKNOWN",
+      "confidence": "UNKNOWN",
+      "instruction_present": true
+    }
+  ],
+  "unknown_mappings": [
+    "0x14000107F",
+    "0x14000109A",
+    "0x140014BA3",
+    "0x140014BE2"
+  ],
+  "historical_mappings": {
+    "note": "Retained for audit. Published in 753316c from unverified 'llvm-symbolizer --obj' output; NOT supported.",
+    "withdrawn": [
+      {
+        "address": "0x14000107F",
+        "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+        "file": "core/src/ptr/mod.rs",
+        "line": 848,
+        "column": 0,
+        "confidence": "EXACT"
+      },
+      {
+        "address": "0x14000109A",
+        "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+        "file": "core/src/ptr/mod.rs",
+        "line": 848,
+        "column": 0,
+        "confidence": "EXACT"
+      },
+      {
+        "address": "0x140014BA3",
+        "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+        "file": "falcon-rust-0.3.1/src/cyclotomic_fourier.rs",
+        "line": 175,
+        "column": 0,
+        "confidence": "EXACT"
+      },
+      {
+        "address": "0x140014BE2",
+        "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+        "file": "falcon-rust-0.3.1/src/cyclotomic_fourier.rs",
+        "line": 178,
+        "column": 0,
+        "confidence": "EXACT"
+      }
+    ]
+  }
+}
