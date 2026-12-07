@@ -45,3 +45,7 @@ qshield-data/
 
 # Generated evaluation and benchmark output. Tracked results files stay tracked.
 reports/generated/
+
+# Nested Cargo build caches inside benchmark target trees.
+*target-dbg/
+*target-dbg

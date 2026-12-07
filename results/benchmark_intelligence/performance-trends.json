@@ -1,0 +1,1792 @@
+{
+  "generated_unix": 1796654702,
+  "note": "Per-(algorithm, operation) medians in run order. Fewer than three points is not a trend.",
+  "schema": "qshield-bench-trends/1",
+  "series": {
+    "Q-SHIELD-CIRCUIT/Reversible Cuccaro 64b Sim/execute_trace": [
+      {
+        "class": "unclassified",
+        "median_us": 122.9,
+        "modified_unix": 1796650567422,
+        "p95_us": 133.1,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 100.1,
+        "modified_unix": 1796650569144,
+        "p95_us": 103.4,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ECDSA secp256k1/keygen": [
+      {
+        "class": "classical-ecdsa",
+        "median_us": 502.0,
+        "modified_unix": 1796650714834,
+        "p95_us": 829.7,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 455.0,
+        "modified_unix": 1796651070158,
+        "p95_us": 716.0,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 502.0,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 455.0,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ECDSA secp256k1/sign": [
+      {
+        "class": "classical-ecdsa",
+        "median_us": 427.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 667.0,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 426.8,
+        "modified_unix": 1796651070158,
+        "p95_us": 543.5,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 427.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 426.8,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ECDSA secp256k1/verify": [
+      {
+        "class": "classical-ecdsa",
+        "median_us": 375.3,
+        "modified_unix": 1796650714834,
+        "p95_us": 471.8,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 372.4,
+        "modified_unix": 1796651070158,
+        "p95_us": 425.4,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 375.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 372.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ Ed25519/keygen": [
+      {
+        "class": "classical-ed25519",
+        "median_us": 37.1,
+        "modified_unix": 1796650714834,
+        "p95_us": 56.8,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.6,
+        "modified_unix": 1796651070158,
+        "p95_us": 58.4,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 37.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ Ed25519/sign": [
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.9,
+        "modified_unix": 1796650714834,
+        "p95_us": 37.0,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.3,
+        "modified_unix": 1796651070158,
+        "p95_us": 47.0,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.9,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 36.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ Ed25519/verify": [
+      {
+        "class": "classical-ed25519",
+        "median_us": 105.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 124.5,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 103.8,
+        "modified_unix": 1796651070158,
+        "p95_us": 121.8,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 105.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "classical-ed25519",
+        "median_us": 103.8,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-44/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 135.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 228.7,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 108.9,
+        "modified_unix": 1796651070158,
+        "p95_us": 152.6,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 135.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 108.9,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-44/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 570.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 1702.2,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 473.3,
+        "modified_unix": 1796651070158,
+        "p95_us": 1416.3,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 570.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 473.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-44/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 125.4,
+        "modified_unix": 1796650714834,
+        "p95_us": 151.8,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 124.7,
+        "modified_unix": 1796651070158,
+        "p95_us": 149.3,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 125.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 124.7,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-65/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 191.7,
+        "modified_unix": 1796650714834,
+        "p95_us": 296.0,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 188.4,
+        "modified_unix": 1796651070158,
+        "p95_us": 206.1,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 191.7,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 188.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-65/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1051.5,
+        "modified_unix": 1796650714834,
+        "p95_us": 2716.2,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 732.6,
+        "modified_unix": 1796651070158,
+        "p95_us": 2431.2,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1051.5,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 732.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-65/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 193.3,
+        "modified_unix": 1796650714834,
+        "p95_us": 273.8,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 191.3,
+        "modified_unix": 1796651070158,
+        "p95_us": 215.9,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 193.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 191.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-87/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 275.0,
+        "modified_unix": 1796650714834,
+        "p95_us": 436.2,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 277.7,
+        "modified_unix": 1796651070158,
+        "p95_us": 347.8,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 275.0,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 277.7,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-87/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 775.4,
+        "modified_unix": 1796650714834,
+        "p95_us": 2366.1,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1103.2,
+        "modified_unix": 1796651070158,
+        "p95_us": 3005.1,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 775.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1103.2,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-DSA-87/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 299.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 331.3,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 306.2,
+        "modified_unix": 1796651070158,
+        "p95_us": 362.2,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 299.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 306.2,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-KEM-768/decap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.4,
+        "modified_unix": 1796650714834,
+        "p95_us": 51.7,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 47.1,
+        "modified_unix": 1796651070158,
+        "p95_us": 61.7,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 47.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-KEM-768/encap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 30.6,
+        "modified_unix": 1796650714834,
+        "p95_us": 32.8,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 31.1,
+        "modified_unix": 1796651070158,
+        "p95_us": 34.6,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 30.6,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 31.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ ML-KEM-768/keygen": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.3,
+        "modified_unix": 1796650714834,
+        "p95_us": 67.3,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.4,
+        "modified_unix": 1796651070158,
+        "p95_us": 68.6,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 46.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/keygen": [
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 656.2,
+        "modified_unix": 1796650714834,
+        "p95_us": 792.7,
+        "samples": 30,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 720.4,
+        "modified_unix": 1796651070158,
+        "p95_us": 1050.9,
+        "samples": 30,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 656.2,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 720.4,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/sign": [
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 16332.1,
+        "modified_unix": 1796650714834,
+        "p95_us": 18906.6,
+        "samples": 30,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 16588.1,
+        "modified_unix": 1796651070158,
+        "p95_us": 18765.0,
+        "samples": 30,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 16332.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 16588.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/verify": [
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 931.1,
+        "modified_unix": 1796650714834,
+        "p95_us": 1049.2,
+        "samples": 30,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 934.5,
+        "modified_unix": 1796651070158,
+        "p95_us": 1147.0,
+        "samples": 30,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 931.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hash-slh-dsa",
+        "median_us": 934.5,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ X25519MLKEM768/decap": [
+      {
+        "class": "hybrid-kx",
+        "median_us": 79.5,
+        "modified_unix": 1796650714834,
+        "p95_us": 95.7,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 80.8,
+        "modified_unix": 1796651070158,
+        "p95_us": 108.6,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 79.5,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 80.8,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ X25519MLKEM768/encap": [
+      {
+        "class": "hybrid-kx",
+        "median_us": 99.2,
+        "modified_unix": 1796650714834,
+        "p95_us": 121.5,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 100.1,
+        "modified_unix": 1796651070158,
+        "p95_us": 164.5,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 99.2,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 100.1,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/C++ X25519MLKEM768/keygen": [
+      {
+        "class": "hybrid-kx",
+        "median_us": 85.3,
+        "modified_unix": 1796650714834,
+        "p95_us": 136.3,
+        "samples": 50,
+        "source_path": "cpp_bench-previous.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 85.2,
+        "modified_unix": 1796651070158,
+        "p95_us": 112.1,
+        "samples": 50,
+        "source_path": "cpp_bench.txt"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 85.3,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      },
+      {
+        "class": "hybrid-kx",
+        "median_us": 85.2,
+        "modified_unix": 1796652997143,
+        "p95_us": "UNKNOWN",
+        "samples": 50,
+        "source_path": "dataset-cpp-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-44/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 251.9,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 227.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 232.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-44/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 304.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 304.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 304.1,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-44/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.3,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-65/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 442.0,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 405.3,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 406.2,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-65/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1367.5,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1336.7,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1336.8,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-65/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 170.3,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 169.1,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 169.3,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-87/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 635.9,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 617.6,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 621.0,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-87/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 3233.9,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 3230.8,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 3226.9,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-CPP/ML-DSA-87/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 258.4,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 258.1,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 258.1,
+        "modified_unix": 1796650903438,
+        "p95_us": "UNKNOWN",
+        "samples": 40,
+        "source_path": "dataset-mldsa-runs.json"
+      }
+    ],
+    "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/authorize_withdrawal": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1715.2,
+        "modified_unix": 1796650567422,
+        "p95_us": 4373.1,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1700.5,
+        "modified_unix": 1796650569144,
+        "p95_us": 4688.2,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1701.6,
+        "modified_unix": 1796651049689,
+        "p95_us": 4382.1,
+        "samples": 40,
+        "source_path": "dataset-financial.json"
+      }
+    ],
+    "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/verify_and_apply": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 354.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 381.6,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 356.4,
+        "modified_unix": 1796650569144,
+        "p95_us": 379.3,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 354.4,
+        "modified_unix": 1796651049689,
+        "p95_us": 376.3,
+        "samples": 40,
+        "source_path": "dataset-financial.json"
+      }
+    ],
+    "Q-SHIELD-FIN/ML-KEM-768 Settlement Relay/seal_and_open": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 362.4,
+        "modified_unix": 1796650567422,
+        "p95_us": 370.1,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 362.2,
+        "modified_unix": 1796650569144,
+        "p95_us": 368.4,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 362.6,
+        "modified_unix": 1796650903440,
+        "p95_us": 368.8,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 362.6,
+        "modified_unix": 1796651049689,
+        "p95_us": 368.8,
+        "samples": 40,
+        "source_path": "dataset-financial.json"
+      }
+    ],
+    "Q-SHIELD-PQC/BIP-340 Schnorr secp256k1/sign": [
+      {
+        "class": "classical-ecdsa",
+        "median_us": 6239.9,
+        "modified_unix": 1796650567422,
+        "p95_us": 6474.7,
+        "samples": 30,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 6238.4,
+        "modified_unix": 1796650569144,
+        "p95_us": 6425.3,
+        "samples": 30,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/BIP-340 Schnorr secp256k1/verify": [
+      {
+        "class": "classical-ecdsa",
+        "median_us": 7068.1,
+        "modified_unix": 1796650567422,
+        "p95_us": 7227.4,
+        "samples": 30,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "classical-ecdsa",
+        "median_us": 7121.1,
+        "modified_unix": 1796650569144,
+        "p95_us": 7349.8,
+        "samples": 30,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/FN-DSA-512 (Falcon-512)/keygen": [
+      {
+        "class": "unclassified",
+        "median_us": 4192.2,
+        "modified_unix": 1796650565540,
+        "p95_us": 6674.9,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 4192.2,
+        "modified_unix": 1796650903441,
+        "p95_us": 6674.9,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/FN-DSA-512 (Falcon-512)/sign": [
+      {
+        "class": "unclassified",
+        "median_us": 522.9,
+        "modified_unix": 1796650565540,
+        "p95_us": 659.3,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 522.9,
+        "modified_unix": 1796650903441,
+        "p95_us": 659.3,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/FN-DSA-512 (Falcon-512)/verify": [
+      {
+        "class": "unclassified",
+        "median_us": 34.6,
+        "modified_unix": 1796650565540,
+        "p95_us": 38.2,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 34.6,
+        "modified_unix": 1796650903441,
+        "p95_us": 38.2,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/ML-DSA-44/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 255.7,
+        "modified_unix": 1796650565540,
+        "p95_us": 312.4,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 255.7,
+        "modified_unix": 1796650903441,
+        "p95_us": 312.4,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/ML-DSA-44/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 795.9,
+        "modified_unix": 1796650565540,
+        "p95_us": 2674.4,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 795.9,
+        "modified_unix": 1796650903441,
+        "p95_us": 2674.4,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/ML-DSA-44/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.5,
+        "modified_unix": 1796650565540,
+        "p95_us": 132.2,
+        "samples": 100,
+        "source_path": "pqc_bench.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.5,
+        "modified_unix": 1796650903441,
+        "p95_us": 132.2,
+        "samples": 100,
+        "source_path": "dataset-pqc-bench.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-44/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 227.2,
+        "modified_unix": 1796650567422,
+        "p95_us": 243.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 232.2,
+        "modified_unix": 1796650569144,
+        "p95_us": 272.7,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-44/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 304.2,
+        "modified_unix": 1796650567422,
+        "p95_us": 309.7,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 304.1,
+        "modified_unix": 1796650569144,
+        "p95_us": 309.1,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-44/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.3,
+        "modified_unix": 1796650567422,
+        "p95_us": 113.6,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 110.2,
+        "modified_unix": 1796650569144,
+        "p95_us": 114.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-65/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 405.3,
+        "modified_unix": 1796650567422,
+        "p95_us": 432.5,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 406.2,
+        "modified_unix": 1796650569144,
+        "p95_us": 440.1,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-65/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1336.7,
+        "modified_unix": 1796650567422,
+        "p95_us": 1353.5,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 1336.8,
+        "modified_unix": 1796650569144,
+        "p95_us": 1365.8,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-65/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 169.1,
+        "modified_unix": 1796650567422,
+        "p95_us": 172.8,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 169.3,
+        "modified_unix": 1796650569144,
+        "p95_us": 173.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-87/keygen": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 617.6,
+        "modified_unix": 1796650567422,
+        "p95_us": 924.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 621.0,
+        "modified_unix": 1796650569144,
+        "p95_us": 694.5,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-87/sign": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 3230.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 3365.1,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 3226.9,
+        "modified_unix": 1796650569144,
+        "p95_us": 3299.2,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-DSA-87/verify": [
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 258.1,
+        "modified_unix": 1796650567422,
+        "p95_us": 275.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "lattice-ml-dsa",
+        "median_us": 258.1,
+        "modified_unix": 1796650569144,
+        "p95_us": 279.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-1024/decap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 181.6,
+        "modified_unix": 1796650567422,
+        "p95_us": 193.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 181.7,
+        "modified_unix": 1796650569144,
+        "p95_us": 185.4,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 181.5,
+        "modified_unix": 1796650903440,
+        "p95_us": 210.1,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-1024/encap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 142.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 149.3,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 142.9,
+        "modified_unix": 1796650569144,
+        "p95_us": 156.7,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 142.8,
+        "modified_unix": 1796650903440,
+        "p95_us": 146.4,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-1024/keygen": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 134.6,
+        "modified_unix": 1796650567422,
+        "p95_us": 138.5,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 134.5,
+        "modified_unix": 1796650569144,
+        "p95_us": 138.2,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 134.7,
+        "modified_unix": 1796650903440,
+        "p95_us": 139.2,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-512/decap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 83.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 107.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 83.7,
+        "modified_unix": 1796650569144,
+        "p95_us": 86.1,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 83.7,
+        "modified_unix": 1796650903440,
+        "p95_us": 87.4,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-512/encap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 61.5,
+        "modified_unix": 1796650567422,
+        "p95_us": 66.4,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 61.5,
+        "modified_unix": 1796650569144,
+        "p95_us": 63.7,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 61.5,
+        "modified_unix": 1796650903440,
+        "p95_us": 65.0,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-512/keygen": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 52.4,
+        "modified_unix": 1796650567422,
+        "p95_us": 54.3,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 52.4,
+        "modified_unix": 1796650569144,
+        "p95_us": 55.5,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 52.3,
+        "modified_unix": 1796650903440,
+        "p95_us": 65.4,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-768/decap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 128.3,
+        "modified_unix": 1796650567422,
+        "p95_us": 132.0,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 128.3,
+        "modified_unix": 1796650569144,
+        "p95_us": 132.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 128.3,
+        "modified_unix": 1796650903440,
+        "p95_us": 143.1,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-768/encap": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 97.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 103.5,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 97.7,
+        "modified_unix": 1796650569144,
+        "p95_us": 102.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 97.8,
+        "modified_unix": 1796650903440,
+        "p95_us": 104.8,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-PQC/Rust ML-KEM-768/keygen": [
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 88.4,
+        "modified_unix": 1796650567422,
+        "p95_us": 99.3,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 88.4,
+        "modified_unix": 1796650569144,
+        "p95_us": 91.6,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      },
+      {
+        "class": "pq-kem-ml-kem",
+        "median_us": 88.4,
+        "modified_unix": 1796650903440,
+        "p95_us": 92.1,
+        "samples": 40,
+        "source_path": "dataset-mlkem-suite.json"
+      }
+    ],
+    "Q-SHIELD-QA/Babbush26 + Poisson Model/evaluate": [
+      {
+        "class": "unclassified",
+        "median_us": 0.1,
+        "modified_unix": 1796650567422,
+        "p95_us": 0.2,
+        "samples": 100,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 0.1,
+        "modified_unix": 1796650569144,
+        "p95_us": 0.2,
+        "samples": 100,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-ZK/KoalaBear+SHA256 64b Adder/prove": [
+      {
+        "class": "unclassified",
+        "median_us": 1946.8,
+        "modified_unix": 1796650567422,
+        "p95_us": 2221.1,
+        "samples": 30,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 1973.2,
+        "modified_unix": 1796650569144,
+        "p95_us": 2120.2,
+        "samples": 30,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-ZK/KoalaBear+SHA256 64b Adder/verify": [
+      {
+        "class": "unclassified",
+        "median_us": 16.2,
+        "modified_unix": 1796650567422,
+        "p95_us": 16.3,
+        "samples": 40,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 16.0,
+        "modified_unix": 1796650569144,
+        "p95_us": 16.0,
+        "samples": 40,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-ZK/Recursive Fold (4 leaves / L=2)/fold_and_prove": [
+      {
+        "class": "unclassified",
+        "median_us": 76.9,
+        "modified_unix": 1796650567422,
+        "p95_us": 80.9,
+        "samples": 30,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 78.0,
+        "modified_unix": 1796650569144,
+        "p95_us": 84.9,
+        "samples": 30,
+        "source_path": "stdout-run3.txt"
+      }
+    ],
+    "Q-SHIELD-ZK/Recursive Fold (4 leaves / L=2)/verify_batch": [
+      {
+        "class": "unclassified",
+        "median_us": 73.2,
+        "modified_unix": 1796650567422,
+        "p95_us": 79.1,
+        "samples": 30,
+        "source_path": "stdout-run2.txt"
+      },
+      {
+        "class": "unclassified",
+        "median_us": 76.0,
+        "modified_unix": 1796650569144,
+        "p95_us": 82.3,
+        "samples": 30,
+        "source_path": "stdout-run3.txt"
+      }
+    ]
+  },
+  "series_count": 68
+}

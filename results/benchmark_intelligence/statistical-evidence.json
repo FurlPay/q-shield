@@ -1,0 +1,471 @@
+{
+  "claim": "No statistical test was performed. Descriptive comparison only: no significance, change or regression is claimed.",
+  "comparison": {
+    "independence": "Independent",
+    "independence_detail": "independent artifacts over distinct captures",
+    "latest": {
+      "captured_unix": 1796652997143,
+      "measurement_id": "derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+      "parent_sha256": "057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d",
+      "rows": 48,
+      "run_id": "C++ OpenSSL 3.5.5 repeated runs",
+      "source_format": "dataset",
+      "source_path": "dataset-cpp-runs.json",
+      "source_sha256": "05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5"
+    },
+    "previous": {
+      "captured_unix": 1796650714834,
+      "measurement_id": "artifact:d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a",
+      "parent_sha256": null,
+      "rows": 24,
+      "run_id": null,
+      "source_format": "cpp",
+      "source_path": "cpp_bench-previous.txt",
+      "source_sha256": "d2c9906e7a07cfdaec99ce6eac251ec64f9a7dee733e93d9761cd8630a95fe6a"
+    }
+  },
+  "gate": {
+    "alpha": 0.01,
+    "min_abs_t": 2.5,
+    "min_relative_change_pct": 2.0
+  },
+  "operations": [
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -9.3625,
+        "current": 455.0,
+        "previous": 502.0
+      },
+      "operation": "Q-SHIELD-CPP/C++ ECDSA secp256k1/keygen",
+      "rationale": "median -9.36% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -0.1871,
+        "current": 426.8,
+        "previous": 427.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ ECDSA secp256k1/sign",
+      "rationale": "median -0.19% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -0.7727,
+        "current": 372.4,
+        "previous": 375.3
+      },
+      "operation": "Q-SHIELD-CPP/C++ ECDSA secp256k1/verify",
+      "rationale": "median -0.77% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -1.3477,
+        "current": 36.6,
+        "previous": 37.1
+      },
+      "operation": "Q-SHIELD-CPP/C++ Ed25519/keygen",
+      "rationale": "median -1.35% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -1.626,
+        "current": 36.3,
+        "previous": 36.9
+      },
+      "operation": "Q-SHIELD-CPP/C++ Ed25519/sign",
+      "rationale": "median -1.63% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -1.7045,
+        "current": 103.8,
+        "previous": 105.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ Ed25519/verify",
+      "rationale": "median -1.70% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -19.6903,
+        "current": 108.9,
+        "previous": 135.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-44/keygen",
+      "rationale": "median -19.69% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -17.0522,
+        "current": 473.3,
+        "previous": 570.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-44/sign",
+      "rationale": "median -17.05% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -0.5582,
+        "current": 124.7,
+        "previous": 125.4
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-44/verify",
+      "rationale": "median -0.56% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -1.7214,
+        "current": 188.4,
+        "previous": 191.7
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-65/keygen",
+      "rationale": "median -1.72% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -30.3281,
+        "current": 732.6,
+        "previous": 1051.5
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-65/sign",
+      "rationale": "median -30.33% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -1.0347,
+        "current": 191.3,
+        "previous": 193.3
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-65/verify",
+      "rationale": "median -1.03% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 0.9818,
+        "current": 277.7,
+        "previous": 275.0
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-87/keygen",
+      "rationale": "median +0.98% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 42.275,
+        "current": 1103.2,
+        "previous": 775.4
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-87/sign",
+      "rationale": "median +42.27% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 2.2029,
+        "current": 306.2,
+        "previous": 299.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-DSA-87/verify",
+      "rationale": "median +2.20% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 1.5086,
+        "current": 47.1,
+        "previous": 46.4
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-KEM-768/decap",
+      "rationale": "median +1.51% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 1.634,
+        "current": 31.1,
+        "previous": 30.6
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-KEM-768/encap",
+      "rationale": "median +1.63% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 0.216,
+        "current": 46.4,
+        "previous": 46.3
+      },
+      "operation": "Q-SHIELD-CPP/C++ ML-KEM-768/keygen",
+      "rationale": "median +0.22% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 9.7836,
+        "current": 720.4,
+        "previous": 656.2
+      },
+      "operation": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/keygen",
+      "rationale": "median +9.78% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 1.5675,
+        "current": 16588.1,
+        "previous": 16332.1
+      },
+      "operation": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/sign",
+      "rationale": "median +1.57% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 0.3652,
+        "current": 934.5,
+        "previous": 931.1
+      },
+      "operation": "Q-SHIELD-CPP/C++ SLH-DSA-SHA2-128f/verify",
+      "rationale": "median +0.37% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 1.6352,
+        "current": 80.8,
+        "previous": 79.5
+      },
+      "operation": "Q-SHIELD-CPP/C++ X25519MLKEM768/decap",
+      "rationale": "median +1.64% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": 0.9073,
+        "current": 100.1,
+        "previous": 99.2
+      },
+      "operation": "Q-SHIELD-CPP/C++ X25519MLKEM768/encap",
+      "rationale": "median +0.91% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "difference_ci95": null,
+      "effect_size": "UNKNOWN",
+      "evidence_mode": "SUMMARY_ONLY",
+      "median_us": {
+        "change_pct": -0.1172,
+        "current": 85.2,
+        "previous": 85.3
+      },
+      "operation": "Q-SHIELD-CPP/C++ X25519MLKEM768/keygen",
+      "rationale": "median -0.12% but standard deviation absent; significance cannot be established - PRELIMINARY descriptive comparison, no test was possible",
+      "statistical_status": {
+        "reason": "no individual timing observations in the archived artifacts; only summary statistics (median/P95) are available, so no significance can be claimed",
+        "status": "INSUFFICIENT_DATA"
+      },
+      "test": null,
+      "verdict": "INSUFFICIENT_DATA"
+    }
+  ],
+  "operations_compared": 24,
+  "schema": "qshield-bench-statistical-evidence/1",
+  "surface": "Q-SHIELD-CPP/C++ ECDSA secp256k1/keygen",
+  "tests_performed": 0,
+  "verdict": "INSUFFICIENT_DATA"
+}
