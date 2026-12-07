@@ -102,24 +102,56 @@ structural length.
 
 ## 4. Dependency classification
 
+---
+
+### Research Correction — 7 December 2026
+
+Previous function-level classifications are withdrawn pending independent
+symbolization verification.
+
+The corresponding executable and PDB GUIDs match for all four binaries,
+eliminating PDB/EXE GUID mismatch as the current explanation.
+
+However, LLVM symbolization continues to produce disputed function attribution
+that has not been reconciled with independently verified executable instruction
+bytes.
+
+The underlying cause remains UNKNOWN.
+
+All affected classifications are therefore reverted to UNKNOWN.
+
+No conclusions about function attribution, source mapping, secret dependency, or
+timing sensitivity should be inferred from the previous classifications.
+
+This correction references commit `753316c` and supersedes unsupported
+function-level conclusions derived from its unverified address mappings.
+
+See [`research/symbolization-correction/`](../../research/symbolization-correction/README.md).
+
+## 4a. Classification status (current)
+
+
 | Address | Dependency | Basis |
 |---|---|---|
-| 0x14000107F | **PUBLIC** | `[rcx+50h]` allocation capacity; ciphertext-free, fixed at keygen |
-| 0x14000109A | **PUBLIC** | `[rsi+68h]` allocation length; same |
-| 0x140014BA3 | **PUBLIC** | `m` = NTT stage size from `a.len()` |
-| 0x140014BE2 | **PUBLIC** | same value, 32-bit path |
+| 0x14000107F | **UNKNOWN** | withdrawn — see Research Correction |
+| 0x14000109A | **UNKNOWN** | withdrawn — see Research Correction |
+| 0x140014BA3 | **UNKNOWN** | withdrawn — see Research Correction |
+| 0x140014BE2 | **UNKNOWN** | withdrawn — see Research Correction |
 
-None is SECRET. None is MIXED. None required UNKNOWN fallback: symbols and
-source were available and were read.
+**Withdrawn.** The table above previously read PUBLIC for all four sites on the
+strength of `llvm-symbolizer --obj` output. That output is now disputed, so no
+dependency classification can be asserted for any of the four sites. The
+original claim is preserved in §9 (Historical record).
 
 ## 5. Evidence ladder — what was actually demonstrated
 
 | Level | Result |
 |---|---|
-| INSTRUCTION_PRESENT | yes, all four |
-| SECRET_DEPENDENCY | **no** |
-| POTENTIAL_TIMING_SENSITIVITY | **no** |
-| DEMONSTRATED_LEAKAGE | **no** |
+| INSTRUCTION_PRESENT | yes, all four (bytes independently reproduced) |
+| FUNCTION_ATTRIBUTION | **UNKNOWN** |
+| SECRET_DEPENDENCY | **UNKNOWN** |
+| POTENTIAL_TIMING_SENSITIVITY | **UNKNOWN** |
+| DEMONSTRATED_LEAKAGE | **NOT DEMONSTRATED** |
 
 ## 6. Compiler comparison O0 / O2 / O3
 
@@ -140,6 +172,45 @@ one build was wrong and is corrected here.
 
 Critically: the DIV count is a **code-generation property**, not a security
 property. No secret-dependent branch or division was found at any level.
+
+**Two distinct O3 artefacts were produced**, both 726,528 bytes, which is
+exactly why byte size is not an identity:
+
+| Build | SHA-256 | Instructions | DIV |
+|---|---|---|---|
+| O3 `target-o3/release` (secondary) | `F2447CC40474DB31D14D46730F440E1FE63388BB4E45792ED08C50B882815CA4` | 137,556 | 135 |
+| O3 `target/release` (primary, analysed) | `2717270D859AD39EA3E85E29A4192338E3F4B9DEEA39758BFAF82700791269D5` | 137,556 | 135 |
+
+**This claim is withdrawn.** The two O3 binaries are NOT equivalent: at
+`0x140014BA3` the `target/release` binary holds `div rax,rbx` while the
+`target-o3/release` binary holds `neg rax`. They therefore cannot corroborate
+each other, and the earlier statement that both symbolise to the same functions
+rested on the disputed symbolizer.
+
+## 9. Historical record (superseded — retained for audit)
+
+The following was the claim published in commit `753316c`. It is preserved
+verbatim and is **no longer supported**:
+
+```
+Dependency classification: 4 PUBLIC, 0 SECRET, 0 MIXED, 0 UNKNOWN
+Function attribution:      drop_glue<SecretKey<512>>            (0x14000107F, 0x14000109A)
+                            FpField<8404993>::ifft               (0x140014BA3, 0x140014BE2)
+Source mapping:             core/src/ptr/mod.rs:848
+                            falcon-rust-0.3.1/src/cyclotomic_fourier.rs:175, 178
+Evidence basis:             llvm-symbolizer --obj <exe> --no-inlines (UNVERIFIED)
+```
+
+### Why it is withdrawn
+
+1. The address-to-function pairing could not be reproduced independently.
+2. The instruction bytes at `0x140014BA3` disagree between the two O3 builds,
+   so the two artefacts cannot be treated as corroborating evidence.
+3. `llvm-symbolizer` output was not validated against a ground-truth symbol
+   table (MAP file or independently parsed PDB).
+
+Per the classification policy, an unresolved address-to-source mapping is
+UNKNOWN — not PUBLIC, not SECRET, and not safe.
 
 ## 7. What would change the conclusion
 

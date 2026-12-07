@@ -10,9 +10,16 @@
 //! (726528 bytes, O3), MSVC 14.44.35207, falcon-rust 0.3.1.
 //!   0x14000107F je  : drop_glue<SecretKey<512>>, RawVec len slot
 //!   0x14000109A je  : drop_glue<SecretKey<512>>, RawVec cap slot
-//!   0x140014BA3 div : <FpField<8404993> as CyclotomicFourier>::ifft
-//!                     cyclotomic_fourier.rs:175, computes h = m/2
-//!   0x140014BE2 div : same function :178, 32-bit fast path
+//!   0x140014BA3 div : function attribution UNKNOWN (withdrawn 2026-12-07)
+//!   0x140014BE2 div : function attribution UNKNOWN (withdrawn 2026-12-07)
+//!
+//! RESEARCH CORRECTION (2026-12-07, reference commit 753316c): every
+//! address-to-function-to-source attribution above came from unverified
+//! 'llvm-symbolizer --obj' output and has been WITHDRAWN. Executable and PDB
+//! GUIDs match for all four builds, so PDB/EXE mismatch is eliminated as the
+//! explanation; the cause of the disputed attribution remains UNKNOWN. Under
+//! the classification policy an unresolved mapping is UNKNOWN, never PUBLIC.
+//! See research/symbolization-correction/.
 
 /// Where the value an instruction depends on actually came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -92,35 +99,35 @@ pub fn measured_sites() -> Vec<Site> {
     vec![
         Site {
             address: "0x14000107F".into(),
-            function: "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>".into(),
-            source: "core/src/ptr/mod.rs:848".into(),
-            dependency: Dependency::Public,
+            function: "UNKNOWN".into(),
+            source: "UNKNOWN".into(),
+            dependency: Dependency::Unknown,
             reached: EvidenceLevel::InstructionPresent,
-            note: "je on RawVec len slot after test rdx,rdx; decides only whether dealloc runs".into(),
+            note: "withdrawn pending independent symbolization verification".into(),
         },
         Site {
             address: "0x14000109A".into(),
-            function: "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>".into(),
-            source: "core/src/ptr/mod.rs:848".into(),
-            dependency: Dependency::Public,
+            function: "UNKNOWN".into(),
+            source: "UNKNOWN".into(),
+            dependency: Dependency::Unknown,
             reached: EvidenceLevel::InstructionPresent,
-            note: "je on capacity slot; public allocation metadata, not key bytes".into(),
+            note: "withdrawn pending independent symbolization verification".into(),
         },
         Site {
             address: "0x140014BA3".into(),
-            function: "<FpField<8404993> as CyclotomicFourier>::ifft".into(),
-            source: "falcon-rust-0.3.1/src/cyclotomic_fourier.rs:175".into(),
-            dependency: Dependency::Public,
+            function: "UNKNOWN".into(),
+            source: "UNKNOWN".into(),
+            dependency: Dependency::Unknown,
             reached: EvidenceLevel::InstructionPresent,
-            note: "div rax,rbx computes h = m/2 from loop variable m; divides the MODULE, not a secret value".into(),
+            note: "withdrawn pending independent symbolization verification".into(),
         },
         Site {
             address: "0x140014BE2".into(),
-            function: "<FpField<8404993> as CyclotomicFourier>::ifft".into(),
-            source: "falcon-rust-0.3.1/src/cyclotomic_fourier.rs:178".into(),
-            dependency: Dependency::Public,
+            function: "UNKNOWN".into(),
+            source: "UNKNOWN".into(),
+            dependency: Dependency::Unknown,
             reached: EvidenceLevel::InstructionPresent,
-            note: "div eax,ebx is the 32-bit fast path of the same induction arithmetic".into(),
+            note: "withdrawn pending independent symbolization verification".into(),
         },
     ]
 }
@@ -148,11 +155,15 @@ mod tests {
     }
 
     #[test]
-    fn division_on_public_loop_variables_is_not_a_candidate() {
-        assert!(measured_sites()
-            .iter()
-            .filter(|s| s.function.contains("ifft"))
-            .all(|s| !s.is_candidate()));
+    fn withdrawn_sites_are_unknown_not_public() {
+        for s in measured_sites() {
+            assert_eq!(
+                s.dependency,
+                Dependency::Unknown,
+                "{} carries a classification that was withdrawn",
+                s.address
+            );
+        }
     }
 
     #[test]

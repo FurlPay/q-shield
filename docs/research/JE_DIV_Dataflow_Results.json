@@ -24,8 +24,8 @@
       "address": "0x14000107F",
       "bytes": "74 12",
       "instruction": "je 0x140001093",
-      "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
-      "source": "C:\\Users\\ashut\\.rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\src\\rust\\library\\core\\src\\ptr\\mod.rs:848",
+      "function": "UNKNOWN",
+      "source": "UNKNOWN",
       "condition": {
         "at": "0x14000107C",
         "instruction": "test rdx,rdx",
@@ -35,16 +35,16 @@
           "meaning": "RawVec capacity"
         }
       },
-      "dependency": "PUBLIC",
+      "dependency": "UNKNOWN",
       "evidence_reached": "INSTRUCTION_PRESENT",
-      "rationalization": "branch decides only whether the deallocation path is taken; the key size is fixed by the parameter set"
+      "rationalization": "Withdrawn pending independent symbolization verification. See correction."
     },
     {
       "address": "0x14000109A",
       "bytes": "74 12",
       "instruction": "je 0x1400010AE",
-      "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
-      "source": "C:\\Users\\ashut\\.rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\src\\rust\\library\\core\\src\\ptr\\mod.rs:848",
+      "function": "UNKNOWN",
+      "source": "UNKNOWN",
       "condition": {
         "at": "0x140001097",
         "instruction": "test rdx,rdx",
@@ -54,55 +54,50 @@
           "meaning": "RawVec length"
         }
       },
-      "dependency": "PUBLIC",
+      "dependency": "UNKNOWN",
       "evidence_reached": "INSTRUCTION_PRESENT",
-      "rationalization": "same destructor, length slot; no key byte reaches the condition"
+      "rationalization": "Withdrawn pending independent symbolization verification. See correction."
     },
     {
       "address": "0x140014BA3",
       "bytes": "48 F7 F3",
       "instruction": "div rax,rbx",
-      "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
-      "source": "C:\\Users\\ashut\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\falcon-rust-0.3.1\\src\\cyclotomic_fourier.rs:175",
+      "function": "UNKNOWN",
+      "source": "UNKNOWN",
       "operands": {
-        "dividend": "rdi = [rdx+8]",
-        "divisor": "rbx = [rdx+0x10]",
-        "source_line": "let h = m / 2;",
-        "meaning": "m is the NTT stage size derived from a.len()"
+        "unknown": "operand provenance could not be verified"
       },
-      "dependency": "PUBLIC",
+      "dependency": "UNKNOWN",
       "evidence_reached": "INSTRUCTION_PRESENT",
-      "rationalization": "compiler-generated 64-bit integer division with 32-bit fast path; quotient is a public structural size, divisor is the constant 2"
+      "rationalization": "Withdrawn pending independent symbolization verification. See correction."
     },
     {
       "address": "0x140014BE2",
       "bytes": "F7 F3",
       "instruction": "div eax,ebx",
-      "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
-      "source": "C:\\Users\\ashut\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\falcon-rust-0.3.1\\src\\cyclotomic_fourier.rs:178",
+      "function": "UNKNOWN",
+      "source": "UNKNOWN",
       "operands": {
-        "dividend": "eax = edi",
-        "divisor": "ebx = [rdx+0x10]",
-        "source_line": "inner butterfly loop",
-        "meaning": "32-bit fast path of the same induction arithmetic"
+        "unknown": "operand provenance could not be verified"
       },
-      "dependency": "PUBLIC",
+      "dependency": "UNKNOWN",
       "evidence_reached": "INSTRUCTION_PRESENT",
-      "rationalization": "same division, narrow variant"
+      "rationalization": "Withdrawn pending independent symbolization verification. See correction."
     }
   ],
   "evidence_ladder": {
     "INSTRUCTION_PRESENT": true,
+    "FUNCTION_ATTRIBUTION": false,
     "SECRET_DEPENDENCY": false,
     "POTENTIAL_TIMING_SENSITIVITY": false,
     "DEMONSTRATED_LEAKAGE": false
   },
   "secret_dependent_conditional_branches": {
-    "found": 0,
+    "found": "UNKNOWN",
     "sampled": 2
   },
   "secret_dependent_division_operands": {
-    "found": 0,
+    "found": "UNKNOWN",
     "sampled": 2
   },
   "compiler_comparison": [
@@ -133,5 +128,106 @@
     "Only the four sampled instructions were analysed, not all 135 DIV and 14702 branches in the binary.",
     "Dependency classification is static; no dynamic taint tracking was performed.",
     "No measurement on two distinct secret-dependent inputs of the same function was possible."
-  ]
+  ],
+  "status": "WITHDRAWN",
+  "correction": {
+    "date": "2026-12-07",
+    "reference_commit": "753316c",
+    "reason": "Previous function-level classifications are withdrawn pending independent symbolization verification.",
+    "detail": [
+      "The corresponding executable and PDB GUIDs match for all four binaries, eliminating PDB/EXE GUID mismatch as the current explanation.",
+      "However, LLVM symbolization continues to produce disputed function attribution that has not been reconciled with independently verified executable instruction bytes.",
+      "The underlying cause remains UNKNOWN."
+    ],
+    "conclusion": "No conclusions about function attribution, source mapping, secret dependency, or timing sensitivity should be inferred from the previous classifications."
+  },
+  "classifications": {
+    "function_attribution": "UNKNOWN",
+    "source_mapping": "UNKNOWN",
+    "secret_dependency": "UNKNOWN",
+    "timing_sensitivity": "UNKNOWN",
+    "demonstrated_leakage": "NOT_ASSESSED"
+  },
+  "whole_binary_milestone": "BLOCKED",
+  "historical_results": {
+    "note": "Retained for audit. Published in 753316c from unverified symbolization; NOT supported.",
+    "sites": [
+      {
+        "address": "0x14000107F",
+        "bytes": "74 12",
+        "instruction": "je 0x140001093",
+        "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+        "source": "C:\\Users\\ashut\\.rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\src\\rust\\library\\core\\src\\ptr\\mod.rs:848",
+        "condition": {
+          "at": "0x14000107C",
+          "instruction": "test rdx,rdx",
+          "reaching_def": {
+            "at": "0x140001078",
+            "instruction": "mov rdx,qword ptr [rcx+50h]",
+            "meaning": "RawVec capacity"
+          }
+        },
+        "dependency": "PUBLIC",
+        "evidence_reached": "INSTRUCTION_PRESENT",
+        "rationalization": "branch decides only whether the deallocation path is taken; the key size is fixed by the parameter set"
+      },
+      {
+        "address": "0x14000109A",
+        "bytes": "74 12",
+        "instruction": "je 0x1400010AE",
+        "function": "core::ptr::drop_glue<falcon_rust::falcon::SecretKey<512>>",
+        "source": "C:\\Users\\ashut\\.rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\src\\rust\\library\\core\\src\\ptr\\mod.rs:848",
+        "condition": {
+          "at": "0x140001097",
+          "instruction": "test rdx,rdx",
+          "reaching_def": {
+            "at": "0x140001093",
+            "instruction": "mov rdx,qword ptr [rsi+68h]",
+            "meaning": "RawVec length"
+          }
+        },
+        "dependency": "PUBLIC",
+        "evidence_reached": "INSTRUCTION_PRESENT",
+        "rationalization": "same destructor, length slot; no key byte reaches the condition"
+      },
+      {
+        "address": "0x140014BA3",
+        "bytes": "48 F7 F3",
+        "instruction": "div rax,rbx",
+        "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+        "source": "C:\\Users\\ashut\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\falcon-rust-0.3.1\\src\\cyclotomic_fourier.rs:175",
+        "operands": {
+          "dividend": "rdi = [rdx+8]",
+          "divisor": "rbx = [rdx+0x10]",
+          "source_line": "let h = m / 2;",
+          "meaning": "m is the NTT stage size derived from a.len()"
+        },
+        "dependency": "PUBLIC",
+        "evidence_reached": "INSTRUCTION_PRESENT",
+        "rationalization": "compiler-generated 64-bit integer division with 32-bit fast path; quotient is a public structural size, divisor is the constant 2"
+      },
+      {
+        "address": "0x140014BE2",
+        "bytes": "F7 F3",
+        "instruction": "div eax,ebx",
+        "function": "<falcon_rust::fp_field::FpField<8404993> as falcon_rust::cyclotomic_fourier::CyclotomicFourier>::ifft",
+        "source": "C:\\Users\\ashut\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\falcon-rust-0.3.1\\src\\cyclotomic_fourier.rs:178",
+        "operands": {
+          "dividend": "eax = edi",
+          "divisor": "ebx = [rdx+0x10]",
+          "source_line": "inner butterfly loop",
+          "meaning": "32-bit fast path of the same induction arithmetic"
+        },
+        "dependency": "PUBLIC",
+        "evidence_reached": "INSTRUCTION_PRESENT",
+        "rationalization": "same division, narrow variant"
+      }
+    ],
+    "evidence_ladder": {
+      "INSTRUCTION_PRESENT": true,
+      "SECRET_DEPENDENCY": false,
+      "POTENTIAL_TIMING_SENSITIVITY": false,
+      "DEMONSTRATED_LEAKAGE": false
+    }
+  }
 }
