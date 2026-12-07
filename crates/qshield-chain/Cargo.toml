@@ -11,3 +11,9 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.10.9"
 thiserror = "2.0.21"
+qshield-qa = { path = "../qshield-qa" }
+qshield-zk = { path = "../qshield-zk" }
+ml-dsa = "0.1.2"
+falcon-rs = "0.4.0"
+falcon-rust = "0.3.1"
+rand = "0.8.5"

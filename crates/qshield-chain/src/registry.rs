@@ -46,7 +46,10 @@ pub struct RegistryReport {
 
 impl RegistryReport {
     pub fn reachable_count(&self) -> usize {
-        self.networks.iter().filter(|n| n.report.is_reachable()).count()
+        self.networks
+            .iter()
+            .filter(|n| n.report.is_reachable())
+            .count()
     }
 
     pub fn p0_all_reachable(&self) -> bool {
@@ -106,7 +109,10 @@ pub fn default_registry() -> Vec<Box<dyn ChainAdapter>> {
         Box::new(
             TronAdapter::new("tron-mainnet")
                 .with_provider("trongrid", "https://api.trongrid.io")
-                .with_provider("tronscan", "https://apilist.tronscanapi.com/api/block?sort=-number&limit=1&start=0"),
+                .with_provider(
+                    "tronscan",
+                    "https://apilist.tronscanapi.com/api/block?sort=-number&limit=1&start=0",
+                ),
         ),
         Box::new(
             SolanaAdapter::new("solana-mainnet")

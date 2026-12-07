@@ -1,0 +1,662 @@
+{
+  "environment": {
+    "arch": "x86_64",
+    "clock": "std::time::Instant",
+    "cpu_threads": 12,
+    "os": "windows",
+    "profile": "release",
+    "rustc": "not captured",
+    "samples": 200,
+    "warmup": 20
+  },
+  "generated_at_unix": 1796644992,
+  "raw_measurements": [
+    {
+      "category": "post-quantum lattice (ML-DSA / Dilithium)",
+      "keygen": {
+        "mean_us": 253.57649999999998,
+        "median_us": 252.0,
+        "p95_us": 276.5
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1312,
+      "samples": 200,
+      "scheme": "ML-DSA-44",
+      "sign": {
+        "mean_us": 1066.7155000000002,
+        "median_us": 916.2,
+        "p95_us": 2769.9
+      },
+      "signature_bytes": 2420,
+      "verify": {
+        "mean_us": 113.26449999999994,
+        "median_us": 111.3,
+        "p95_us": 116.6
+      },
+      "warmup": 20
+    },
+    {
+      "category": "post-quantum lattice (ML-DSA / Dilithium)",
+      "keygen": {
+        "mean_us": 408.90899999999993,
+        "median_us": 387.6,
+        "p95_us": 554.0
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1952,
+      "samples": 200,
+      "scheme": "ML-DSA-65",
+      "sign": {
+        "mean_us": 1830.2975000000008,
+        "median_us": 1345.0,
+        "p95_us": 4932.4
+      },
+      "signature_bytes": 3309,
+      "verify": {
+        "mean_us": 177.85350000000008,
+        "median_us": 170.7,
+        "p95_us": 218.6
+      },
+      "warmup": 20
+    },
+    {
+      "category": "post-quantum lattice (ML-DSA / Dilithium)",
+      "keygen": {
+        "mean_us": 628.172,
+        "median_us": 573.0,
+        "p95_us": 847.1
+      },
+      "post_quantum": true,
+      "public_key_bytes": 2592,
+      "samples": 200,
+      "scheme": "ML-DSA-87",
+      "sign": {
+        "mean_us": 1935.1145000000004,
+        "median_us": 1506.8,
+        "p95_us": 4962.5
+      },
+      "signature_bytes": 4627,
+      "verify": {
+        "mean_us": 275.0994999999999,
+        "median_us": 260.3,
+        "p95_us": 337.3
+      },
+      "warmup": 20
+    },
+    {
+      "category": "classical elliptic curve",
+      "post_quantum": false,
+      "public_key_bytes": 32,
+      "samples": 200,
+      "scheme": "BIP-340 Schnorr / secp256k1",
+      "sign": {
+        "mean_us": 8661.108,
+        "median_us": 8359.7,
+        "p95_us": 10671.6
+      },
+      "signature_bytes": 64,
+      "verify": {
+        "mean_us": 7506.177,
+        "median_us": 7280.6,
+        "p95_us": 9221.6
+      },
+      "warmup": 20
+    }
+  ],
+  "schema": "qshield-scorecard/1.0",
+  "scorecards": [
+    {
+      "findings": [
+        {
+          "detail": "median 916.20 us, p95 2769.90 us over 200 samples",
+          "dimension": "Signing",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "verified every one of 200 own signatures; median 111.30 us",
+          "dimension": "Verification",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 1312 B, signature 2420 B",
+          "dimension": "CryptographicSize",
+          "evidence": "code: encode().len()",
+          "status": "Measured"
+        },
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 252.00 us",
+          "dimension": "KeyGeneration",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "no NIST/known-answer test vectors bundled in this crate",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "no attack analysis executed; literature-only",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "wall-clock only; no peak-memory or CPU profiling in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no fuzzing or side-channel measurement in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "claimed by construction (lattice); not independently assessed here",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "no chain schedules this scheme active (BIP-360/361 and TIP-899 are Draft)",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "not studied in this harness",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "PQ reference implementation",
+      "scheme": "ML-DSA-44"
+    },
+    {
+      "findings": [
+        {
+          "detail": "median 1345.00 us, p95 4932.40 us over 200 samples",
+          "dimension": "Signing",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "verified every one of 200 own signatures; median 170.70 us",
+          "dimension": "Verification",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 1952 B, signature 3309 B",
+          "dimension": "CryptographicSize",
+          "evidence": "code: encode().len()",
+          "status": "Measured"
+        },
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 387.60 us",
+          "dimension": "KeyGeneration",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "no NIST/known-answer test vectors bundled in this crate",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "no attack analysis executed; literature-only",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "wall-clock only; no peak-memory or CPU profiling in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no fuzzing or side-channel measurement in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "claimed by construction (lattice); not independently assessed here",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "no chain schedules this scheme active (BIP-360/361 and TIP-899 are Draft)",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "not studied in this harness",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "PQ reference implementation",
+      "scheme": "ML-DSA-65"
+    },
+    {
+      "findings": [
+        {
+          "detail": "median 1506.80 us, p95 4962.50 us over 200 samples",
+          "dimension": "Signing",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "verified every one of 200 own signatures; median 260.30 us",
+          "dimension": "Verification",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 2592 B, signature 4627 B",
+          "dimension": "CryptographicSize",
+          "evidence": "code: encode().len()",
+          "status": "Measured"
+        },
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 573.00 us",
+          "dimension": "KeyGeneration",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "no NIST/known-answer test vectors bundled in this crate",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "no attack analysis executed; literature-only",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "wall-clock only; no peak-memory or CPU profiling in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no fuzzing or side-channel measurement in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "claimed by construction (lattice); not independently assessed here",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "no chain schedules this scheme active (BIP-360/361 and TIP-899 are Draft)",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "not studied in this harness",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "PQ reference implementation",
+      "scheme": "ML-DSA-87"
+    },
+    {
+      "findings": [
+        {
+          "detail": "median 8359.70 us, p95 10671.60 us over 200 samples",
+          "dimension": "Signing",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "verified every one of 200 own signatures; median 7280.60 us",
+          "dimension": "Verification",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 32 B, signature 64 B",
+          "dimension": "CryptographicSize",
+          "evidence": "code: encode().len()",
+          "status": "Measured"
+        },
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "windows / x86_64 / 12 threads / release profile",
+          "status": "Measured"
+        },
+        {
+          "detail": "",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "no NIST/known-answer test vectors bundled in this crate",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "no attack analysis executed; literature-only",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "wall-clock only; no peak-memory or CPU profiling in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no fuzzing or side-channel measurement in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "secp256k1 ECDLP is broken by Shor; no post-quantum security",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "native to Bitcoin consensus",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "not studied in this harness",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "KeyGeneration",
+          "evidence": "no evidence collected for this dimension",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "Bitcoin",
+      "scheme": "BIP-340 Schnorr / secp256k1"
+    },
+    {
+      "findings": [
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 26425.8 us, p95 73363.8 us",
+          "dimension": "KeyGeneration",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 1341.8 us, p95 2134.7 us",
+          "dimension": "Signing",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 26.9 us, p95 35.8 us",
+          "dimension": "Verification",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 897 B, secret key 1281 B, signature 666 B",
+          "dimension": "CryptographicSize",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "positive, tampered-message, wrong-key, truncated and bit-flip negative tests pass",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "crates/qshield-chain/src/tests_falcon.rs",
+          "status": "Measured"
+        },
+        {
+          "detail": "NIST category 1; FIPS 206 NOT published, draft encoding",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "documented malleability (non-minimal signatures), Gaussian sampling and              floating-point behaviour not independently analysed",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no constant-time or power-analysis measurement performed by QShield",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "no memory or CPU profiling instrumented",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "no chain verified to use Falcon natively; TRON TIP-899 remains Draft",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "wire format not final; migration required when FIPS 206 is published",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "cross-chain PQC (not native to any chain QShield has verified)",
+      "scheme": "Falcon-512"
+    },
+    {
+      "findings": [
+        {
+          "detail": "rerunnable: median of 200 samples after 20 warmup",
+          "dimension": "Reproducibility",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 49777.3 us, p95 122188.2 us",
+          "dimension": "KeyGeneration",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 2950.5 us, p95 4158.4 us",
+          "dimension": "Signing",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "median 51.3 us, p95 62 us",
+          "dimension": "Verification",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "public key 1793 B, secret key 2305 B, signature 1280 B",
+          "dimension": "CryptographicSize",
+          "evidence": "results/qshield_pqc_unified.json",
+          "status": "Measured"
+        },
+        {
+          "detail": "positive, tampered-message, wrong-key, truncated and bit-flip negative tests pass",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "crates/qshield-chain/src/tests_falcon.rs",
+          "status": "Measured"
+        },
+        {
+          "detail": "NIST category 5; FIPS 206 NOT published, draft encoding",
+          "dimension": "QuantumResistance",
+          "evidence": "",
+          "status": "Limitation"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "documented malleability (non-minimal signatures), Gaussian sampling and              floating-point behaviour not independently analysed",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "no constant-time or power-analysis measurement performed by QShield",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "no memory or CPU profiling instrumented",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "no chain verified to use Falcon natively; TRON TIP-899 remains Draft",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "wire format not final; migration required when FIPS 206 is published",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "Implemented",
+      "network": "cross-chain PQC (not native to any chain QShield has verified)",
+      "scheme": "Falcon-1024"
+    },
+    {
+      "findings": [
+        {
+          "detail": "",
+          "dimension": "MathematicalCorrectness",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Security",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "KeyGeneration",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Signing",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Verification",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "CryptographicSize",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ResourceConsumption",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "ImplementationVulnerabilities",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "QuantumResistance",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "BlockchainIntegration",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "MigrationComplexity",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        },
+        {
+          "detail": "",
+          "dimension": "Reproducibility",
+          "evidence": "NOT_VERIFIED: no PQ markers observed in mainnet blocks",
+          "status": "NotAssessed"
+        }
+      ],
+      "implementation": "NotImplemented",
+      "network": "TRON",
+      "scheme": "TRON mainnet PQ activation"
+    }
+  ]
+}

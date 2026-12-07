@@ -5,7 +5,7 @@
 //! as `BrokenByShor`, never as "quantum safe because it is not secp256k1".
 
 use super::{
-    AdapterError, CipherDependency, ChainAdapter, HealthReport, ProbeResult, ProviderEndpoint,
+    AdapterError, ChainAdapter, CipherDependency, HealthReport, ProbeResult, ProviderEndpoint,
     QuantumStatus, block_event, call, verification_from,
 };
 use crate::http::{HttpRequest, Transport};
@@ -41,21 +41,28 @@ impl SolanaAdapter {
         self
     }
 
-    fn rpc<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint, method: &str) -> Result<String, AdapterError> {
+    fn rpc<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+        method: &str,
+    ) -> Result<String, AdapterError> {
         let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}"}}"#);
         let request = HttpRequest::post_json(&p.url, method, body);
         Ok(call(transport, &request, &p.label)?.body)
     }
 
-    fn block_height<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<u64, AdapterError> {
+    fn block_height<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<u64, AdapterError> {
         let body = self.rpc(transport, p, "getBlockHeight")?;
-    let key = format!("{}", char::from(34)) + "result" + &char::from(34).to_string();
-        let idx = body
-            .find(&key)
-            .ok_or_else(|| AdapterError::Malformed {
-                provider: p.label.clone(),
-                detail: "getBlockHeight response has no result".to_string(),
-            })?;
+        let key = format!("{}", char::from(34)) + "result" + &char::from(34).to_string();
+        let idx = body.find(&key).ok_or_else(|| AdapterError::Malformed {
+            provider: p.label.clone(),
+            detail: "getBlockHeight response has no result".to_string(),
+        })?;
         let digits: String = body[idx + key.len()..]
             .chars()
             .skip_while(|c| !c.is_ascii_digit())
@@ -70,13 +77,21 @@ impl SolanaAdapter {
     /// Confirm the endpoint is really mainnet by comparing `getGenesisHash` with the published
     /// mainnet genesis hash. A testnet/devnet endpoint mislabelled as mainnet is a silent data
     /// corruption risk, so this check is mandatory before a probe is trusted.
-    pub fn verify_mainnet_identity<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<bool, AdapterError> {
+    pub fn verify_mainnet_identity<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<bool, AdapterError> {
         let body = self.rpc(transport, p, "getGenesisHash")?;
         Ok(body.contains(SOLANA_GENESIS_HASH))
     }
 
     /// `getHealth` returns the JSON string "ok" when the node is synced.
-    pub fn is_healthy<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<bool, AdapterError> {
+    pub fn is_healthy<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<bool, AdapterError> {
         let body = self.rpc(transport, p, "getHealth")?;
         Ok(!body.contains(&format!("'{}'", "error")) && body.contains("ok"))
     }
@@ -154,8 +169,14 @@ impl ChainAdapter for SolanaAdapter {
     fn profile(&self, _transport: &dyn Transport) -> Result<Vec<(String, String)>, AdapterError> {
         Ok(vec![
             ("signature_scheme".to_string(), "Ed25519".to_string()),
-            ("expected_block_time_secs".to_string(), "0.4 (400ms slots)".to_string()),
-            ("finality".to_string(), "optimistic confirmation; economic finality via tower votes".to_string()),
+            (
+                "expected_block_time_secs".to_string(),
+                "0.4 (400ms slots)".to_string(),
+            ),
+            (
+                "finality".to_string(),
+                "optimistic confirmation; economic finality via tower votes".to_string(),
+            ),
         ])
     }
 

@@ -6,7 +6,7 @@
 //! provider disagreement instead of being silently accepted.
 
 use super::{
-    AdapterError, CipherDependency, ChainAdapter, HealthReport, ProbeResult, ProviderEndpoint,
+    AdapterError, ChainAdapter, CipherDependency, HealthReport, ProbeResult, ProviderEndpoint,
     QuantumStatus, block_event, call, verification_from,
 };
 use crate::http::{HttpRequest, Transport};
@@ -64,7 +64,12 @@ impl EthereumAdapter {
         &self.chain_id_cache
     }
 
-    fn rpc<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint, method: &str) -> Result<String, AdapterError> {
+    fn rpc<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+        method: &str,
+    ) -> Result<String, AdapterError> {
         let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":[]}}"#);
         let request = HttpRequest::post_json(&p.url, method, body);
         let response = call(transport, &request, &p.label)?;
@@ -109,7 +114,8 @@ impl ChainAdapter for EthereumAdapter {
                     primitive: "ECDSA / secp256k1".to_string(),
                     purpose: "externally owned account transaction authorisation".to_string(),
                     quantum_status: QuantumStatus::BrokenByShor,
-                    evidence: "recoverable (v,r,s) signatures per Yellow Paper Appendix F".to_string(),
+                    evidence: "recoverable (v,r,s) signatures per Yellow Paper Appendix F"
+                        .to_string(),
                 },
                 CipherDependency {
                     primitive: "BLS12-381".to_string(),
@@ -181,8 +187,14 @@ impl ChainAdapter for EthereumAdapter {
 
     fn profile(&self, transport: &dyn Transport) -> Result<Vec<(String, String)>, AdapterError> {
         let mut out = vec![
-            ("expected_chain_id".to_string(), self.expected_chain_id.to_string()),
-            ("signature_scheme".to_string(), "ECDSA-secp256k1 (secp256k1 recovery)".to_string()),
+            (
+                "expected_chain_id".to_string(),
+                self.expected_chain_id.to_string(),
+            ),
+            (
+                "signature_scheme".to_string(),
+                "ECDSA-secp256k1 (secp256k1 recovery)".to_string(),
+            ),
             ("hash_function".to_string(), "Keccak-256".to_string()),
             (
                 "finality".to_string(),

@@ -4,7 +4,7 @@
 //! ECDSA over secp256k1 (P2PKH/P2WPKH), Schorr/BIP-340 over secp256k1 (P2TR), SHA-256.
 
 use super::{
-    AdapterError, CipherDependency, ChainAdapter, HealthReport, ProbeResult, ProviderEndpoint,
+    AdapterError, ChainAdapter, CipherDependency, HealthReport, ProbeResult, ProviderEndpoint,
     QuantumStatus, block_event, call, verification_from,
 };
 use crate::http::{HttpRequest, Transport};
@@ -49,7 +49,11 @@ impl BitcoinAdapter {
         self
     }
 
-    fn esplora_height<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<u64, AdapterError> {
+    fn esplora_height<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<u64, AdapterError> {
         let request = HttpRequest::get(
             &format!("{}/blocks/tip/height", p.url),
             "esplora:blocks/tip/height",
@@ -65,9 +69,14 @@ impl BitcoinAdapter {
             })
     }
 
-    fn rpc_height<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<u64, AdapterError> {
+    fn rpc_height<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<u64, AdapterError> {
         // Bitcoin Core JSON-RPC: {"jsonrpc":"1.0","id":"qshield","method":"getblockcount","params":[]}
-        let body = r#"{{"jsonrpc":"1.0","id":"qshield","method":"getblockcount","params":[]}}"#.to_string();
+        let body = r#"{{"jsonrpc":"1.0","id":"qshield","method":"getblockcount","params":[]}}"#
+            .to_string();
         let request = HttpRequest::post_json(&p.url, "getblockcount", body);
         let response = call(transport, &request, &p.label)?;
         extract_jsonrpc_u64(&response.body).map_err(|detail| AdapterError::Malformed {
@@ -87,7 +96,10 @@ impl BitcoinAdapter {
             .esplora_providers
             .get(provider_index)
             .ok_or_else(|| AdapterError::NoProvider(format!("bitcoin-esplora#{provider_index}")))?;
-        let request = HttpRequest::get(&format!("{}/block-height/{height}", p.url), "esplora:block-height");
+        let request = HttpRequest::get(
+            &format!("{}/block-height/{height}", p.url),
+            "esplora:block-height",
+        );
         Ok(call(transport, &request, &p.label)?.body.trim().to_string())
     }
 }
@@ -201,11 +213,20 @@ impl ChainAdapter for BitcoinAdapter {
 
     fn profile(&self, _transport: &dyn Transport) -> Result<Vec<(String, String)>, AdapterError> {
         Ok(vec![
-            ("signature_scheme".to_string(), "ECDSA-secp256k1 + BIP-340 Schnorr".to_string()),
+            (
+                "signature_scheme".to_string(),
+                "ECDSA-secp256k1 + BIP-340 Schnorr".to_string(),
+            ),
             ("hash_function".to_string(), "SHA-256 (double)".to_string()),
-            ("address_encoding".to_string(), "Base58Check / bech32 / bech32m".to_string()),
+            (
+                "address_encoding".to_string(),
+                "Base58Check / bech32 / bech32m".to_string(),
+            ),
             ("expected_block_time_secs".to_string(), "600".to_string()),
-            ("post_quantum_status".to_string(), "no adopted PQ transaction-signature standard".to_string()),
+            (
+                "post_quantum_status".to_string(),
+                "no adopted PQ transaction-signature standard".to_string(),
+            ),
         ])
     }
 
@@ -226,9 +247,7 @@ impl ChainAdapter for BitcoinAdapter {
             .map(|p| p.provider.clone())
             .next()
             .unwrap_or_else(|| "unknown".to_string());
-        let hash = self
-            .block_hash_at(transport, height, 0)
-            .unwrap_or_default();
+        let hash = self.block_hash_at(transport, height, 0).unwrap_or_default();
         // A single-provider tip is not irreversible: Bitcoin only becomes final through
         // accumulated work, which Q-SHIELD does not independently recompute here.
         Ok(vec![block_event(

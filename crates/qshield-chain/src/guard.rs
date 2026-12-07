@@ -102,7 +102,15 @@ mod tests {
 
     #[test]
     fn allow_list_contains_no_mutating_verbs() {
-        for banned in ["send", "sign", "submit", "broadcast", "deploy", "import", "dump"] {
+        for banned in [
+            "send",
+            "sign",
+            "submit",
+            "broadcast",
+            "deploy",
+            "import",
+            "dump",
+        ] {
             for method in READ_ONLY_METHODS {
                 assert!(
                     !method.to_ascii_lowercase().contains(banned),

@@ -1,0 +1,169 @@
+{
+  "profile": "release",
+  "rows": [
+    {
+      "all_signatures_verified": true,
+      "caveats": [],
+      "implementation": "ml-dsa (RustCrypto)",
+      "implementation_version": "0.1.2",
+      "keygen_us": {
+        "median": 239.3,
+        "p95": 297.3,
+        "p99": 324.2
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1312,
+      "samples": 200,
+      "scheme": "ML-DSA",
+      "secret_key_bytes": 2560,
+      "security_category": 2,
+      "sign_us": {
+        "median": 925.5,
+        "p95": 2899.4,
+        "p99": 3823.2
+      },
+      "signature_bytes": 2420,
+      "standard": "FIPS 204 (published 2024-08-13)",
+      "standard_final": true,
+      "variant": "ML-DSA-44",
+      "verify_us": {
+        "median": 115.3,
+        "p95": 121.9,
+        "p99": 128.1
+      }
+    },
+    {
+      "all_signatures_verified": true,
+      "caveats": [],
+      "implementation": "ml-dsa (RustCrypto)",
+      "implementation_version": "0.1.2",
+      "keygen_us": {
+        "median": 544.4,
+        "p95": 871.7,
+        "p99": 1475.5
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1952,
+      "samples": 200,
+      "scheme": "ML-DSA",
+      "secret_key_bytes": 5120,
+      "security_category": 3,
+      "sign_us": {
+        "median": 1651.3,
+        "p95": 4963.6,
+        "p99": 6451.4
+      },
+      "signature_bytes": 3309,
+      "standard": "FIPS 204 (published 2024-08-13)",
+      "standard_final": true,
+      "variant": "ML-DSA-65",
+      "verify_us": {
+        "median": 178.4,
+        "p95": 187.0,
+        "p99": 195.3
+      }
+    },
+    {
+      "all_signatures_verified": true,
+      "caveats": [],
+      "implementation": "ml-dsa (RustCrypto)",
+      "implementation_version": "0.1.2",
+      "keygen_us": {
+        "median": 622.1,
+        "p95": 720.5,
+        "p99": 900.4
+      },
+      "post_quantum": true,
+      "public_key_bytes": 2592,
+      "samples": 200,
+      "scheme": "ML-DSA",
+      "secret_key_bytes": 7680,
+      "security_category": 5,
+      "sign_us": {
+        "median": 1538.8,
+        "p95": 5911.6,
+        "p99": 8935.7
+      },
+      "signature_bytes": 4627,
+      "standard": "FIPS 204 (published 2024-08-13)",
+      "standard_final": true,
+      "variant": "ML-DSA-87",
+      "verify_us": {
+        "median": 275.1,
+        "p95": 300.9,
+        "p99": 318.2
+      }
+    },
+    {
+      "all_signatures_verified": true,
+      "caveats": [
+        "wire format: falcon-rust header (non-NIST)",
+        "fixed-point Gaussian sampler (floating point)"
+      ],
+      "implementation": "falcon-rust",
+      "implementation_version": "0.3.1",
+      "keygen_us": {
+        "median": 26425.8,
+        "p95": 73363.8,
+        "p99": 124022.0
+      },
+      "post_quantum": true,
+      "public_key_bytes": 897,
+      "samples": 200,
+      "scheme": "Falcon",
+      "secret_key_bytes": 1281,
+      "security_category": 1,
+      "sign_us": {
+        "median": 1341.8,
+        "p95": 2134.7,
+        "p99": 4493.4
+      },
+      "signature_bytes": 666,
+      "standard": "FN-DSA / FIPS 206: DRAFT - not published as of 2026-12-07",
+      "standard_final": false,
+      "variant": "Falcon-512",
+      "verify_us": {
+        "median": 26.9,
+        "p95": 35.8,
+        "p99": 40.8
+      }
+    },
+    {
+      "all_signatures_verified": true,
+      "caveats": [
+        "wire format: falcon-rust header (non-NIST)",
+        "fixed-point Gaussian sampler (floating point)"
+      ],
+      "implementation": "falcon-rust",
+      "implementation_version": "0.3.1",
+      "keygen_us": {
+        "median": 49777.3,
+        "p95": 122188.2,
+        "p99": 143522.0
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1793,
+      "samples": 200,
+      "scheme": "Falcon",
+      "secret_key_bytes": 2305,
+      "security_category": 5,
+      "sign_us": {
+        "median": 2950.5,
+        "p95": 4158.4,
+        "p99": 5066.9
+      },
+      "signature_bytes": 1280,
+      "standard": "FN-DSA / FIPS 206: DRAFT - not published as of 2026-12-07",
+      "standard_final": false,
+      "variant": "Falcon-1024",
+      "verify_us": {
+        "median": 51.3,
+        "p95": 62.0,
+        "p99": 84.5
+      }
+    }
+  ],
+  "samples": 200,
+  "schema": "qshield-pqc-unified/1.0",
+  "warmup": 20
+}

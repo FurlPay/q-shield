@@ -5,7 +5,7 @@
 //! *proposal* and never as deployed cryptography.
 
 use super::{
-    AdapterError, CipherDependency, ChainAdapter, HealthReport, ProbeResult, ProviderEndpoint,
+    AdapterError, ChainAdapter, CipherDependency, HealthReport, ProbeResult, ProviderEndpoint,
     QuantumStatus, block_event, call, verification_from,
 };
 use crate::http::{HttpRequest, Transport};
@@ -39,16 +39,23 @@ impl TronAdapter {
 
     /// Providers either speak the native `wallet/getnowblock` HTTP API (TronGrid) or the
     /// TronScan REST API (`/api/block`). Both are documented read endpoints.
-    fn now_block<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<u64, AdapterError> {
+    fn now_block<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<u64, AdapterError> {
         if p.url.contains("/api/block") {
-            let body = call(transport, &HttpRequest::get(&p.url, "tron:wallet/getnowblock"), &p.label)?.body;
+            let body = call(
+                transport,
+                &HttpRequest::get(&p.url, "tron:wallet/getnowblock"),
+                &p.label,
+            )?
+            .body;
             let key = format!("{}", char::from(34)) + "number" + &char::from(34).to_string();
-            let idx = body
-                .find(&key)
-                .ok_or_else(|| AdapterError::Malformed {
-                    provider: p.label.clone(),
-                    detail: "TronScan /api/block has no number".to_string(),
-                })?;
+            let idx = body.find(&key).ok_or_else(|| AdapterError::Malformed {
+                provider: p.label.clone(),
+                detail: "TronScan /api/block has no number".to_string(),
+            })?;
             let digits: String = body[idx + key.len()..]
                 .chars()
                 .skip_while(|c| !c.is_ascii_digit())
@@ -59,15 +66,16 @@ impl TronAdapter {
                 detail: format!("block number is not an integer: {e}"),
             });
         }
-        let request = HttpRequest::get(&format!("{}/wallet/getnowblock", p.url), "tron:wallet/getnowblock");
+        let request = HttpRequest::get(
+            &format!("{}/wallet/getnowblock", p.url),
+            "tron:wallet/getnowblock",
+        );
         let body = call(transport, &request, &p.label)?.body;
-    let key = format!("{}", char::from(34)) + "number" + &char::from(34).to_string();
-        let idx = body
-            .find(&key)
-            .ok_or_else(|| AdapterError::Malformed {
-                provider: p.label.clone(),
-                detail: "response has no block number".to_string(),
-            })?;
+        let key = format!("{}", char::from(34)) + "number" + &char::from(34).to_string();
+        let idx = body.find(&key).ok_or_else(|| AdapterError::Malformed {
+            provider: p.label.clone(),
+            detail: "response has no block number".to_string(),
+        })?;
         let digits: String = body[idx + key.len()..]
             .chars()
             .skip_while(|c| !c.is_ascii_digit())
@@ -101,7 +109,8 @@ impl ChainAdapter for TronAdapter {
                 primitive: "Falcon-512 (FN-DSA) [PROPOSED]".to_string(),
                 purpose: "TIP-899 post-quantum transaction signatures".to_string(),
                 quantum_status: QuantumStatus::PostQuantum,
-                evidence: "TRON TIP-899 proposal; NOT independently verified as deployed".to_string(),
+                evidence: "TRON TIP-899 proposal; NOT independently verified as deployed"
+                    .to_string(),
             },
             CipherDependency {
                 primitive: "ML-DSA-44 (Dilithium2) [PROPOSED]".to_string(),
@@ -157,10 +166,19 @@ impl ChainAdapter for TronAdapter {
 
     fn profile(&self, _transport: &dyn Transport) -> Result<Vec<(String, String)>, AdapterError> {
         Ok(vec![
-            ("signature_scheme".to_string(), "ECDSA-secp256k1".to_string()),
-            ("post_quantum_proposal".to_string(), "TIP-899 (Falcon-512, ML-DSA-44) - status: proposal".to_string()),
+            (
+                "signature_scheme".to_string(),
+                "ECDSA-secp256k1".to_string(),
+            ),
+            (
+                "post_quantum_proposal".to_string(),
+                "TIP-899 (Falcon-512, ML-DSA-44) - status: proposal".to_string(),
+            ),
             ("expected_block_time_secs".to_string(), "3".to_string()),
-            ("finality".to_string(), "probabilistic (DPoS, 19-of-27 confirmation)".to_string()),
+            (
+                "finality".to_string(),
+                "probabilistic (DPoS, 19-of-27 confirmation)".to_string(),
+            ),
         ])
     }
 

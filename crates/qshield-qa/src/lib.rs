@@ -12,6 +12,14 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+pub mod ecdlp_model;
+
+#[cfg(test)]
+mod tests_ecdlp_model;
+
+#[cfg(test)]
+mod tests_spend_viability;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClockArchitecture {
     FastClock, // Superconducting, photonic, silicon spin (~1 us QEC cycles)
@@ -55,7 +63,45 @@ impl HardwarePlatform {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Result of asking whether an on-spend attack is actually achievable.
+///
+/// A logical circuit estimate cannot establish this. Physical resources, a
+/// mempool competition window and an explicit feasibility criterion are all
+/// required, and none of them are derived by this crate. The previous
+/// implementation returned platform.clock == FastClock, which reported
+/// viable purely because a fast-clock hardware profile had been selected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpendViability {
+    /// Part of the required model is missing. Not a yes and not a no.
+    Unverified,
+    /// A complete physical model exists but execution is infeasible.
+    NotViable,
+    /// A complete physical model exists and the criterion is met.
+    Viable,
+}
+
+impl SpendViability {
+    pub fn label(&self) -> &'static str {
+        match self {
+            SpendViability::Unverified => "UNVERIFIED",
+            SpendViability::NotViable => "NOT_VIABLE",
+            SpendViability::Viable => "VIABLE",
+        }
+    }
+
+    pub fn is_established(&self) -> bool {
+        !matches!(self, SpendViability::Unverified)
+    }
+}
+
+/// Always Unverified today: no sourced error-correction model, no scheduling
+/// model and no competition-window criterion are bundled with this crate.
+/// Parameters are accepted so call sites stay stable once a sourced model is
+/// integrated; they are deliberately unused rather than guessed at.
+pub fn on_spend_viability(_platform: &HardwarePlatform, _primed: bool) -> SpendViability {
+    SpendViability::Unverified
+}
+
 pub struct EcdlpResourceEstimate {
     pub curve_name: String,
     pub field_bits: u32,
@@ -66,7 +112,9 @@ pub struct EcdlpResourceEstimate {
     pub magic_factory_qubits_for_500k_tps: u64,
     pub unprimed_runtime_min: f64,
     pub online_runtime_min: f64,
-    pub on_spend_viable: bool,
+    /// Four-state viability. Unverified is the only value reachable from a
+    /// logical circuit estimate; see on_spend_viability.
+    pub on_spend_viable: SpendViability,
 }
 
 /// Computes physical qubits required for 500k T-states/sec at 50,000 qubit-rounds per T state.
@@ -127,7 +175,7 @@ pub fn estimate_ecdlp_resources(
         magic_factory_qubits_for_500k_tps: magic_q,
         unprimed_runtime_min,
         online_runtime_min,
-        on_spend_viable: platform.clock == ClockArchitecture::FastClock,
+        on_spend_viable: on_spend_viability(platform, primed),
     }
 }
 

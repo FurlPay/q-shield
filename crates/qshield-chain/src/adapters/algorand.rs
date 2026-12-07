@@ -4,7 +4,7 @@
 //! in the deployed protocol; Q-SHIELD records both as Shor-broken.
 
 use super::{
-    AdapterError, CipherDependency, ChainAdapter, HealthReport, ProbeResult, ProviderEndpoint,
+    AdapterError, ChainAdapter, CipherDependency, HealthReport, ProbeResult, ProviderEndpoint,
     QuantumStatus, block_event, call, verification_from,
 };
 use crate::http::{HttpRequest, Transport};
@@ -38,21 +38,27 @@ impl AlgorandAdapter {
 
     /// Algod exposes `GET /v2/status` with `{"last-round": N}`; the indexer exposes
     /// `GET /health` with `{"round": N}`. Both are read-only and report the same round.
-    fn last_round<T: Transport + ?Sized>(&self, transport: &T, p: &ProviderEndpoint) -> Result<u64, AdapterError> {
+    fn last_round<T: Transport + ?Sized>(
+        &self,
+        transport: &T,
+        p: &ProviderEndpoint,
+    ) -> Result<u64, AdapterError> {
         let (path, key_name, rpc) = if p.url.contains("idx") {
             (format!("{}/health", p.url), "round", "algo:v2/status")
         } else {
-            (format!("{}/v2/status", p.url), "last-round", "algo:v2/status")
+            (
+                format!("{}/v2/status", p.url),
+                "last-round",
+                "algo:v2/status",
+            )
         };
         let request = HttpRequest::get(&path, rpc);
         let body = call(transport, &request, &p.label)?.body;
-    let key = format!("{}", char::from(34)) + key_name + &char::from(34).to_string();
-        let idx = body
-            .find(&key)
-            .ok_or_else(|| AdapterError::Malformed {
-                provider: p.label.clone(),
-                detail: format!("{path} has no {key_name} field"),
-            })?;
+        let key = format!("{}", char::from(34)) + key_name + &char::from(34).to_string();
+        let idx = body.find(&key).ok_or_else(|| AdapterError::Malformed {
+            provider: p.label.clone(),
+            detail: format!("{path} has no {key_name} field"),
+        })?;
         let digits: String = body[idx + key.len()..]
             .chars()
             .skip_while(|c| !c.is_ascii_digit())
@@ -137,8 +143,14 @@ impl ChainAdapter for AlgorandAdapter {
     fn profile(&self, _transport: &dyn Transport) -> Result<Vec<(String, String)>, AdapterError> {
         Ok(vec![
             ("signature_scheme".to_string(), "Ed25519".to_string()),
-            ("expected_block_time_secs".to_string(), "3 (instant-finality rounds)".to_string()),
-            ("finality".to_string(), "immediate finality per round".to_string()),
+            (
+                "expected_block_time_secs".to_string(),
+                "3 (instant-finality rounds)".to_string(),
+            ),
+            (
+                "finality".to_string(),
+                "immediate finality per round".to_string(),
+            ),
         ])
     }
 

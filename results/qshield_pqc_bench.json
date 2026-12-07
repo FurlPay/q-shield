@@ -1,0 +1,56 @@
+{
+  "note": "same process, same machine, same profile",
+  "profile": "release",
+  "results": [
+    {
+      "implementation": "ml-dsa (RustCrypto)",
+      "keygen_us": {
+        "median": 259.1,
+        "p95": 383.4
+      },
+      "post_quantum": true,
+      "public_key_bytes": 1312,
+      "samples": 100,
+      "scheme": "ML-DSA-44",
+      "secret_key_bytes": 2560,
+      "sign_us": {
+        "median": 916.4,
+        "p95": 2746.3
+      },
+      "signature_bytes": 2420,
+      "standard": "FIPS 204 (final)",
+      "status": "MEASURED",
+      "verify_us": {
+        "median": 110.7,
+        "p95": 140.2
+      }
+    },
+    {
+      "caveat": "draft-standard encoding; keys and signatures may not be compatible with final FIPS 206",
+      "implementation": "falcon-rs 0.4.0 (port of c-fn-dsa, Thomas Pornin)",
+      "keygen_us": {
+        "median": 4429.3,
+        "p95": 7290.4
+      },
+      "post_quantum": true,
+      "public_key_bytes": 897,
+      "samples": 100,
+      "scheme": "FN-DSA-512 (Falcon-512)",
+      "secret_key_bytes": 1345,
+      "sign_us": {
+        "median": 546.0,
+        "p95": 793.9
+      },
+      "signature_bytes": 666,
+      "standard": "draft FIPS 206 - NOT final",
+      "status": "MEASURED",
+      "verify_us": {
+        "median": 35.2,
+        "p95": 54.3
+      }
+    }
+  ],
+  "samples": 100,
+  "schema": "qshield-pqc-bench/1.0",
+  "warmup": 10
+}

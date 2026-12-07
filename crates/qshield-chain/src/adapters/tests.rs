@@ -10,7 +10,10 @@ use crate::registry::{default_registry, probe_all};
 
 fn script_esplora(t: &mut RecordingHttpTransport, base: &str, height: u64) {
     t.script(
-        &HttpRequest::get(&format!("{base}/blocks/tip/height"), "esplora:blocks/tip/height"),
+        &HttpRequest::get(
+            &format!("{base}/blocks/tip/height"),
+            "esplora:blocks/tip/height",
+        ),
         200,
         &height.to_string(),
         40,
@@ -36,7 +39,10 @@ fn one_provider_down_degrades_to_single_source_and_is_visible() {
     let mut t = RecordingHttpTransport::new();
     script_esplora(&mut t, "https://a.example/api", 979_149);
     t.script(
-        &HttpRequest::get("https://b.example/api/blocks/tip/height", "esplora:blocks/tip/height"),
+        &HttpRequest::get(
+            "https://b.example/api/blocks/tip/height",
+            "esplora:blocks/tip/height",
+        ),
         503,
         "upstream unavailable",
         30,
@@ -78,7 +84,10 @@ fn a_one_block_propagation_delay_is_not_a_conflict() {
 fn total_outage_yields_no_events_and_a_failed_observe() {
     let mut t = RecordingHttpTransport::new();
     t.script(
-        &HttpRequest::get("https://a.example/api/blocks/tip/height", "esplora:blocks/tip/height"),
+        &HttpRequest::get(
+            "https://a.example/api/blocks/tip/height",
+            "esplora:blocks/tip/height",
+        ),
         0,
         "",
         10,
@@ -138,7 +147,11 @@ fn ethereum_hex_height_is_parsed_and_reported_chain_id_is_checked() {
 fn every_adapter_declares_ecdsa_or_eddsa_as_shor_broken() {
     for adapter in default_registry() {
         let deps = adapter.cipher_dependencies();
-        assert!(!deps.is_empty(), "{} declares no cipher dependencies", adapter.network());
+        assert!(
+            !deps.is_empty(),
+            "{} declares no cipher dependencies",
+            adapter.network()
+        );
         assert!(
             deps.iter().any(|d| {
                 d.quantum_status == QuantumStatus::BrokenByShor
@@ -153,7 +166,10 @@ fn every_adapter_declares_ecdsa_or_eddsa_as_shor_broken() {
 
 #[test]
 fn registry_contains_the_five_p0_networks() {
-    let names: Vec<String> = default_registry().iter().map(|a| a.network().to_string()).collect();
+    let names: Vec<String> = default_registry()
+        .iter()
+        .map(|a| a.network().to_string())
+        .collect();
     for expected in [
         "bitcoin-mainnet",
         "ethereum-mainnet",

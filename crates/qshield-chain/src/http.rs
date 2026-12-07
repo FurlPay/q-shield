@@ -97,7 +97,9 @@ impl HttpTransport {
     }
 
     pub fn with_curl(bin: &str) -> Self {
-        Self { curl_bin: bin.to_string() }
+        Self {
+            curl_bin: bin.to_string(),
+        }
     }
 }
 
@@ -123,9 +125,7 @@ impl Transport for HttpTransport {
         if let Some(body) = &request.body {
             cmd.arg("--data-binary").arg(body);
         }
-        let output = cmd
-            .output()
-            .map_err(|e| format!("spawn failed: {e}"))?;
+        let output = cmd.output().map_err(|e| format!("spawn failed: {e}"))?;
         let latency_ms = started.elapsed().as_millis() as u64;
         let stdout = String::from_utf8_lossy(&output.stdout).to_string();
         let (body, status) = split_status(&stdout);

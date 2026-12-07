@@ -8,8 +8,8 @@ pub mod tron;
 
 use crate::guard::assert_read_only_method;
 use crate::http::{HttpRequest, HttpResponse, Transport, redact_url};
-use qshield_alerts::chain::{ChainEvent, ChainEventType, Finality, Verification};
 use qshield_alerts::Severity;
+use qshield_alerts::chain::{ChainEvent, ChainEventType, Finality, Verification};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -173,10 +173,12 @@ pub(crate) fn call<T: Transport + ?Sized>(
     provider: &str,
 ) -> Result<HttpResponse, AdapterError> {
     assert_read_only_method(&request.rpc_method).map_err(AdapterError::ReadOnly)?;
-    let response = transport.execute(request).map_err(|detail| AdapterError::Transport {
-        provider: provider.to_string(),
-        detail,
-    })?;
+    let response = transport
+        .execute(request)
+        .map_err(|detail| AdapterError::Transport {
+            provider: provider.to_string(),
+            detail,
+        })?;
     if !response.is_success() {
         return Err(AdapterError::HttpStatus {
             provider: provider.to_string(),
@@ -235,7 +237,10 @@ pub(crate) fn verification_from(payloads: &[&ProbeResult]) -> Verification {
 }
 
 /// As [`verification_from`], with an explicit block-tolerance window.
-pub(crate) fn verification_with_tolerance(payloads: &[&ProbeResult], tolerance: u64) -> Verification {
+pub(crate) fn verification_with_tolerance(
+    payloads: &[&ProbeResult],
+    tolerance: u64,
+) -> Verification {
     let mut heights: Vec<u64> = Vec::new();
     let mut failed = 0usize;
     for p in payloads {
