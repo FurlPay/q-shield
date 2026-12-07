@@ -9,6 +9,9 @@ pub mod experiment;
 pub mod harness;
 pub mod papers;
 pub mod state;
+pub mod timing;
+pub mod toolchain;
+pub mod traces;
 
 pub use experiment::{Capability, Evidence, Experiment, Outcome, Requirement};
 pub use harness::{Hardware, Harness};
