@@ -110,6 +110,18 @@ Sign and verify reproduce within `0.2–2.3%` across runs. KeyGen varies `2.9–
 
 - **Lean `4.35.0` Formal Audit (`27 / 27` Theorems):** `100.0%` audit coverage in [`Audit.lean`](./lean/Audit.lean) (`0` `sorry`s, standard Lean axioms only) plus `4` canonical little-endian conformance vectors matching Lean, Rust, C++20, and Python; formal proof boundaries (`secp256k1`, raw Script opcodes, `FindAndDelete`) documented explicitly in [`QSHIELD_FORMAL_VERIFICATION_GAPS.md`](./docs/research-reports/QSHIELD_FORMAL_VERIFICATION_GAPS.md).
 
+
+#### Benchmark Statistical Integrity (`qshield-bench`, automated)
+
+`bench_watch` monitors the benchmark directory, verifies each new artifact (stability, SHA-256, run id), parses it, validates its schema, stores it, and compares it against the preceding **independent** run. It writes eight artifacts to `results/benchmark_intelligence/`, including `statistical-evidence.json` and `run-manifest.json`.
+
+**What it refuses to claim.** A Welch `t`-test is run **only** on individual timing observations from independent executions. The archived captures store summary statistics (median/P95) and no per-iteration timings, so the current comparison completes **`0` of `24`** statistical tests and returns **`INSUFFICIENT_DATA`** — never `NO_SIGNIFICANT_CHANGE`. Deltas are reported as descriptive only. A comparison with zero completed tests cannot receive a stability verdict.
+
+**What is preserved and what is stated.** All `48` records of `dataset-cpp-runs.json` parse, with `0` rejected. Median, P95, min/max, 95% CI, ops/s and sample counts are kept wherever a capture states them; nothing is imputed. Where a metric is absent the report says so per side, e.g. *"P95 recorded by 24/48 rows of the previous run and 0/48 rows of the latest run"*, and the column stays `UNKNOWN`. Identical artifacts and derived datasets are detected by SHA-256 and parent hash and excluded from comparison as `SELF_COMPARISON`.
+
+**Verdicts** are drawn from nine states (`SELF_COMPARISON`, `BASELINE_UNAVAILABLE`, `INCOMPLETE_DATA`, `INSUFFICIENT_DATA`, `NO_SIGNIFICANT_CHANGE`, `IMPROVEMENT`, `REGRESSION`, `UNSTABLE_MEASUREMENT`, `INVALID_STATISTICS`), decided per operation and aggregated only from valid comparisons. `run-manifest.json` records each run's CPU/OS/compiler/OpenSSL/threads/sample/warm-up provenance where the artifact states it, and lists the fields it does not state as `UNKNOWN` rather than inferring them.
+
+Verified by `42` tests in `crates/qshield-bench/src/tests.rs`, including raw-observation Welch tests, summary-only `INSUFFICIENT_DATA`, regression/improvement detection, duplicate ingestion, interrupted-file rejection, and the zero-completed-tests guarantee.
 ---
 
 ## Reproducing All Verification Suites
