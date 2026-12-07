@@ -1,0 +1,151 @@
+{
+  "dataset": "ML-DSA repeated runs",
+  "schema": "qshield-bench-mldsa-runs/1",
+  "n_independent_runs": 3,
+  "samples_per_run": 40,
+  "n_pooled_would_be": 120,
+  "note": "Three independent process runs. These are NOT 120 independent observations; pooling them is invalid.",
+  "results": {
+    "ML-DSA-44": {
+      "keygen": {
+        "runs_us": [
+          251.9,
+          227.2,
+          232.2
+        ],
+        "n_runs": 3,
+        "mean_us": 237.1,
+        "median_us": 232.2,
+        "min_us": 227.2,
+        "max_us": 251.9,
+        "absolute_spread_us": 24.7,
+        "relative_spread_pct_of_run1": 9.81,
+        "reported_spread_pct": 9.8
+      },
+      "sign": {
+        "runs_us": [
+          304.2,
+          304.2,
+          304.1
+        ],
+        "n_runs": 3,
+        "mean_us": 304.1667,
+        "median_us": 304.2,
+        "min_us": 304.1,
+        "max_us": 304.2,
+        "absolute_spread_us": 0.1,
+        "relative_spread_pct_of_run1": 0.03,
+        "reported_spread_pct": 0
+      },
+      "verify": {
+        "runs_us": [
+          110.2,
+          110.3,
+          110.2
+        ],
+        "n_runs": 3,
+        "mean_us": 110.2333,
+        "median_us": 110.2,
+        "min_us": 110.2,
+        "max_us": 110.3,
+        "absolute_spread_us": 0.1,
+        "relative_spread_pct_of_run1": 0.09,
+        "reported_spread_pct": 0.1
+      }
+    },
+    "ML-DSA-65": {
+      "keygen": {
+        "runs_us": [
+          442,
+          405.3,
+          406.2
+        ],
+        "n_runs": 3,
+        "mean_us": 417.8333,
+        "median_us": 406.2,
+        "min_us": 405.3,
+        "max_us": 442,
+        "absolute_spread_us": 36.7,
+        "relative_spread_pct_of_run1": 8.3,
+        "reported_spread_pct": 8.3
+      },
+      "sign": {
+        "runs_us": [
+          1367.5,
+          1336.7,
+          1336.8
+        ],
+        "n_runs": 3,
+        "mean_us": 1347,
+        "median_us": 1336.8,
+        "min_us": 1336.7,
+        "max_us": 1367.5,
+        "absolute_spread_us": 30.8,
+        "relative_spread_pct_of_run1": 2.25,
+        "reported_spread_pct": 2.3
+      },
+      "verify": {
+        "runs_us": [
+          170.3,
+          169.1,
+          169.3
+        ],
+        "n_runs": 3,
+        "mean_us": 169.5667,
+        "median_us": 169.3,
+        "min_us": 169.1,
+        "max_us": 170.3,
+        "absolute_spread_us": 1.2,
+        "relative_spread_pct_of_run1": 0.7,
+        "reported_spread_pct": 0.7
+      }
+    },
+    "ML-DSA-87": {
+      "keygen": {
+        "runs_us": [
+          635.9,
+          617.6,
+          621
+        ],
+        "n_runs": 3,
+        "mean_us": 624.8333,
+        "median_us": 621,
+        "min_us": 617.6,
+        "max_us": 635.9,
+        "absolute_spread_us": 18.3,
+        "relative_spread_pct_of_run1": 2.88,
+        "reported_spread_pct": 2.9
+      },
+      "sign": {
+        "runs_us": [
+          3233.9,
+          3230.8,
+          3226.9
+        ],
+        "n_runs": 3,
+        "mean_us": 3230.5333,
+        "median_us": 3230.8,
+        "min_us": 3226.9,
+        "max_us": 3233.9,
+        "absolute_spread_us": 7,
+        "relative_spread_pct_of_run1": 0.22,
+        "reported_spread_pct": 0.2
+      },
+      "verify": {
+        "runs_us": [
+          258.4,
+          258.1,
+          258.1
+        ],
+        "n_runs": 3,
+        "mean_us": 258.2,
+        "median_us": 258.1,
+        "min_us": 258.1,
+        "max_us": 258.4,
+        "absolute_spread_us": 0.3,
+        "relative_spread_pct_of_run1": 0.12,
+        "reported_spread_pct": 0.1
+      }
+    }
+  }
+}

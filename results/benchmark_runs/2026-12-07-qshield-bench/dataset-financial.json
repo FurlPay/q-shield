@@ -1,0 +1,39 @@
+{
+  "dataset": "QShield financial integration",
+  "schema": "qshield-bench-fin/1",
+  "source": "stdout.txt verbatim rows",
+  "schema_confirmed": true,
+  "schema_note": "Same column format as the ML-KEM dataset. N=40, ONE run only.",
+  "results": [
+    {
+      "division": "Q-SHIELD-FIN",
+      "benchmark": "ML-DSA-65+Merkle-WOTS+ (H=8)",
+      "operation": "authorize_withdrawal",
+      "n_samples": 40,
+      "median_us": 1701.6,
+      "p95_us": 4382.1,
+      "ci95_us": "[1649.3, 2485.2]",
+      "throughput_ops_s": 483.7
+    },
+    {
+      "division": "Q-SHIELD-FIN",
+      "benchmark": "ML-DSA-65+Merkle-WOTS+ (H=8)",
+      "operation": "verify_and_apply",
+      "n_samples": 40,
+      "median_us": 354.4,
+      "p95_us": 376.3,
+      "ci95_us": "[354.9, 359.9]",
+      "throughput_ops_s": 2797.7
+    },
+    {
+      "division": "Q-SHIELD-FIN",
+      "benchmark": "ML-KEM-768 Settlement Relay",
+      "operation": "seal_and_open",
+      "n_samples": 40,
+      "median_us": 362.6,
+      "p95_us": 368.8,
+      "ci95_us": "[363.1, 366.8]",
+      "throughput_ops_s": 2739.8
+    }
+  ]
+}

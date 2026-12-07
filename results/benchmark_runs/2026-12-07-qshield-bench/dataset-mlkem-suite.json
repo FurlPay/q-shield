@@ -1,0 +1,109 @@
+{
+  "dataset": "ML-KEM full suite",
+  "schema": "qshield-bench-mlkem/1",
+  "source": "stdout.txt verbatim table rows",
+  "schema_confirmed": true,
+  "schema_note": "Columns verified against the emitting format string: Division|Benchmark|Op|N|Median(us)|P95(us)|95% CI(us)|Ops/sec. CI column verified to bound the reported median. N=40 per cell, ONE process run.",
+  "results": [
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-512",
+      "operation": "keygen",
+      "n_samples": 40,
+      "median_us": 52.3,
+      "p95_us": 65.4,
+      "ci95_us": "[52.5, 55.0]",
+      "throughput_ops_s": 18602.9
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-512",
+      "operation": "encap",
+      "n_samples": 40,
+      "median_us": 61.5,
+      "p95_us": 65,
+      "ci95_us": "[61.4, 62.1]",
+      "throughput_ops_s": 16188.4
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-512",
+      "operation": "decap",
+      "n_samples": 40,
+      "median_us": 83.7,
+      "p95_us": 87.4,
+      "ci95_us": "[83.7, 84.8]",
+      "throughput_ops_s": 11868.4
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-768",
+      "operation": "keygen",
+      "n_samples": 40,
+      "median_us": 88.4,
+      "p95_us": 92.1,
+      "ci95_us": "[88.3, 90.0]",
+      "throughput_ops_s": 11215.2
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-768",
+      "operation": "encap",
+      "n_samples": 40,
+      "median_us": 97.8,
+      "p95_us": 104.8,
+      "ci95_us": "[98.5, 100.3]",
+      "throughput_ops_s": 10061.1
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-768",
+      "operation": "decap",
+      "n_samples": 40,
+      "median_us": 128.3,
+      "p95_us": 143.1,
+      "ci95_us": "[128.8, 133.1]",
+      "throughput_ops_s": 7635.5
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-1024",
+      "operation": "keygen",
+      "n_samples": 40,
+      "median_us": 134.7,
+      "p95_us": 139.2,
+      "ci95_us": "[134.7, 135.7]",
+      "throughput_ops_s": 7396.3
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-1024",
+      "operation": "encap",
+      "n_samples": 40,
+      "median_us": 142.8,
+      "p95_us": 146.4,
+      "ci95_us": "[142.9, 143.9]",
+      "throughput_ops_s": 6973.7
+    },
+    {
+      "division": "Q-SHIELD-PQC",
+      "benchmark": "Rust ML-KEM-1024",
+      "operation": "decap",
+      "n_samples": 40,
+      "median_us": 181.5,
+      "p95_us": 210.1,
+      "ci95_us": "[182.8, 189.5]",
+      "throughput_ops_s": 5372.1
+    },
+    {
+      "division": "Q-SHIELD-FIN",
+      "benchmark": "ML-KEM-768 Settlement Relay",
+      "operation": "seal_and_open",
+      "n_samples": 40,
+      "median_us": 362.6,
+      "p95_us": 368.8,
+      "ci95_us": "[363.1, 366.8]",
+      "throughput_ops_s": 2739.8
+    }
+  ]
+}

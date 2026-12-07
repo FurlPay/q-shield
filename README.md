@@ -78,9 +78,33 @@ See [`docs/QSECURITY_PLATFORM.md`](./docs/QSECURITY_PLATFORM.md) for invariants,
 
 - **Clean-Room PQSB Reproduction & Mainnet Fixtures (`feat/phase-3-pqsb-research`):** `10` offline `#![forbid(unsafe_code)]` `pqsb-*` Rust crates pass debug, `--release`, strict `clippy -D warnings`, and `rustfmt --check`, validating synthetic solves plus all 4 real mainnet `PQSB` spend fixtures (`p2wsh`, `p2wsh-2`, `pins-88-1`, `legacy-124-1`) against our clean-room Script VM *(external `bitcoind`/`libbitcoinconsensus` absent locally -> `BLOCKED`)*.
 - **Matched-Workload C++20 SHA-NI Mode-4 Solver (`AMD Ryzen 5 4600H`, `N=30`):** Bit-exact against OpenSSL `SHA256`, achieving **`30.174 M tries/s`** median (`8.82x` scaling at 10 threads, `+15.1%` over upstream `search_shani_cpu -O3` **`26.214 M/s`** and `1.73x` over AVX2 `search_cpu -O3` **`17.476 M/s`**; upstream `sha256_compress_from` leads at `1–4` threads).
-- **OpenSSL `3.5.5` C++20 vs Pure-Rust PQ Signatures (`N=50`, `AMD Ryzen 5 4600H`, 2026-12-07):** C++ `ML-DSA-65` verifies in **`191.3 us`** median (`5,042 ops/s`) and signs in **`715.8 us`**, against `ECDSA secp256k1` verify **`370.9 us`** (`2,555 ops/s`); pure-Rust `ml-dsa 0.1.2` verifies in **`169.2 us`** median. Full C++ suite: `ML-DSA-44` 124.9 / `ML-DSA-87` 298.1 us verify. Provenance, raw output and three-run dispersion in [`docs/BENCHMARK_RUN_2026-12-07.md`](./docs/BENCHMARK_RUN_2026-12-07.md).
-- **Pure-Rust `ml-dsa 0.1.2` / `ml-kem` (median us, 3 runs):** `ML-DSA-44` keygen `227–252`, sign `304.2`, verify `110.2`; `ML-DSA-65` keygen `405–442`, sign `1336.8`, verify `169.2`; `ML-DSA-87` keygen `618–636`, sign `3228.9`, verify `258.2`. `ML-KEM-768` keygen `88.4`, encaps `97.8`, decaps `128.3`. Sign/verify reproduce within `0.1–2.3%`; keygen is the noisy operation (`8–10%`) and is published as a range.
-- **Signature-aggregation composite (`N=40`):** `qshield-auth` `ML-DSA-65 + Merkle-WOTS+ (H=8)` authorizes withdrawal in `1,701.6 us` and verifies + applies in `354.4 us` median (2026-12-07).
+#### Benchmark Measurements — 2026-12-07 (`AMD Ryzen 5 4600H`, Windows 11, `rustc 1.100.0`)
+
+All figures below are medians measured on this host; provenance, raw files and statistical caveats in [`docs/BENCHMARK_EVIDENCE_2026-12-07.md`](./docs/BENCHMARK_EVIDENCE_2026-12-07.md).
+
+**Rust ML-DSA** (`ml-dsa 0.1.2`, `--release`, N=40, **three independent runs**):
+
+| Algorithm | KeyGen (us) | Sign (us) | Verify (us) |
+|---|---:|---:|---:|
+| ML-DSA-44 | 227.2–251.9 | 304.2 | 110.2 |
+| ML-DSA-65 | 405.3–442.0 | 1336.8 | 169.3 |
+| ML-DSA-87 | 617.6–635.9 | 3230.8 | 258.1 |
+
+Sign and verify reproduce within `0.2–2.3%` across runs. KeyGen varies `2.9–9.8%` and is therefore published as a range, not a point estimate.
+
+**Rust ML-KEM** (`ml-kem 0.3.4`, `--release`, N=40, single run):
+
+| Algorithm | KeyGen (us) | Encaps (us) | Decaps (us) |
+|---|---:|---:|---:|
+| ML-KEM-512 | 52.3 | 61.5 | 83.7 |
+| ML-KEM-768 | 88.4 | 97.8 | 128.3 |
+| ML-KEM-1024 | 134.7 | 142.8 | 181.5 |
+
+**QShield financial integration** (composite, N=40): `ML-DSA-65 + Merkle-WOTS+ (H=8)` authorizes a withdrawal in `1,701.6 us` and verifies + applies it in `354.4 us`; `ML-KEM-768 Settlement Relay` seals and opens in `362.6 us`.
+
+**`pqc_bench` cross-algorithm** (`qshield-pqc-bench/1.0`, warmup 10, N=100, median / P95 us): ML-DSA-44 keygen `255.7 / 312.4`, sign `795.9 / 2674.4`, verify `110.5 / 132.2`; Falcon-512 (draft FIPS 206) keygen `4192.2 / 6674.9`, sign `522.9 / 659.3`, verify `34.6 / 38.2`.
+
+**OpenSSL C++20 comparison** (WSL2, `g++ 15.2.0`, OpenSSL `3.5.5`, N=50, median us): `ML-DSA-65` verifies in `191.3` vs `ECDSA secp256k1` `372.4`, while pure-Rust `ML-DSA-65` verifies in `169.3`. C++ verify across the set: `ML-DSA-44` `124.7`, `ML-DSA-87` `306.2`. Two independent C++ captures differ by up to `2.2%`, so C++ figures are single-capture.
 - **Side-channel Welch `t`-Tests (`N=180` interleaved/class):** `ML-DSA-65` KeyGen `t = -0.888` and `ML-KEM-768` FO implicit-rejection Decap `t = -0.387`, both pass `|t| < 4.5`.
 - **Deterministic Offline Fuzzing (`--release`, seed `20261206`):** `pqsb-fuzz` (`2,000` iters -> `8,200` valid checks, `8,159` rejections, `0` violations) + `qshield-fuzz` (`10,000` iters across 5 targets -> `8,373` valid checks, `16,812` rejections, `0` violations).
 
