@@ -8,10 +8,10 @@ use std::fs;
 use std::path::PathBuf;
 
 use crate::ingest::{self, IngestIndex, IngestOutcome};
-use crate::model::{classify, AlgorithmClass, BenchRow};
+use crate::model::{AlgorithmClass, BenchRow, classify};
 use crate::parse::{self, BenchFormat, ParseOutcome};
 use crate::stats::{self, GateConfig, Severity, Verdict};
-use crate::watch::{compare, Alert, Engine, PersistentState};
+use crate::watch::{Alert, Engine, PersistentState, compare};
 
 // ---------------------------------------------------------------- fixtures ----
 
@@ -40,8 +40,11 @@ fn cpp_capture(median_44_verify: f64) -> String {
 }
 
 fn rust_capture() -> String {
-    let mut s = String::from("FurlPay Q-SHIELD Rust Global Benchmark Complete (N >= 30 samples/bench)\n\n");
-    s.push_str("| Division | Benchmark | Op | N | Median (us) | P95 (us) | 95% CI (us) | Ops/sec |\n");
+    let mut s =
+        String::from("FurlPay Q-SHIELD Rust Global Benchmark Complete (N >= 30 samples/bench)\n\n");
+    s.push_str(
+        "| Division | Benchmark | Op | N | Median (us) | P95 (us) | 95% CI (us) | Ops/sec |\n",
+    );
     s.push_str("|---|---|---|---:|---:|---:|---|---:|\n");
     s.push_str("| Q-SHIELD-PQC | Rust ML-KEM-768 | decap | 40 | 128.3 | 181.5 | [125.5, 131.1] | 7794.2 |\n");
     s.push_str("| Q-SHIELD-PQC | Rust SLH-DSA-SHA2-128f | verify | 40 | 934.5 | 997.9 | [934.6, 997.9] | 1070.1 |\n");
@@ -60,7 +63,8 @@ fn json_dataset() -> String {
              "operation": "authorize_withdrawal", "n_samples": 40, "median_us": 1701.6,
              "p95_us": 4382.1, "ci95_us": "[1649.3, 2485.2]", "throughput_ops_s": 483.7}
         ]
-    })).expect("json")
+    }))
+    .expect("json")
 }
 
 fn multi_run_dataset() -> String {
@@ -71,7 +75,8 @@ fn multi_run_dataset() -> String {
             {"benchmark": "C++ ECDSA secp256k1", "operation": "verify", "runs_us": [375.3, 372.4]},
             {"benchmark": "C++ ML-DSA-65", "operation": "sign", "runs_us": [732.6, 1071.4]}
         ]
-    })).expect("json")
+    }))
+    .expect("json")
 }
 
 fn find_row<'a>(run: &'a crate::parse::ParsedRun, key: &str) -> Option<&'a BenchRow> {
@@ -147,7 +152,10 @@ fn parses_cpp_markdown_table() {
     // The C++ harness reports no mean or stddev. They must stay absent.
     assert_eq!(r.mean_us, None);
     assert_eq!(r.stddev_us, None);
-    assert_eq!(run.provenance.openssl_version.as_deref(), Some("OpenSSL 3.5.5 27 Jan 2026"));
+    assert_eq!(
+        run.provenance.openssl_version.as_deref(),
+        Some("OpenSSL 3.5.5 27 Jan 2026")
+    );
 }
 
 #[test]
@@ -160,16 +168,29 @@ fn parses_rust_stdout_table_without_inventing_mean_or_sigma() {
     assert_eq!(run.rows.len(), 2);
     let r = find_row(&run, "Q-SHIELD-PQC/Rust ML-KEM-768/decap").expect("ML-KEM-768 decap");
     assert_eq!(r.median_us, Some(128.3));
-    assert_eq!(r.stddev_us, None, "the Rust table carries no stddev; it must not be fabricated");
+    assert_eq!(
+        r.stddev_us, None,
+        "the Rust table carries no stddev; it must not be fabricated"
+    );
     assert_eq!(r.class, AlgorithmClass::PostQuantumKemMlKem);
 }
 
 #[test]
 fn parses_json_and_dataset_shapes() {
     for (name, text, expected_rows, format) in [
-        ("global_results", global_results(), 5, BenchFormat::RustJsonGlobalResults),
+        (
+            "global_results",
+            global_results(),
+            5,
+            BenchFormat::RustJsonGlobalResults,
+        ),
         ("dataset", json_dataset(), 1, BenchFormat::DatasetResults),
-        ("multi-run", multi_run_dataset(), 4, BenchFormat::DatasetRuns),
+        (
+            "multi-run",
+            multi_run_dataset(),
+            4,
+            BenchFormat::DatasetRuns,
+        ),
     ] {
         match parse::parse(text.as_bytes()) {
             ParseOutcome::Complete(run) => {
@@ -190,7 +211,11 @@ fn cross_run_dataset_preserves_every_run_and_flags_non_independence() {
     let ParseOutcome::Complete(run) = parse::parse(multi_run_dataset().as_bytes()) else {
         panic!("multi-run dataset did not parse");
     };
-    let verify: Vec<&BenchRow> = run.rows.iter().filter(|r| r.operation == "verify").collect();
+    let verify: Vec<&BenchRow> = run
+        .rows
+        .iter()
+        .filter(|r| r.operation == "verify")
+        .collect();
     assert_eq!(verify.len(), 2, "both runs must survive ingestion");
     assert_eq!(verify[0].median_us, Some(375.3));
     assert_eq!(verify[1].median_us, Some(372.4));
@@ -198,7 +223,9 @@ fn cross_run_dataset_preserves_every_run_and_flags_non_independence() {
     assert_eq!(verify[1].run_index, Some(1));
     assert_eq!(verify[0].samples, 50, "samples come from samples_per_run");
     assert!(
-        run.warnings.iter().any(|w| w.contains("not pooled samples")),
+        run.warnings
+            .iter()
+            .any(|w| w.contains("not pooled samples")),
         "pooling independent runs into one N must be flagged, not assumed"
     );
 }
@@ -213,7 +240,10 @@ fn utf16le_capture_is_decoded_not_read_as_garbage() {
     match parse::parse(&bytes) {
         ParseOutcome::Complete(run) => {
             assert_eq!(run.rows.len(), 2);
-            assert_eq!(find_row(&run, "Q-SHIELD-CPP/C++ ML-DSA-44/verify").map(|r| r.median_us), Some(Some(124.7)));
+            assert_eq!(
+                find_row(&run, "Q-SHIELD-CPP/C++ ML-DSA-44/verify").map(|r| r.median_us),
+                Some(Some(124.7))
+            );
         }
         other => panic!("UTF-16LE capture did not parse: {other:?}"),
     }
@@ -256,15 +286,15 @@ fn truncated_capture_is_rejected_not_partially_accepted() {
         }
     }
     assert!(rejected > 0, "no truncation was rejected at all");
-    assert!(accepted > 0, "every prefix was rejected; the test is vacuous");
+    assert!(
+        accepted > 0,
+        "every prefix was rejected; the test is vacuous"
+    );
 }
 
 #[test]
 fn empty_and_whitespace_files_are_rejected_with_a_reason() {
-    for (bytes, why) in [
-        (&b""[..], "empty"),
-        (&b"   \n\t \r\n"[..], "whitespace"),
-    ] {
+    for (bytes, why) in [(&b""[..], "empty"), (&b"   \n\t \r\n"[..], "whitespace")] {
         match parse::parse(bytes) {
             ParseOutcome::Rejected { reason } => assert!(!reason.is_empty(), "{why}: empty reason"),
             other => panic!("{why} file should be rejected, got {other:?}"),
@@ -277,7 +307,10 @@ fn half_written_json_is_rejected() {
     let full = global_results();
     let half = &full.as_bytes()[..full.len() / 2];
     match parse::parse(half) {
-        ParseOutcome::Rejected { reason } => assert!(reason.contains("JSON") || reason.contains("json"), "{reason}"),
+        ParseOutcome::Rejected { reason } => assert!(
+            reason.contains("JSON") || reason.contains("json"),
+            "{reason}"
+        ),
         other => panic!("truncated JSON must be rejected, got {other:?}"),
     }
 }
@@ -294,7 +327,11 @@ fn confidence_interval_check_flags_median_outside_ci() {
     r.ci95_low_us = Some(118.0);
     r.ci95_high_us = Some(122.0);
     let v = stats::validate_row(&r, r.derived_throughput_from_median());
-    let check = v.checks.iter().find(|c| c.name == "median_in_ci").expect("median_in_ci check");
+    let check = v
+        .checks
+        .iter()
+        .find(|c| c.name == "median_in_ci")
+        .expect("median_in_ci check");
     assert_eq!(check.severity, Severity::Warn);
     // The source values are untouched by validation.
     assert_eq!(r.median_us, Some(100.0));
@@ -307,8 +344,15 @@ fn inverted_confidence_interval_is_a_hard_failure() {
     r.ci95_low_us = Some(120.0);
     r.ci95_high_us = Some(80.0);
     let v = stats::validate_row(&r, r.derived_throughput_from_median());
-    assert!(v.contaminated, "inverted CI must mark the row self-contradictory");
-    assert!(v.checks.iter().any(|c| c.name == "ci_ordering" && c.severity == Severity::Fail));
+    assert!(
+        v.contaminated,
+        "inverted CI must mark the row self-contradictory"
+    );
+    assert!(
+        v.checks
+            .iter()
+            .any(|c| c.name == "ci_ordering" && c.severity == Severity::Fail)
+    );
 }
 
 #[test]
@@ -318,7 +362,9 @@ fn throughput_is_recomputed_from_median_and_disagreement_is_flagged_not_correcte
     honest.throughput_ops_s = Some(10_000.0);
     let v = stats::validate_row(&honest, honest.derived_throughput_from_median());
     assert!(
-        !v.checks.iter().any(|c| c.name == "throughput" && c.severity != Severity::Pass),
+        !v.checks
+            .iter()
+            .any(|c| c.name == "throughput" && c.severity != Severity::Pass),
         "consistent throughput must not be flagged: {:?}",
         v.checks
     );
@@ -326,17 +372,36 @@ fn throughput_is_recomputed_from_median_and_disagreement_is_flagged_not_correcte
     let mut wrong = row(100.0, 150.0, 40, Some(5.0));
     wrong.throughput_ops_s = Some(reported);
     let v = stats::validate_row(&wrong, wrong.derived_throughput_from_median());
-    let check = v.checks.iter().find(|c| c.name == "throughput").expect("throughput check");
-    assert!(check.severity != Severity::Pass, "10% disagreement must be flagged: {check:?}");
-    assert_eq!(wrong.throughput_ops_s, Some(reported), "the reported value must not be overwritten");
-    assert_eq!(wrong.median_us, Some(100.0), "the source median must not be touched");
+    let check = v
+        .checks
+        .iter()
+        .find(|c| c.name == "throughput")
+        .expect("throughput check");
+    assert!(
+        check.severity != Severity::Pass,
+        "10% disagreement must be flagged: {check:?}"
+    );
+    assert_eq!(
+        wrong.throughput_ops_s,
+        Some(reported),
+        "the reported value must not be overwritten"
+    );
+    assert_eq!(
+        wrong.median_us,
+        Some(100.0),
+        "the source median must not be touched"
+    );
 }
 
 #[test]
 fn p95_below_median_is_inconsistent() {
     let r = row(200.0, 150.0, 40, Some(5.0));
     let v = stats::validate_row(&r, r.derived_throughput_from_median());
-    assert!(v.checks.iter().any(|c| c.name == "p95_ordering" && c.severity == Severity::Fail));
+    assert!(
+        v.checks
+            .iter()
+            .any(|c| c.name == "p95_ordering" && c.severity == Severity::Fail)
+    );
     assert!(v.contaminated);
 }
 
@@ -344,11 +409,22 @@ fn p95_below_median_is_inconsistent() {
 fn outlier_and_variability_flags_are_raised_from_the_data() {
     let wild = row(100.0, 900.0, 40, Some(400.0));
     let v = stats::validate_row(&wild, wild.derived_throughput_from_median());
-    assert!(!v.outliers.is_empty(), "p95 9x the median and CV 4.0 is an outlier");
-    let hv = v.checks.iter().find(|c| c.name == "variability").expect("variability check");
+    assert!(
+        !v.outliers.is_empty(),
+        "p95 9x the median and CV 4.0 is an outlier"
+    );
+    let hv = v
+        .checks
+        .iter()
+        .find(|c| c.name == "variability")
+        .expect("variability check");
     assert_eq!(hv.severity, Severity::Warn);
     let calm = row(100.0, 110.0, 40, Some(3.0));
-    assert!(stats::validate_row(&calm, calm.derived_throughput_from_median()).outliers.is_empty());
+    assert!(
+        stats::validate_row(&calm, calm.derived_throughput_from_median())
+            .outliers
+            .is_empty()
+    );
 }
 
 // ------------------------------------------------------- regression detection ----
@@ -359,7 +435,11 @@ fn large_consistent_change_is_a_confirmed_regression() {
     let current = row(1300.0, 1800.0, 40, Some(90.0));
     let cmp = stats::compare_rows(&previous, &current, GateConfig::default());
     assert_eq!(cmp.verdict, Verdict::Regression, "{}", cmp.rationale);
-    assert!(cmp.rationale.contains("Welch"), "rationale must name the test: {}", cmp.rationale);
+    assert!(
+        cmp.rationale.contains("Welch"),
+        "rationale must name the test: {}",
+        cmp.rationale
+    );
 }
 
 #[test]
@@ -384,7 +464,12 @@ fn tiny_difference_is_negligible_even_when_statistically_significant() {
     let cmp = stats::compare_rows(&previous, &current, GateConfig::default());
     // NO_SIGNIFICANT_CHANGE is legitimate here: a test really ran (stddev is
     // present) and the effect is below the practical floor.
-    assert_eq!(cmp.verdict, Verdict::NoSignificantChange, "{}", cmp.rationale);
+    assert_eq!(
+        cmp.verdict,
+        Verdict::NoSignificantChange,
+        "{}",
+        cmp.rationale
+    );
 }
 
 #[test]
@@ -405,9 +490,12 @@ fn changed_sample_count_downgrades_any_finding_to_preliminary() {
     let cmp = stats::compare_rows(&previous, &current, GateConfig::default());
     assert!(cmp.samples_changed);
     assert_eq!(cmp.verdict, Verdict::Inconclusive, "{}", cmp.rationale);
-    assert!(cmp.rationale.contains("sample counts differ"), "{}", cmp.rationale);
+    assert!(
+        cmp.rationale.contains("sample counts differ"),
+        "{}",
+        cmp.rationale
+    );
 }
-
 
 // ---------------------------------------------------- ingest and duplicates ----
 
@@ -421,18 +509,30 @@ fn duplicate_content_is_detected_by_sha256_and_by_run_identity() {
     fs::write(&b, &text).expect("write b");
     let mut index = IngestIndex::default();
     let first = ingest::ingest_file(&a, &mut index, 1, None);
-    assert!(matches!(first, IngestOutcome::Ingested(_)), "first ingest: {first:?}");
+    assert!(
+        matches!(first, IngestOutcome::Ingested(_)),
+        "first ingest: {first:?}"
+    );
     let again = ingest::ingest_file(&a, &mut index, 2, None);
-    assert!(matches!(again, IngestOutcome::Duplicate { .. }), "same file twice: {again:?}");
+    assert!(
+        matches!(again, IngestOutcome::Duplicate { .. }),
+        "same file twice: {again:?}"
+    );
     let copy = ingest::ingest_file(&b, &mut index, 3, None);
-    assert!(matches!(copy, IngestOutcome::Duplicate { .. }), "same bytes, new name: {copy:?}");
+    assert!(
+        matches!(copy, IngestOutcome::Duplicate { .. }),
+        "same bytes, new name: {copy:?}"
+    );
     // A reused run identity is also a duplicate even when bytes differ.
     let mut index2 = IngestIndex::default();
     let _ = ingest::ingest_file(&a, &mut index2, 4, Some("run-42".into()));
     let other = dir.join("a-bench-other.json");
     fs::write(&other, text.replace("\"seed\": 7", "\"seed\": 8")).expect("write other");
     let by_id = ingest::ingest_file(&other, &mut index2, 5, Some("run-42".into()));
-    assert!(matches!(by_id, IngestOutcome::Duplicate { .. }), "reused run id: {by_id:?}");
+    assert!(
+        matches!(by_id, IngestOutcome::Duplicate { .. }),
+        "reused run id: {by_id:?}"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -444,7 +544,10 @@ fn read_complete_refuses_a_short_read() {
     let ok = ingest::read_complete(&p).expect("complete read");
     assert!(!ok.is_empty());
     let missing = ingest::read_complete(&dir.join("nope.txt"));
-    assert!(missing.is_err(), "a missing file must be an error, not an empty read");
+    assert!(
+        missing.is_err(),
+        "a missing file must be an error, not an empty read"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -469,32 +572,52 @@ fn newly_generated_file_is_detected_parsed_validated_compared_and_reported() {
 
     // A second scan with nothing new must be a no-op.
     let idle = engine.scan_once().expect("idle scan");
-    assert!(!idle.changed, "unchanged directory must not rewrite outputs: {idle:?}");
+    assert!(
+        !idle.changed,
+        "unchanged directory must not rewrite outputs: {idle:?}"
+    );
     assert!(idle.new_runs.is_empty());
 
     // Now the operator drops in a slower run.
     let second_path = watched.join("bench-run-2.txt");
     fs::write(&second_path, cpp_capture(160.0)).expect("write run 2");
     let second = engine.scan_once().expect("second scan");
-    assert_eq!(second.new_runs.len(), 1, "the new file must be picked up automatically: {second:?}");
+    assert_eq!(
+        second.new_runs.len(),
+        1,
+        "the new file must be picked up automatically: {second:?}"
+    );
     assert!(second.changed);
 
-    let history: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(output.join("benchmark-history.json")).expect("history"))
-            .expect("history json");
-    assert_eq!(history["run_count"], 2, "both runs must be preserved: {history}");
+    let history: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(output.join("benchmark-history.json")).expect("history"),
+    )
+    .expect("history json");
+    assert_eq!(
+        history["run_count"], 2,
+        "both runs must be preserved: {history}"
+    );
 
     let csv = fs::read_to_string(output.join("benchmark-comparison.csv")).expect("csv");
     assert!(csv.starts_with(crate::report::CSV_HEADER));
-    assert!(csv.contains("latest_vs_previous"), "the comparison row must exist: {csv}");
+    assert!(
+        csv.contains("latest_vs_previous"),
+        "the comparison row must exist: {csv}"
+    );
     let slower_row = csv
         .lines()
         .find(|l| l.contains("C++ ML-DSA-44") && l.starts_with("latest_vs_previous"))
         .expect("ML-DSA-44 comparison row");
-    assert!(slower_row.contains("124.7") && slower_row.contains("160"), "{slower_row}");
+    assert!(
+        slower_row.contains("124.7") && slower_row.contains("160"),
+        "{slower_row}"
+    );
 
     let report = fs::read_to_string(output.join("benchmark-report.md")).expect("report");
-    assert!(report.contains("bench-run-2.txt"), "the report must name the newest run");
+    assert!(
+        report.contains("bench-run-2.txt"),
+        "the report must name the newest run"
+    );
     assert!(
         report.contains("Evidence basis:"),
         "the report must state the verdict basis"
@@ -502,17 +625,22 @@ fn newly_generated_file_is_detected_parsed_validated_compared_and_reported() {
 
     let dashboard = fs::read_to_string(output.join("dashboard.html")).expect("dashboard");
     assert!(dashboard.contains("bench-run-2.txt") || dashboard.contains("Latest run"));
-    assert!(dashboard.contains("ML-DSA-44"), "the dashboard must show the compared operation");
+    assert!(
+        dashboard.contains("ML-DSA-44"),
+        "the dashboard must show the compared operation"
+    );
 
-    let validation: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(output.join("benchmark-validation.json")).expect("validation"))
-            .expect("validation json");
+    let validation: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(output.join("benchmark-validation.json")).expect("validation"),
+    )
+    .expect("validation json");
     assert!(validation["reliability"].is_string());
     assert!(validation["rows"].as_array().is_some_and(|a| a.len() == 2));
 
-    let trends: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(output.join("performance-trends.json")).expect("trends"))
-            .expect("trends json");
+    let trends: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(output.join("performance-trends.json")).expect("trends"),
+    )
+    .expect("trends json");
     assert!(trends["series"].is_object());
 
     // State must survive a restart without re-ingesting.
@@ -520,7 +648,10 @@ fn newly_generated_file_is_detected_parsed_validated_compared_and_reported() {
     assert_eq!(state.runs.len(), 2);
     let mut reopened = Engine::new(&watched, &output);
     let after_restart = reopened.scan_once().expect("scan after restart");
-    assert!(after_restart.new_runs.is_empty(), "restart must not re-ingest: {after_restart:?}");
+    assert!(
+        after_restart.new_runs.is_empty(),
+        "restart must not re-ingest: {after_restart:?}"
+    );
     assert_eq!(reopened.state.runs.len(), 2);
 
     let _ = fs::remove_dir_all(&dir);
@@ -534,23 +665,50 @@ fn confirmed_regression_raises_an_alert_and_preliminary_does_not_cry_wolf() {
     fs::create_dir_all(&watched).expect("watched dir");
 
     let baseline = crate::demo::synthetic_run("baseline", 1, 400, 1.0);
-    fs::write(watched.join("a-bench.json"), serde_json::to_string(&baseline).expect("json")).expect("write");
+    fs::write(
+        watched.join("a-bench.json"),
+        serde_json::to_string(&baseline).expect("json"),
+    )
+    .expect("write");
     let mut engine = Engine::new(&watched, &output);
     let _ = engine.scan_once().expect("baseline scan");
 
     let regressed = crate::demo::synthetic_run("regressed", 2, 400, 3.0);
-    fs::write(watched.join("b-bench.json"), serde_json::to_string(&regressed).expect("json")).expect("write");
+    fs::write(
+        watched.join("b-bench.json"),
+        serde_json::to_string(&regressed).expect("json"),
+    )
+    .expect("write");
     let scan = engine.scan_once().expect("regressed scan");
-    let regressions: Vec<&Alert> = scan.alerts.iter().filter(|a| a.kind == "confirmed_regression").collect();
-    assert!(!regressions.is_empty(), "a 3x median increase must alert: {:?}", scan.alerts);
+    let regressions: Vec<&Alert> = scan
+        .alerts
+        .iter()
+        .filter(|a| a.kind == "confirmed_regression")
+        .collect();
+    assert!(
+        !regressions.is_empty(),
+        "a 3x median increase must alert: {:?}",
+        scan.alerts
+    );
     assert!(regressions.iter().all(|a| a.severity == "critical"));
     assert!(regressions.iter().all(|a| a.detail.contains("Welch")));
 
     // Identical content is a duplicate, not a second observation.
-    fs::write(watched.join("c-bench.json"), serde_json::to_string(&regressed).expect("json")).expect("write");
+    fs::write(
+        watched.join("c-bench.json"),
+        serde_json::to_string(&regressed).expect("json"),
+    )
+    .expect("write");
     let dup = engine.scan_once().expect("duplicate scan");
-    assert_eq!(dup.new_runs.len(), 0, "identical bytes must not be re-ingested: {dup:?}");
-    assert!(dup.alerts.iter().all(|a| a.kind != "confirmed_regression"), "a duplicate must not re-alert");
+    assert_eq!(
+        dup.new_runs.len(),
+        0,
+        "identical bytes must not be re-ingested: {dup:?}"
+    );
+    assert!(
+        dup.alerts.iter().all(|a| a.kind != "confirmed_regression"),
+        "a duplicate must not re-alert"
+    );
 
     let _ = fs::remove_dir_all(&dir);
 }
@@ -565,9 +723,15 @@ fn corrupted_file_alerts_but_does_not_stop_ingestion_of_good_files() {
     fs::write(watched.join("bad-bench.txt"), "{\"benchmarks\": [\n").expect("bad");
     let mut engine = Engine::new(&watched, &output);
     let scan = engine.scan_once().expect("scan");
-    assert_eq!(scan.new_runs.len(), 1, "the good file must still ingest: {scan:?}");
+    assert_eq!(
+        scan.new_runs.len(),
+        1,
+        "the good file must still ingest: {scan:?}"
+    );
     assert!(
-        scan.alerts.iter().any(|a| a.kind == "corrupted_benchmark_data"),
+        scan.alerts
+            .iter()
+            .any(|a| a.kind == "corrupted_benchmark_data"),
         "a truncated capture must alert: {:?}",
         scan.alerts
     );
@@ -627,16 +791,32 @@ fn raw_source_files_are_never_modified() {
     let path = watched.join("bench-run.txt");
     let original = cpp_capture(124.7);
     fs::write(&path, &original).expect("write");
-    let before = fs::metadata(&path).expect("meta").modified().expect("mtime");
+    let before = fs::metadata(&path)
+        .expect("meta")
+        .modified()
+        .expect("mtime");
     let before_sha = ingest::sha256_hex(&fs::read(&path).expect("read"));
 
     let mut engine = Engine::new(&watched, &output);
     let _ = engine.scan_once().expect("scan");
     let _ = engine.scan_once().expect("second scan");
 
-    assert_eq!(fs::read_to_string(&path).expect("reread"), original, "source bytes changed");
-    assert_eq!(ingest::sha256_hex(&fs::read(&path).expect("read")), before_sha);
-    assert_eq!(fs::metadata(&path).expect("meta").modified().expect("mtime"), before);
+    assert_eq!(
+        fs::read_to_string(&path).expect("reread"),
+        original,
+        "source bytes changed"
+    );
+    assert_eq!(
+        ingest::sha256_hex(&fs::read(&path).expect("read")),
+        before_sha
+    );
+    assert_eq!(
+        fs::metadata(&path)
+            .expect("meta")
+            .modified()
+            .expect("mtime"),
+        before
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -661,10 +841,12 @@ fn every_cli_output_file_is_written_by_one_scan() {
         .map(|e| e.file_name().to_string_lossy().to_string())
         .filter(|n| n.contains(".tmp"))
         .collect();
-    assert!(leftovers.is_empty(), "temporary files left behind: {leftovers:?}");
+    assert!(
+        leftovers.is_empty(),
+        "temporary files left behind: {leftovers:?}"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
-
 
 // ================================ P0 statistical integrity =====================
 
@@ -694,20 +876,36 @@ fn cpp_runs_dataset() -> String {
 #[test]
 fn forty_eight_record_dataset_parses_completely() {
     let out = parse::parse(cpp_runs_dataset().as_bytes());
-    let ParseOutcome::Complete(run) = out else { panic!("must parse: {out:?}") };
+    let ParseOutcome::Complete(run) = out else {
+        panic!("must parse: {out:?}")
+    };
     assert_eq!(run.rows.len(), 48, "24 operations x 2 runs");
-    assert!(run.dropped_records.is_empty(), "nothing may be dropped: {:?}", run.dropped_records);
+    assert!(
+        run.dropped_records.is_empty(),
+        "nothing may be dropped: {:?}",
+        run.dropped_records
+    );
     // both independent runs are kept, distinguishable by index
-    let indices: std::collections::BTreeSet<u32> = run.rows.iter().filter_map(|r| r.run_index).collect();
+    let indices: std::collections::BTreeSet<u32> =
+        run.rows.iter().filter_map(|r| r.run_index).collect();
     assert_eq!(indices.len(), 2, "each independent run must survive");
-    assert!(run.rows.iter().all(|r| r.samples == 50), "per-run sample count preserved");
+    assert!(
+        run.rows.iter().all(|r| r.samples == 50),
+        "per-run sample count preserved"
+    );
 }
 
 #[test]
 fn p95_and_ci_are_preserved_when_the_source_states_them() {
     let out = parse::parse(json_dataset().as_bytes());
-    let ParseOutcome::Complete(run) = out else { panic!("must parse") };
-    let r = find_row(&run, "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/authorize_withdrawal").expect("row");
+    let ParseOutcome::Complete(run) = out else {
+        panic!("must parse")
+    };
+    let r = find_row(
+        &run,
+        "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/authorize_withdrawal",
+    )
+    .expect("row");
     assert_eq!(r.p95_us, Some(4382.1), "P95 must not be lost");
     assert_eq!(r.ci95_low_us, Some(1649.3));
     assert_eq!(r.ci95_high_us, Some(2485.2));
@@ -720,20 +918,37 @@ fn p95_and_ci_are_preserved_when_the_source_states_them() {
 #[test]
 fn throughput_is_preserved_and_never_invented() {
     let out = parse::parse(json_dataset().as_bytes());
-    let ParseOutcome::Complete(run) = out else { panic!("must parse") };
-    let r = find_row(&run, "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/authorize_withdrawal").expect("row");
-    assert_eq!(r.throughput_ops_s, Some(483.7), "stated throughput must survive parsing");
+    let ParseOutcome::Complete(run) = out else {
+        panic!("must parse")
+    };
+    let r = find_row(
+        &run,
+        "Q-SHIELD-FIN/ML-DSA-65+Merkle-WOTS+ (H=8)/authorize_withdrawal",
+    )
+    .expect("row");
+    assert_eq!(
+        r.throughput_ops_s,
+        Some(483.7),
+        "stated throughput must survive parsing"
+    );
     // A source that states no throughput must yield none, not a guessed value.
     let out = parse::parse(cpp_runs_dataset().as_bytes());
-    let ParseOutcome::Complete(runs) = out else { panic!("must parse") };
+    let ParseOutcome::Complete(runs) = out else {
+        panic!("must parse")
+    };
     assert!(runs.rows.iter().all(|r| r.throughput_ops_s.is_none()));
 }
 
 #[test]
 fn missing_measurements_stay_missing_and_are_reported() {
     let out = parse::parse(cpp_runs_dataset().as_bytes());
-    let ParseOutcome::Complete(run) = out else { panic!("must parse") };
-    assert!(run.rows.iter().all(|r| r.p95_us.is_none()), "absent P95 must stay absent");
+    let ParseOutcome::Complete(run) = out else {
+        panic!("must parse")
+    };
+    assert!(
+        run.rows.iter().all(|r| r.p95_us.is_none()),
+        "absent P95 must stay absent"
+    );
     assert!(run.rows.iter().all(|r| r.ci95_low_us.is_none()));
     assert!(run.rows.iter().all(|r| r.throughput_ops_s.is_none()));
     // The validation record must say so explicitly rather than stay silent.
@@ -741,7 +956,9 @@ fn missing_measurements_stay_missing_and_are_reported() {
     // The validation record must report the absence rather than pass over it.
     for metric in ["p95_us", "ci95", "throughput_ops_s", "raw_samples"] {
         assert!(
-            v.checks.iter().any(|c| c.name == format!("metric_absent:{metric}")),
+            v.checks
+                .iter()
+                .any(|c| c.name == format!("metric_absent:{metric}")),
             "validation must state that {metric} is absent: {:?}",
             v.checks.iter().map(|c| &c.name).collect::<Vec<_>>()
         );
@@ -763,7 +980,10 @@ fn identical_artifacts_are_detected_and_never_compared() {
     let (IngestOutcome::Ingested(a), IngestOutcome::Duplicate { .. }) = (a, b) else {
         panic!("a byte-identical artifact is a duplicate, not a second run")
     };
-    assert_eq!(crate::watch::independence(&a, &a.clone()), crate::watch::Independence::SameArtifact);
+    assert_eq!(
+        crate::watch::independence(&a, &a.clone()),
+        crate::watch::Independence::SameArtifact
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -789,13 +1009,19 @@ fn welch_runs_on_individual_observations_only() {
     let a: Vec<f64> = (0..40).map(|i| 100.0 + (i % 5) as f64).collect();
     let b: Vec<f64> = (0..40).map(|i| 160.0 + (i % 5) as f64).collect();
     let (t, dof, p) = stats::welch_on_samples(&a, &b).expect("test runs on real samples");
-    assert!(t < -40.0, "a 60% shift over tight samples must be enormous: t={t}");
+    assert!(
+        t < -40.0,
+        "a 60% shift over tight samples must be enormous: t={t}"
+    );
     assert!(dof > 70.0 && dof <= 78.0, "Welch-Satterthwaite dof: {dof}");
     assert!(p < 1e-30, "p must be tiny: {p}");
     let (_, ci, effect) = stats::welch_difference_ci(&a, &b);
     // b is slower, so the difference is positive and the effect is positive.
     assert!(ci.0 > 55.0 && ci.1 < 65.0, "CI of the difference: {ci:?}");
-    assert_eq!(effect, 1.0, "every current observation is slower than every previous one");
+    assert_eq!(
+        effect, 1.0,
+        "every current observation is slower than every previous one"
+    );
     // And a single observation per side is not a sample.
     assert!(stats::welch_on_samples(&[1.0], &[2.0]).is_none());
 }
@@ -804,9 +1030,13 @@ fn welch_runs_on_individual_observations_only() {
 fn summaries_alone_yield_insufficient_data_never_a_p_value() {
     let previous = row(1000.0, 1400.0, 40, None);
     let current = row(1300.0, 1800.0, 40, None);
-    let cmp = stats::compare_rows_with_samples(&previous, &current, None, None, GateConfig::default());
+    let cmp =
+        stats::compare_rows_with_samples(&previous, &current, None, None, GateConfig::default());
     assert!(cmp.welch.is_none(), "no test may be run on two medians");
-    assert!(matches!(cmp.statistical_status, stats::StatisticalStatus::Insufficient(_)));
+    assert!(matches!(
+        cmp.statistical_status,
+        stats::StatisticalStatus::Insufficient(_)
+    ));
     assert_eq!(cmp.verdict, Verdict::InsufficientData);
     assert_eq!(cmp.evidence, stats::EvidenceMode::SummaryOnly);
     // Even a large, eye-catching gap is reported as untested.
@@ -819,7 +1049,13 @@ fn a_regression_is_detected_only_from_raw_observations() {
     let b: Vec<f64> = (0..40).map(|i| 160.0 + (i % 5) as f64).collect();
     let previous = row(102.0, 140.0, 40, Some(1.5));
     let current = row(162.0, 220.0, 40, Some(1.5));
-    let cmp = stats::compare_rows_with_samples(&previous, &current, Some(&a), Some(&b), GateConfig::default());
+    let cmp = stats::compare_rows_with_samples(
+        &previous,
+        &current,
+        Some(&a),
+        Some(&b),
+        GateConfig::default(),
+    );
     assert_eq!(cmp.verdict, Verdict::Regression, "{}", cmp.rationale);
     assert!(cmp.statistical_status.test_performed());
     assert_eq!(cmp.evidence, stats::EvidenceMode::RawObservations);
@@ -832,9 +1068,18 @@ fn an_improvement_is_detected_only_from_raw_observations() {
     let b: Vec<f64> = (0..40).map(|i| 100.0 + (i % 5) as f64).collect();
     let previous = row(162.0, 220.0, 40, Some(1.5));
     let current = row(102.0, 140.0, 40, Some(1.5));
-    let cmp = stats::compare_rows_with_samples(&previous, &current, Some(&a), Some(&b), GateConfig::default());
+    let cmp = stats::compare_rows_with_samples(
+        &previous,
+        &current,
+        Some(&a),
+        Some(&b),
+        GateConfig::default(),
+    );
     assert_eq!(cmp.verdict, Verdict::Improvement, "{}", cmp.rationale);
-    assert!(cmp.effect_size.unwrap() < 0.0, "a speedup is a negative latency effect");
+    assert!(
+        cmp.effect_size.unwrap() < 0.0,
+        "a speedup is a negative latency effect"
+    );
 }
 
 #[test]
@@ -849,7 +1094,10 @@ fn materially_different_environments_are_flagged_not_silently_compared() {
     b.os = Some("windows".into());
     b.threads = Some(4);
     let diff = a.differences(&b);
-    let fields: Vec<String> = diff.iter().map(|d| d["field"].as_str().unwrap_or_default().to_string()).collect();
+    let fields: Vec<String> = diff
+        .iter()
+        .map(|d| d["field"].as_str().unwrap_or_default().to_string())
+        .collect();
     assert!(fields.contains(&"os".to_string()), "{diff:?}");
     assert!(fields.contains(&"threads".to_string()), "{diff:?}");
     // A field neither run states is not a difference, but a field only one
@@ -857,7 +1105,10 @@ fn materially_different_environments_are_flagged_not_silently_compared() {
     assert!(a.differences(&a).is_empty());
     let mut c = RunProvenance::default();
     let d = a.differences(&c);
-    assert!(d.iter().any(|x| x["latest"] == "UNKNOWN"), "absence must read as UNKNOWN: {d:?}");
+    assert!(
+        d.iter().any(|x| x["latest"] == "UNKNOWN"),
+        "absence must read as UNKNOWN: {d:?}"
+    );
     c.os = Some("linux".into());
 }
 
@@ -866,7 +1117,10 @@ fn an_interrupted_capture_is_rejected_not_partially_ingested() {
     let full = cpp_runs_dataset();
     let cut = &full.as_bytes()[..full.len() / 2];
     let out = parse::parse(cut);
-    assert!(matches!(out, ParseOutcome::Rejected { .. }), "a half-written file must not parse: {out:?}");
+    assert!(
+        matches!(out, ParseOutcome::Rejected { .. }),
+        "a half-written file must not parse: {out:?}"
+    );
     // A truncated experiment is not a shorter experiment.
     let empty: &[u8] = b"";
     assert!(matches!(parse::parse(empty), ParseOutcome::Rejected { .. }));
@@ -878,8 +1132,14 @@ fn duplicate_ingestion_is_recorded_once() {
     let path = dir.join("capture.txt");
     fs::write(&path, cpp_capture(124.7)).expect("write");
     let mut index = IngestIndex::default();
-    assert!(matches!(ingest::ingest_file(&path, &mut index, 1, None), IngestOutcome::Ingested(_)));
-    assert!(matches!(ingest::ingest_file(&path, &mut index, 2, None), IngestOutcome::Duplicate { .. }));
+    assert!(matches!(
+        ingest::ingest_file(&path, &mut index, 1, None),
+        IngestOutcome::Ingested(_)
+    ));
+    assert!(matches!(
+        ingest::ingest_file(&path, &mut index, 2, None),
+        IngestOutcome::Duplicate { .. }
+    ));
     assert_eq!(index.by_hash.len(), 1, "one artifact, one record");
     let _ = fs::remove_dir_all(&dir);
 }
@@ -904,9 +1164,17 @@ fn zero_completed_tests_can_never_produce_a_no_change_verdict() {
     .expect("json");
     assert_eq!(evidence["tests_performed"], 0, "{evidence}");
     let verdict = evidence["verdict"].as_str().unwrap_or_default();
-    assert_ne!(verdict, "NO_SIGNIFICANT_CHANGE", "a zero-test comparison must never claim stability");
+    assert_ne!(
+        verdict, "NO_SIGNIFICANT_CHANGE",
+        "a zero-test comparison must never claim stability"
+    );
     assert_eq!(verdict, "INSUFFICIENT_DATA", "{evidence}");
-    assert!(evidence["claim"].as_str().unwrap_or_default().contains("No statistical test"));
+    assert!(
+        evidence["claim"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("No statistical test")
+    );
     // Every per-operation verdict agrees with that: none is a change.
     for op in evidence["operations"].as_array().expect("ops") {
         let v = op["verdict"].as_str().unwrap_or_default();

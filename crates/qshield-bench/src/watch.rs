@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::ingest::{self, IngestIndex, IngestOutcome, SourceFile};
 use crate::model::BenchRun;
@@ -39,8 +39,18 @@ pub struct Alert {
 }
 
 impl Alert {
-    pub fn new(kind: &str, severity: &str, subject: impl Into<String>, detail: impl Into<String>) -> Self {
-        Self { kind: kind.to_string(), severity: severity.to_string(), subject: subject.into(), detail: detail.into() }
+    pub fn new(
+        kind: &str,
+        severity: &str,
+        subject: impl Into<String>,
+        detail: impl Into<String>,
+    ) -> Self {
+        Self {
+            kind: kind.to_string(),
+            severity: severity.to_string(),
+            subject: subject.into(),
+            detail: detail.into(),
+        }
     }
 }
 
@@ -129,7 +139,9 @@ impl PersistentState {
     pub fn latest_and_previous(&self) -> (Option<&BenchRun>, Option<&BenchRun>) {
         let mut ordered: Vec<&BenchRun> = self.runs.iter().collect();
         ordered.sort_by(|a, b| {
-            b.modified_unix.cmp(&a.modified_unix).then_with(|| b.ingested_unix.cmp(&a.ingested_unix))
+            b.modified_unix
+                .cmp(&a.modified_unix)
+                .then_with(|| b.ingested_unix.cmp(&a.ingested_unix))
         });
         (ordered.first().copied(), ordered.get(1).copied())
     }
@@ -161,7 +173,12 @@ impl Engine {
     pub fn new(input_dir: impl Into<PathBuf>, output_dir: impl Into<PathBuf>) -> Self {
         let output_dir = output_dir.into();
         let state = PersistentState::load(&output_dir);
-        Self { input_dir: input_dir.into(), output_dir, gate: GateConfig::default(), state }
+        Self {
+            input_dir: input_dir.into(),
+            output_dir,
+            gate: GateConfig::default(),
+            state,
+        }
     }
 
     /// One scan cycle. Idempotent: an unchanged directory ingests nothing and
@@ -242,13 +259,17 @@ impl Engine {
             return (None, None);
         };
         let baseline = self.state.runs.iter().filter(|r| {
-            let newer = (r.modified_unix, r.ingested_unix) < (newest.modified_unix, newest.ingested_unix);
+            let newer =
+                (r.modified_unix, r.ingested_unix) < (newest.modified_unix, newest.ingested_unix);
             newer
                 && !r.source_path.eq(&newest.source_path)
                 && !newest.shared_keys(r).is_empty()
                 && independence(newest, r).is_independent()
         });
-        (Some(newest), baseline.max_by_key(|r| (r.modified_unix, r.ingested_unix)))
+        (
+            Some(newest),
+            baseline.max_by_key(|r| (r.modified_unix, r.ingested_unix)),
+        )
     }
 
     /// Runs newer than the one used as the comparison source, listed so that a
@@ -274,20 +295,26 @@ impl Engine {
         self.state
             .runs
             .iter()
-            .filter(|r| r.source_path != latest.source_path && !independence(latest, r).is_independent())
+            .filter(|r| {
+                r.source_path != latest.source_path && !independence(latest, r).is_independent()
+            })
             .map(|r| r.source_path.clone())
             .collect()
     }
     fn build_alerts(&self, latest: Option<&BenchRun>, previous: Option<&BenchRun>) -> Vec<Alert> {
         let mut alerts = Vec::new();
         for (path, reason) in &self.state.rejected {
-            alerts.push(Alert::new("corrupted_benchmark_data", "critical",
+            alerts.push(Alert::new(
+                "corrupted_benchmark_data",
+                "critical",
                 path.clone(),
                 format!("rejected at ingestion: {reason}"),
             ));
         }
         let Some(latest) = latest else {
-            alerts.push(Alert::new("no_benchmark_data", "warning",
+            alerts.push(Alert::new(
+                "no_benchmark_data",
+                "warning",
                 self.input_dir.display().to_string(),
                 "no ingestible benchmark file found in the watched directory",
             ));
@@ -298,10 +325,30 @@ impl Engine {
         for row in &validation.rows {
             for check in &row.checks {
                 match check.severity {
-                    Severity::Fail => alerts.push(Alert::new("invalid_measurement", "critical", row.key.clone(), format!("{}: {}", check.name, check.detail))),
-                    Severity::Warn if check.name == "throughput" => alerts.push(Alert::new("throughput_inconsistency", "warning", row.key.clone(), format!("{}: {}", check.name, check.detail))),
-                    Severity::Warn if check.name == "median_in_ci" => alerts.push(Alert::new("invalid_confidence_interval", "warning", row.key.clone(), format!("{}: {}", check.name, check.detail))),
-                    Severity::Warn if check.name == "variability" => alerts.push(Alert::new("high_variability", "warning", row.key.clone(), format!("{}: {}", check.name, check.detail))),
+                    Severity::Fail => alerts.push(Alert::new(
+                        "invalid_measurement",
+                        "critical",
+                        row.key.clone(),
+                        format!("{}: {}", check.name, check.detail),
+                    )),
+                    Severity::Warn if check.name == "throughput" => alerts.push(Alert::new(
+                        "throughput_inconsistency",
+                        "warning",
+                        row.key.clone(),
+                        format!("{}: {}", check.name, check.detail),
+                    )),
+                    Severity::Warn if check.name == "median_in_ci" => alerts.push(Alert::new(
+                        "invalid_confidence_interval",
+                        "warning",
+                        row.key.clone(),
+                        format!("{}: {}", check.name, check.detail),
+                    )),
+                    Severity::Warn if check.name == "variability" => alerts.push(Alert::new(
+                        "high_variability",
+                        "warning",
+                        row.key.clone(),
+                        format!("{}: {}", check.name, check.detail),
+                    )),
                     _ => {}
                 }
             }
@@ -312,25 +359,38 @@ impl Engine {
         // performance result.
         let same = self.same_measurement_as_latest();
         if !same.is_empty() {
-            alerts.push(Alert::new("self_comparison", "warning",
+            alerts.push(Alert::new(
+                "self_comparison",
+                "warning",
                 latest.source_path.clone(),
-                format!("{}; excluded from comparison: {}",
-                    if let Some(p) = &latest.parent_sha256 { format!("derived from capture {p}") } else { "same measurement".to_string() },
-                    same.join(", ")),
+                format!(
+                    "{}; excluded from comparison: {}",
+                    if let Some(p) = &latest.parent_sha256 {
+                        format!("derived from capture {p}")
+                    } else {
+                        "same measurement".to_string()
+                    },
+                    same.join(", ")
+                ),
             ));
         }
 
         if let Some(previous) = previous {
             let cmp = compare(latest, previous, self.gate);
             if !cmp.independence.is_independent() {
-                alerts.push(Alert::new("self_comparison", "critical",
+                alerts.push(Alert::new(
+                    "self_comparison",
+                    "critical",
                     latest.source_path.clone(),
-                    format!("{}: no finding can be drawn; {} rows suppressed",
+                    format!(
+                        "{}: no finding can be drawn; {} rows suppressed",
                         if latest.parent_sha256.is_some() {
-                        "identical measurement"
-                    } else {
-                        "same measurement identity"
-                    }, cmp.rows.len()),
+                            "identical measurement"
+                        } else {
+                            "same measurement identity"
+                        },
+                        cmp.rows.len()
+                    ),
                 ));
             }
             if cmp.headline() == "BASELINE_UNAVAILABLE" {
@@ -341,19 +401,33 @@ impl Engine {
                 ));
             }
             for row in cmp.confirmed_regressions() {
-                alerts.push(Alert::new("confirmed_regression", "critical", row.key.clone(), row.rationale.clone()));
+                alerts.push(Alert::new(
+                    "confirmed_regression",
+                    "critical",
+                    row.key.clone(),
+                    row.rationale.clone(),
+                ));
             }
             for row in cmp.inconclusive() {
-                alerts.push(Alert::new("inconclusive_comparison", "info", row.key.clone(), row.rationale.clone()));
+                alerts.push(Alert::new(
+                    "inconclusive_comparison",
+                    "info",
+                    row.key.clone(),
+                    row.rationale.clone(),
+                ));
             }
             for key in &cmp.missing {
-                alerts.push(Alert::new("missing_operation", "warning",
+                alerts.push(Alert::new(
+                    "missing_operation",
+                    "warning",
                     key.clone(),
                     "present in the previous run, absent from the latest",
                 ));
             }
             for row in cmp.rows.iter().filter(|r| r.samples_changed) {
-                alerts.push(Alert::new("sample_count_changed", "warning",
+                alerts.push(Alert::new(
+                    "sample_count_changed",
+                    "warning",
                     row.key.clone(),
                     format!("N {} -> {}", row.samples_previous, row.samples_current),
                 ));
@@ -362,22 +436,38 @@ impl Engine {
         alerts
     }
 
-    fn write_outputs(&self, latest: Option<&BenchRun>, previous: Option<&BenchRun>) -> std::io::Result<()> {
+    fn write_outputs(
+        &self,
+        latest: Option<&BenchRun>,
+        previous: Option<&BenchRun>,
+    ) -> std::io::Result<()> {
         fs::create_dir_all(&self.output_dir)?;
         let runs = &self.state.runs;
-        write_atomic(&self.output_dir.join("benchmark-history.json"), &pretty(&report::history_json(runs)))?;
-        write_atomic(&self.output_dir.join("performance-trends.json"), &pretty(&report::trends_json(runs)))?;
+        write_atomic(
+            &self.output_dir.join("benchmark-history.json"),
+            &pretty(&report::history_json(runs)),
+        )?;
+        write_atomic(
+            &self.output_dir.join("performance-trends.json"),
+            &pretty(&report::trends_json(runs)),
+        )?;
 
         let mut csv = report::CSV_HEADER.to_string();
         csv.push('\n');
         if let (Some(latest), Some(previous)) = (latest, previous) {
             let cmp = compare(latest, previous, self.gate);
-            for line in report::comparison_csv("latest_vs_previous", &cmp.rows).lines().skip(1) {
+            for line in report::comparison_csv("latest_vs_previous", &cmp.rows)
+                .lines()
+                .skip(1)
+            {
                 csv.push_str(line);
                 csv.push('\n');
             }
             let baseline = report::baseline_rows(latest, runs, self.gate);
-            for line in report::comparison_csv("latest_vs_baseline", &baseline).lines().skip(1) {
+            for line in report::comparison_csv("latest_vs_baseline", &baseline)
+                .lines()
+                .skip(1)
+            {
                 csv.push_str(line);
                 csv.push('\n');
             }
@@ -386,9 +476,14 @@ impl Engine {
 
         let validation = match latest {
             Some(run) => report::validation_json(run, &stats::validate_run(&run.rows)),
-            None => json!({ "schema": "qshield-bench-validation/1", "reliability": "LOW (no runs)" }),
+            None => {
+                json!({ "schema": "qshield-bench-validation/1", "reliability": "LOW (no runs)" })
+            }
         };
-        write_atomic(&self.output_dir.join("benchmark-validation.json"), &pretty(&validation))?;
+        write_atomic(
+            &self.output_dir.join("benchmark-validation.json"),
+            &pretty(&validation),
+        )?;
 
         let comparison = match (latest, previous) {
             (Some(latest), Some(previous)) => Some(compare(latest, previous, self.gate)),
@@ -396,25 +491,51 @@ impl Engine {
         };
         write_atomic(
             &self.output_dir.join("statistical-evidence.json"),
-            &pretty(&report::statistical_evidence_json(latest, previous, comparison.as_ref(), &self.gate)),
+            &pretty(&report::statistical_evidence_json(
+                latest,
+                previous,
+                comparison.as_ref(),
+                &self.gate,
+            )),
         )?;
         write_atomic(
             &self.output_dir.join("run-manifest.json"),
-            &pretty(&report::run_manifest_json(runs, latest, previous, &self.state.environment)),
+            &pretty(&report::run_manifest_json(
+                runs,
+                latest,
+                previous,
+                &self.state.environment,
+            )),
         )?;
 
-        write_atomic(&self.output_dir.join("benchmark-report.md"), &self.render_report(latest, previous, runs))?;
-        write_atomic(&self.output_dir.join("dashboard.html"), &self.render_dashboard(latest, previous, runs))?;
+        write_atomic(
+            &self.output_dir.join("benchmark-report.md"),
+            &self.render_report(latest, previous, runs),
+        )?;
+        write_atomic(
+            &self.output_dir.join("dashboard.html"),
+            &self.render_dashboard(latest, previous, runs),
+        )?;
         Ok(())
     }
 
-    pub fn render_report(&self, latest: Option<&BenchRun>, previous: Option<&BenchRun>, runs: &[BenchRun]) -> String {
+    pub fn render_report(
+        &self,
+        latest: Option<&BenchRun>,
+        previous: Option<&BenchRun>,
+        runs: &[BenchRun],
+    ) -> String {
         let mut md = String::new();
         md.push_str("# Q-SHIELD Benchmark Report\n\n");
-        md.push_str("Generated automatically by the `qshield-bench` benchmark intelligence pipeline.\n\n");
+        md.push_str(
+            "Generated automatically by the `qshield-bench` benchmark intelligence pipeline.\n\n",
+        );
         md.push_str(&format!("* Generated (Unix): {}\n", ingest::now_unix()));
         md.push_str(&format!("* Runs ingested: {}\n", runs.len()));
-        md.push_str(&format!("* Watched directory: `{}`\n", self.input_dir.display()));
+        md.push_str(&format!(
+            "* Watched directory: `{}`\n",
+            self.input_dir.display()
+        ));
         md.push_str(&format!(
             "* Regression gate: Welch t-test, alpha={}, |t|>={}, effect floor {}%\n\n",
             self.gate.alpha, self.gate.min_abs_t, self.gate.min_relative_change_pct
@@ -440,9 +561,16 @@ impl Engine {
         if let Some(previous) = previous {
             let cmp = compare(latest, previous, self.gate);
             let indep = independence(latest, previous);
-            let headline = if current_rows_have_no_baseline(latest, previous) { "BASELINE_UNAVAILABLE" } else { cmp.headline() };
+            let headline = if current_rows_have_no_baseline(latest, previous) {
+                "BASELINE_UNAVAILABLE"
+            } else {
+                cmp.headline()
+            };
             md.push_str(&format!("## Comparison: **{}**\n\n", headline));
-            md.push_str(&format!("Compared: `{}`\n\nPrevious: `{}`\n\n", latest.source_path, previous.source_path));
+            md.push_str(&format!(
+                "Compared: `{}`\n\nPrevious: `{}`\n\n",
+                latest.source_path, previous.source_path
+            ));
             if !indep.is_independent() {
                 md.push_str(&format!(
                     "> **This is not a comparison.** {}. Every row is labelled SELF_COMPARISON and carries no finding.\n\n",
@@ -595,17 +723,29 @@ the gate alpha={}, |t|>={}, floor {}%.
             ("hybrid-kx", "X25519MLKEM768"),
             ("unclassified", "Unclassified (still processed)"),
         ] {
-            let n = runs.iter().flat_map(|r| r.rows.iter()).filter(|r| r.class.label() == class).count();
+            let n = runs
+                .iter()
+                .flat_map(|r| r.rows.iter())
+                .filter(|r| r.class.label() == class)
+                .count();
             md.push_str(&format!("* {label}: {n}\n"));
         }
         let unclassified = report::unclassified_names(&latest.rows);
         if !unclassified.is_empty() {
-            md.push_str(&format!("\nUnclassified benchmarks: {}\n", unclassified.join(", ")));
+            md.push_str(&format!(
+                "\nUnclassified benchmarks: {}\n",
+                unclassified.join(", ")
+            ));
         }
         md
     }
 
-    pub fn render_dashboard(&self, latest: Option<&BenchRun>, previous: Option<&BenchRun>, runs: &[BenchRun]) -> String {
+    pub fn render_dashboard(
+        &self,
+        latest: Option<&BenchRun>,
+        previous: Option<&BenchRun>,
+        runs: &[BenchRun],
+    ) -> String {
         let title = "Q-SHIELD Benchmark Intelligence";
         let mut body = String::new();
         body.push_str(&format!(
@@ -621,7 +761,9 @@ the gate alpha={}, |t|>={}, floor {}%.
         };
 
         let v = stats::validate_run(&latest.rows);
-        let prev_label = previous.map(|p| p.source_path.clone()).unwrap_or_else(|| "UNKNOWN".to_string());
+        let prev_label = previous
+            .map(|p| p.source_path.clone())
+            .unwrap_or_else(|| "UNKNOWN".to_string());
         body.push_str(&format!(
             "<section class=\"card\"><h2>Latest run</h2><p><code>{}</code></p><p>SHA-256 <code>{}</code></p><p>Previous run <code>{}</code></p><p>Reliability <b class=\"rel\">{}</b></p></section>",
             html_escape(&latest.source_path),
@@ -709,7 +851,10 @@ the gate alpha={}, |t|>={}, floor {}%.
             body.push_str("<li class=\"ok\">No row failed validation.</li>");
         }
         for r in fails {
-            body.push_str(&format!("<li class=\"crit\">{} is self-contradictory</li>", html_escape(&r.key)));
+            body.push_str(&format!(
+                "<li class=\"crit\">{} is self-contradictory</li>",
+                html_escape(&r.key)
+            ));
         }
         body.push_str("</ul></section>");
 
@@ -726,9 +871,16 @@ the gate alpha={}, |t|>={}, floor {}%.
         for (key, points) in &series {
             let cells: Vec<String> = points
                 .iter()
-                .map(|p| p.map(|x| format!("{x:.1}")).unwrap_or_else(|| "UNKNOWN".to_string()))
+                .map(|p| {
+                    p.map(|x| format!("{x:.1}"))
+                        .unwrap_or_else(|| "UNKNOWN".to_string())
+                })
                 .collect();
-            let note = if points.len() < 3 { "insufficient points for a trend" } else { " " };
+            let note = if points.len() < 3 {
+                "insufficient points for a trend"
+            } else {
+                " "
+            };
             body.push_str(&format!(
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 html_escape(key),
@@ -744,7 +896,8 @@ the gate alpha={}, |t|>={}, floor {}%.
 
 fn wrap_html(title: &str, body: &str) -> String {
     format!(
-        concat!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{title}</title><style>body{{font:15px/1.5 system-ui,sans-serif;margin:2rem;max-width:1100px}}table{{border-collapse:collapse;width:100%;margin:1rem 0}}th,td{{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:13px}}.card{{background:#f7f7f7;padding:1rem;border-radius:8px}}.v-reg{{color:#b00020;font-weight:700}}.v-imp{{color:#0a6b2b;font-weight:700}}.v-prel{{color:#8a6d00}}.v-none{{color:#555}}.crit{{color:#b00020}}.warn{{color:#8a6d00}}.ok{{color:#0a6b2b}}.unknown{{font-style:italic;color:#777}}.meta{{color:#666;font-size:13px}}code{{background:#eee;padding:1px 4px;border-radius:3px;font-size:12px}}</style></head><body><h1>{title}</h1>{body}</body></html>"
+        concat!(
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{title}</title><style>body{{font:15px/1.5 system-ui,sans-serif;margin:2rem;max-width:1100px}}table{{border-collapse:collapse;width:100%;margin:1rem 0}}th,td{{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:13px}}.card{{background:#f7f7f7;padding:1rem;border-radius:8px}}.v-reg{{color:#b00020;font-weight:700}}.v-imp{{color:#0a6b2b;font-weight:700}}.v-prel{{color:#8a6d00}}.v-none{{color:#555}}.crit{{color:#b00020}}.warn{{color:#8a6d00}}.ok{{color:#0a6b2b}}.unknown{{font-style:italic;color:#777}}.meta{{color:#666;font-size:13px}}code{{background:#eee;padding:1px 4px;border-radius:3px;font-size:12px}}</style></head><body><h1>{title}</h1>{body}</body></html>"
         ),
         title = html_escape(title),
         body = body
@@ -773,8 +926,12 @@ impl Independence {
     pub fn reason(&self) -> &'static str {
         match self {
             Self::Independent => "independent artifacts over distinct captures",
-            Self::SameArtifact => "the previous and latest artifacts are the same file content (identical SHA-256)",
-            Self::SameMeasurement => "the previous and latest artifacts record the same measurement",
+            Self::SameArtifact => {
+                "the previous and latest artifacts are the same file content (identical SHA-256)"
+            }
+            Self::SameMeasurement => {
+                "the previous and latest artifacts record the same measurement"
+            }
             Self::SameRows => "the previous and latest artifacts carry rows from the same capture",
         }
     }
@@ -862,8 +1019,16 @@ pub fn compare(latest: &BenchRun, previous: &BenchRun, gate: GateConfig) -> Comp
             cmp
         })
         .collect();
-    let missing: Vec<String> = previous_rows.keys().filter(|k| !latest_rows.contains_key(*k)).cloned().collect();
-    let added: Vec<String> = latest_rows.keys().filter(|k| !previous_rows.contains_key(*k)).cloned().collect();
+    let missing: Vec<String> = previous_rows
+        .keys()
+        .filter(|k| !latest_rows.contains_key(*k))
+        .cloned()
+        .collect();
+    let added: Vec<String> = latest_rows
+        .keys()
+        .filter(|k| !previous_rows.contains_key(*k))
+        .cloned()
+        .collect();
 
     Comparison {
         latest: Some(latest.clone()),
@@ -880,8 +1045,9 @@ pub fn compare(latest: &BenchRun, previous: &BenchRun, gate: GateConfig) -> Comp
 /// i.e. the record holds no usable baseline for this measurement.
 fn current_rows_have_no_baseline(latest: &BenchRun, previous: &BenchRun) -> bool {
     let shared = latest.shared_keys(previous);
-    shared.is_empty() || shared.iter().all(|k| {
-        let m = |r: &BenchRun| r.row(k).and_then(|x| x.median_us);
-        m(latest).is_none() || m(previous).is_none()
-    })
+    shared.is_empty()
+        || shared.iter().all(|k| {
+            let m = |r: &BenchRun| r.row(k).and_then(|x| x.median_us);
+            m(latest).is_none() || m(previous).is_none()
+        })
 }

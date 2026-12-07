@@ -36,7 +36,7 @@
       "severity": "warn"
     }
   ],
-  "generated_unix": 1796654702,
+  "generated_unix": 1796655449,
   "methodology": {
     "confidence_interval": "mean +/- 1.96*stddev/sqrt(n), computed by qshield-bench around the MEAN",
     "high_variability": "coefficient of variation >= 0.30",

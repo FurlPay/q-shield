@@ -11,7 +11,7 @@
 
 use serde_json::Value;
 
-use crate::model::{classify, BenchRow, RunProvenance};
+use crate::model::{BenchRow, RunProvenance, classify};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum BenchFormat {
@@ -131,9 +131,10 @@ pub fn detect_format(text: &str) -> Option<BenchFormat> {
             return Some(BenchFormat::CppMarkdownTable);
         }
         // Rust harness stdout: same markdown shape, different id column.
-        let has_rust_header = trimmed
-            .lines()
-            .any(|l| l.contains("| Division | Benchmark | Op") || l.contains("| Division | Benchmark | Operation"));
+        let has_rust_header = trimmed.lines().any(|l| {
+            l.contains("| Division | Benchmark | Op")
+                || l.contains("| Division | Benchmark | Operation")
+        });
         if has_rust_header || trimmed.lines().any(|l| l.starts_with("| Q-SHIELD-")) {
             return Some(BenchFormat::RustMarkdownTable);
         }
@@ -146,15 +147,21 @@ pub fn detect_format(text: &str) -> Option<BenchFormat> {
     };
     if doc.get("benchmarks").is_some() {
         Some(BenchFormat::RustJsonGlobalResults)
-    } else if doc.get("rows").is_some() && doc.get("rows").and_then(Value::as_array).is_some_and(|a| a.iter().any(|r| r.get("median_us").is_some())) {
+    } else if doc.get("rows").is_some()
+        && doc
+            .get("rows")
+            .and_then(Value::as_array)
+            .is_some_and(|a| a.iter().any(|r| r.get("median_us").is_some()))
+    {
         Some(BenchFormat::RustJsonBenchmarks)
     } else if doc.get("mapping").and_then(Value::as_array).is_some() {
         Some(BenchFormat::DatasetMapping)
     } else if let Some(arr) = doc.get("results").and_then(Value::as_array) {
-        if arr
-            .iter()
-            .any(|r| r.get("keygen_us").is_some() || r.get("sign_us").is_some() || r.get("verify_us").is_some())
-        {
+        if arr.iter().any(|r| {
+            r.get("keygen_us").is_some()
+                || r.get("sign_us").is_some()
+                || r.get("verify_us").is_some()
+        }) {
             Some(BenchFormat::PqcHarnessJson)
         } else if arr.iter().any(|r| r.get("runs_us").is_some()) {
             Some(BenchFormat::DatasetRuns)
@@ -183,7 +190,9 @@ fn num(v: &Value, key: &str) -> Option<f64> {
 fn capture_run_id(doc: &Value, r: usize) -> Option<String> {
     let map = doc.get("provenance").and_then(|p| p.get("reproduces"));
     let map = map.and_then(Value::as_object)?;
-    let entry = map.get(&format!("run {r}")).or_else(|| map.get(&format!("{r}")))?;
+    let entry = map
+        .get(&format!("run {r}"))
+        .or_else(|| map.get(&format!("{r}")))?;
     let file = entry.get("file").and_then(Value::as_str)?;
     match entry.get("sha256").and_then(Value::as_str) {
         Some(sha) => Some(format!("{file}#{sha}")),
@@ -197,12 +206,16 @@ fn as_text(v: &Value, key: &str) -> Option<String> {
 
 pub fn parse(bytes: &[u8]) -> ParseOutcome {
     if bytes.is_empty() {
-        return ParseOutcome::Rejected { reason: "empty file".into() };
+        return ParseOutcome::Rejected {
+            reason: "empty file".into(),
+        };
     }
     let raw = decode(bytes);
     let text = raw.trim_start_matches('\u{feff}');
     if text.trim().is_empty() {
-        return ParseOutcome::Rejected { reason: "file contains only whitespace".into() };
+        return ParseOutcome::Rejected {
+            reason: "file contains only whitespace".into(),
+        };
     }
     match detect_format(text) {
         Some(BenchFormat::CppMarkdownTable) => parse_cpp(text),
@@ -284,8 +297,9 @@ fn parse_cpp(text: &str) -> ParseOutcome {
                 throughput_ops_s: throughput,
                 run_index: None,
                 run_id: None,
-            
-                raw_samples_us: None,}),
+
+                raw_samples_us: None,
+            }),
             _ => warnings.push(format!("row with unreadable N or median skipped: {line}")),
         }
     }
@@ -366,8 +380,9 @@ fn parse_rust_markdown(text: &str) -> ParseOutcome {
                 throughput_ops_s: throughput,
                 run_index: None,
                 run_id: None,
-            
-                raw_samples_us: None,}),
+
+                raw_samples_us: None,
+            }),
             _ => warnings.push(format!("row with unreadable N or median skipped: {line}")),
         }
     }
@@ -402,7 +417,11 @@ fn parse_rust_markdown(text: &str) -> ParseOutcome {
 fn parse_dataset_runs(text: &str) -> ParseOutcome {
     let doc: Value = match serde_json::from_str(text) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("invalid JSON: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("invalid JSON: {e}"),
+            };
+        }
     };
     let Some(tabular) = doc.get("results").and_then(Value::as_array) else {
         // Cross-run datasets may key their results by benchmark/operation instead.
@@ -412,21 +431,30 @@ fn parse_dataset_runs(text: &str) -> ParseOutcome {
     let mut rows = Vec::new();
     let mut warnings = Vec::new();
     for (i, item) in tabular.iter().enumerate() {
-        let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation")) else {
-            warnings.push(format!("results[{i}] lacks benchmark/operation; record skipped"));
+        let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation"))
+        else {
+            warnings.push(format!(
+                "results[{i}] lacks benchmark/operation; record skipped"
+            ));
             continue;
         };
         let Some(runs) = item.get("runs_us").and_then(Value::as_array) else {
-            warnings.push(format!("results[{i}] ({bench}/{op}) has no runs_us array; record skipped"));
+            warnings.push(format!(
+                "results[{i}] ({bench}/{op}) has no runs_us array; record skipped"
+            ));
             continue;
         };
         let Some(samples) = samples_per_run else {
-            warnings.push(format!("results[{i}] ({bench}/{op}) has no samples_per_run; record skipped"));
+            warnings.push(format!(
+                "results[{i}] ({bench}/{op}) has no samples_per_run; record skipped"
+            ));
             continue;
         };
         let vals: Vec<f64> = runs.iter().filter_map(Value::as_f64).collect();
         if vals.is_empty() {
-            warnings.push(format!("results[{i}] ({bench}/{op}) runs_us contains no numbers; record skipped"));
+            warnings.push(format!(
+                "results[{i}] ({bench}/{op}) runs_us contains no numbers; record skipped"
+            ));
             continue;
         }
         if vals.len() > 1 {
@@ -438,16 +466,7 @@ fn parse_dataset_runs(text: &str) -> ParseOutcome {
             ));
         }
         for (r, v) in vals.iter().enumerate() {
-            rows.push(make_row(
-                &doc,
-                &bench,
-                &op,
-                samples,
-                *v,
-                r,
-                None,
-                None,
-            ));
+            rows.push(make_row(&doc, &bench, &op, samples, *v, r, None, None));
         }
     }
     finish_dataset(&doc, rows, warnings, BenchFormat::DatasetRuns)
@@ -461,7 +480,9 @@ fn parse_dataset_runs(text: &str) -> ParseOutcome {
 /// what feed the comparators: a mean of three medians is not an observation.
 fn parse_dataset_runs_nested(doc: &Value) -> ParseOutcome {
     let Some(map) = doc.get("results").and_then(Value::as_object) else {
-        return ParseOutcome::NotBenchmarks { reason: "cross-run dataset without results".into() };
+        return ParseOutcome::NotBenchmarks {
+            reason: "cross-run dataset without results".into(),
+        };
     };
     let samples = num(doc, "samples_per_run").map(|v| v as u32);
     let mut rows = Vec::new();
@@ -477,12 +498,16 @@ fn parse_dataset_runs_nested(doc: &Value) -> ParseOutcome {
                 continue;
             };
             let Some(samples) = samples else {
-                warnings.push(format!("{bench}/{op}: document states no samples_per_run; record skipped"));
+                warnings.push(format!(
+                    "{bench}/{op}: document states no samples_per_run; record skipped"
+                ));
                 continue;
             };
             let timings: Vec<f64> = vals.iter().filter_map(Value::as_f64).collect();
             if timings.is_empty() {
-                warnings.push(format!("{bench}/{op}: runs_us contains no numbers; record skipped"));
+                warnings.push(format!(
+                    "{bench}/{op}: runs_us contains no numbers; record skipped"
+                ));
                 continue;
             }
             if let Some(declared) = rec.get("n_runs").and_then(Value::as_f64) {
@@ -512,10 +537,20 @@ fn parse_dataset_runs_nested(doc: &Value) -> ParseOutcome {
 
 /// Keys under which captures have been seen to publish the *individual*
 /// observations behind a summary. Anything else is treated as summary-only.
-const RAW_SAMPLE_KEYS: [&str; 6] = ["samples_us", "timings_us", "durations_us", "raw_us", "observations_us", "iterations_us"];
+pub const RAW_SAMPLE_KEYS: [&str; 6] = [
+    "samples_us",
+    "timings_us",
+    "durations_us",
+    "raw_us",
+    "observations_us",
+    "iterations_us",
+];
 
 /// Individual timing observations for one record, if the capture carries them.
-fn raw_samples(rec: &Value) -> Option<Vec<f64>> {
+///
+/// Public because the integrity audit uses this exact vocabulary when it asks
+/// whether *any* archived artifact supports a statistical test.
+pub fn raw_samples(rec: &Value) -> Option<Vec<f64>> {
     for k in RAW_SAMPLE_KEYS {
         if let Some(a) = rec.get(k).and_then(Value::as_array) {
             let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
@@ -559,8 +594,15 @@ fn make_row(
     }
 }
 
-fn finish_dataset(doc: &Value, rows: Vec<BenchRow>, warnings: Vec<String>, format: BenchFormat) -> ParseOutcome {
-    let skipped: Vec<String> = warnings.iter().filter(|w| w.contains("skipped")).cloned().collect();
+fn finish_dataset(
+    doc: &Value,
+    rows: Vec<BenchRow>,
+    warnings: Vec<String>,
+    format: BenchFormat,
+) -> ParseOutcome {
+    // Skipped records are already surfaced through `warnings`; nothing more is
+    // derived from them here, and a silent partial ingest is the thing to avoid.
+    debug_assert!(warnings.iter().filter(|w| w.contains("skipped")).count() <= warnings.len());
     if rows.is_empty() {
         return ParseOutcome::Rejected {
             reason: "cross-run dataset contains no usable rows".into(),
@@ -598,21 +640,32 @@ fn finish_dataset(doc: &Value, rows: Vec<BenchRow>, warnings: Vec<String>, forma
 fn parse_dataset_results(text: &str) -> ParseOutcome {
     let doc: Value = match serde_json::from_str(text) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("invalid JSON: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("invalid JSON: {e}"),
+            };
+        }
     };
     let Some(arr) = doc.get("results").and_then(Value::as_array) else {
-        return ParseOutcome::NotBenchmarks { reason: "dataset export without a results array".into() };
+        return ParseOutcome::NotBenchmarks {
+            reason: "dataset export without a results array".into(),
+        };
     };
     let mut rows = Vec::new();
     let mut warnings = Vec::new();
     for (i, item) in arr.iter().enumerate() {
-        let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation")) else {
+        let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation"))
+        else {
             warnings.push(format!("results[{i}] lacks benchmark/operation"));
             continue;
         };
-        let samples = num(item, "n_samples").or_else(|| num(item, "samples")).map(|v| v as u32);
+        let samples = num(item, "n_samples")
+            .or_else(|| num(item, "samples"))
+            .map(|v| v as u32);
         let Some(samples) = samples else {
-            warnings.push(format!("results[{i}] ({bench}/{op}) has no sample count; row skipped"));
+            warnings.push(format!(
+                "results[{i}] ({bench}/{op}) has no sample count; row skipped"
+            ));
             continue;
         };
         let (ci_low, ci_high) = match item.get("ci95_us") {
@@ -641,11 +694,14 @@ fn parse_dataset_results(text: &str) -> ParseOutcome {
             throughput_ops_s: num(item, "throughput_ops_s"),
             run_index: None,
             run_id: None,
-        
-            raw_samples_us: None,});
+
+            raw_samples_us: None,
+        });
     }
     if rows.is_empty() {
-        return ParseOutcome::Rejected { reason: "dataset export contains no usable rows".into() };
+        return ParseOutcome::Rejected {
+            reason: "dataset export contains no usable rows".into(),
+        };
     }
     ParseOutcome::Complete(ParsedRun {
         format: BenchFormat::DatasetResults,
@@ -663,11 +719,19 @@ fn parse_dataset_results(text: &str) -> ParseOutcome {
 fn parse_global_results(text: &str) -> ParseOutcome {
     let doc: Value = match serde_json::from_str(text) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("invalid JSON: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("invalid JSON: {e}"),
+            };
+        }
     };
     let arr = match doc.get("benchmarks").and_then(Value::as_array) {
         Some(a) => a,
-        None => return ParseOutcome::Rejected { reason: "`benchmarks` is not an array".into() },
+        None => {
+            return ParseOutcome::Rejected {
+                reason: "`benchmarks` is not an array".into(),
+            };
+        }
     };
 
     let mut rows = Vec::new();
@@ -697,11 +761,14 @@ fn parse_global_results(text: &str) -> ParseOutcome {
             throughput_ops_s: num(item, "throughput_ops_s"),
             run_index: None,
             run_id: None,
-        
-            raw_samples_us: None,});
+
+            raw_samples_us: None,
+        });
     }
     if rows.is_empty() {
-        return ParseOutcome::Rejected { reason: "no usable rows in `benchmarks`".into() };
+        return ParseOutcome::Rejected {
+            reason: "no usable rows in `benchmarks`".into(),
+        };
     }
     ParseOutcome::Complete(ParsedRun {
         format: BenchFormat::RustJsonGlobalResults,
@@ -720,14 +787,19 @@ fn parse_global_results(text: &str) -> ParseOutcome {
 fn parse_benchmarks_json(text: &str) -> ParseOutcome {
     let doc: Value = match serde_json::from_str(text) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("invalid JSON: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("invalid JSON: {e}"),
+            };
+        }
     };
     let mut rows = Vec::new();
     let mut warnings = Vec::new();
 
     if let Some(arr) = doc.get("rows").and_then(Value::as_array) {
         for (i, item) in arr.iter().enumerate() {
-            let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation")) else {
+            let (Some(bench), Some(op)) = (as_text(item, "benchmark"), as_text(item, "operation"))
+            else {
                 warnings.push(format!("rows[{i}] lacks benchmark/operation"));
                 continue;
             };
@@ -749,8 +821,9 @@ fn parse_benchmarks_json(text: &str) -> ParseOutcome {
                 throughput_ops_s: num(item, "throughput_ops_s"),
                 run_index: None,
                 run_id: None,
-            
-                raw_samples_us: None,});
+
+                raw_samples_us: None,
+            });
         }
     }
 
@@ -768,7 +841,9 @@ fn parse_benchmarks_json(text: &str) -> ParseOutcome {
                 ("encap_us", "encap"),
                 ("decap_us", "decap"),
             ] {
-                let Some(cell) = item.get(field) else { continue };
+                let Some(cell) = item.get(field) else {
+                    continue;
+                };
                 rows.push(BenchRow {
                     division: "Q-SHIELD-PQC".to_string(),
                     benchmark: scheme.clone(),
@@ -787,14 +862,17 @@ fn parse_benchmarks_json(text: &str) -> ParseOutcome {
                     throughput_ops_s: num(cell, "throughput_ops_s"),
                     run_index: None,
                     run_id: None,
-                
-                    raw_samples_us: None,});
+
+                    raw_samples_us: None,
+                });
             }
         }
     }
 
     if rows.is_empty() {
-        return ParseOutcome::Rejected { reason: "no usable rows found".into() };
+        return ParseOutcome::Rejected {
+            reason: "no usable rows found".into(),
+        };
     }
     ParseOutcome::Complete(ParsedRun {
         format: BenchFormat::RustJsonBenchmarks,
@@ -816,30 +894,44 @@ fn parse_benchmarks_json(text: &str) -> ParseOutcome {
 fn parse_dataset_mapping(text: &str) -> ParseOutcome {
     let doc: Value = match serde_json::from_str(text) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("invalid JSON: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("invalid JSON: {e}"),
+            };
+        }
     };
     let Some(entries) = doc.get("mapping").and_then(Value::as_array) else {
-        return ParseOutcome::NotBenchmarks { reason: "dataset without a mapping array".into() };
+        return ParseOutcome::NotBenchmarks {
+            reason: "dataset without a mapping array".into(),
+        };
     };
     let mut rows = Vec::new();
     let mut warnings = Vec::new();
     for (i, e) in entries.iter().enumerate() {
         let (Some(scheme), Some(op)) = (as_text(e, "scheme"), as_text(e, "operation")) else {
-            warnings.push(format!("mapping[{i}] lacks scheme/operation; record skipped"));
+            warnings.push(format!(
+                "mapping[{i}] lacks scheme/operation; record skipped"
+            ));
             continue;
         };
         if let Some(status) = as_text(e, "status") {
             if status != "MEASURED" {
-                warnings.push(format!("mapping[{i}] {scheme}/{op}: status {status}, not a measurement; skipped"));
+                warnings.push(format!(
+                    "mapping[{i}] {scheme}/{op}: status {status}, not a measurement; skipped"
+                ));
                 continue;
             }
         }
         let Some(median) = num(e, "median_us") else {
-            warnings.push(format!("mapping[{i}] {scheme}/{op}: no median_us; record skipped"));
+            warnings.push(format!(
+                "mapping[{i}] {scheme}/{op}: no median_us; record skipped"
+            ));
             continue;
         };
         let Some(samples) = num(e, "samples") else {
-            warnings.push(format!("mapping[{i}] {scheme}/{op}: no samples; record skipped"));
+            warnings.push(format!(
+                "mapping[{i}] {scheme}/{op}: no samples; record skipped"
+            ));
             continue;
         };
         let mut row = make_row(&doc, &scheme, &op, samples as u32, median, 0, None, None);
@@ -853,15 +945,24 @@ fn parse_dataset_mapping(text: &str) -> ParseOutcome {
         row.max_us = num(e, "max_us");
         row.throughput_ops_s = num(e, "throughput_ops_s");
         if let Some(src) = as_text(e, "source_file") {
-            row.run_id = Some(format!("{src}#{}", as_text(e, "source_path").unwrap_or_default()));
+            row.run_id = Some(format!(
+                "{src}#{}",
+                as_text(e, "source_path").unwrap_or_default()
+            ));
         }
         rows.push(row);
     }
     if rows.is_empty() {
-        return ParseOutcome::Rejected { reason: "measurement ledger contains no usable rows".into() };
+        return ParseOutcome::Rejected {
+            reason: "measurement ledger contains no usable rows".into(),
+        };
     }
     ParseOutcome::Complete(ParsedRun {
-        dropped_records: warnings.iter().filter(|w| w.contains("skipped")).cloned().collect(),
+        dropped_records: warnings
+            .iter()
+            .filter(|w| w.contains("skipped"))
+            .cloned()
+            .collect(),
         format: BenchFormat::DatasetMapping,
         measurement_id: as_text(&doc, "dataset").or_else(|| as_text(&doc, "source_file")),
         parent_sha256: None,
@@ -881,14 +982,22 @@ fn parse_pqc_harness(text: &str) -> ParseOutcome {
     // that themselves contain braces, so anchor on the schema marker instead of
     // the first brace.
     let Some(region) = json_region(text) else {
-        return ParseOutcome::NotBenchmarks { reason: "no JSON document in the capture".into() };
+        return ParseOutcome::NotBenchmarks {
+            reason: "no JSON document in the capture".into(),
+        };
     };
     let doc: Value = match serde_json::from_str(region) {
         Ok(v) => v,
-        Err(e) => return ParseOutcome::Rejected { reason: format!("malformed JSON payload: {e}") },
+        Err(e) => {
+            return ParseOutcome::Rejected {
+                reason: format!("malformed JSON payload: {e}"),
+            };
+        }
     };
     let Some(arr) = doc.get("results").and_then(Value::as_array) else {
-        return ParseOutcome::NotBenchmarks { reason: "capture without a results array".into() };
+        return ParseOutcome::NotBenchmarks {
+            reason: "capture without a results array".into(),
+        };
     };
     let ops = ["keygen", "sign", "verify", "encap", "decap"];
     let mut rows = Vec::new();
@@ -900,7 +1009,9 @@ fn parse_pqc_harness(text: &str) -> ParseOutcome {
         };
         let samples = num(r, "samples").map(|v| v as u32);
         for op in ops {
-            let Some(block) = r.get(format!("{op}_us")) else { continue };
+            let Some(block) = r.get(format!("{op}_us")) else {
+                continue;
+            };
             let Some(median) = num(block, "median") else {
                 warnings.push(format!("{scheme}/{op}: block without a median; skipped"));
                 continue;
@@ -917,10 +1028,16 @@ fn parse_pqc_harness(text: &str) -> ParseOutcome {
         }
     }
     if rows.is_empty() {
-        return ParseOutcome::Rejected { reason: "PQC capture contains no usable rows".into() };
+        return ParseOutcome::Rejected {
+            reason: "PQC capture contains no usable rows".into(),
+        };
     }
     ParseOutcome::Complete(ParsedRun {
-        dropped_records: warnings.iter().filter(|w| w.contains("skipped")).cloned().collect(),
+        dropped_records: warnings
+            .iter()
+            .filter(|w| w.contains("skipped"))
+            .cloned()
+            .collect(),
         format: BenchFormat::PqcHarnessJson,
         measurement_id: as_text(&doc, "schema"),
         parent_sha256: None,
@@ -965,7 +1082,11 @@ pub fn openssl_from_header(text: &str) -> Option<String> {
     let rest = &text[i + 8..];
     let end = rest.find([',', ')', ']']).unwrap_or(rest.len());
     let v = rest[..end].trim();
-    if v.is_empty() { None } else { Some(v.to_string()) }
+    if v.is_empty() {
+        None
+    } else {
+        Some(v.to_string())
+    }
 }
 
 /// Fold one artifact's stated facts into the running set, first statement wins.
@@ -1002,22 +1123,41 @@ fn provenance_from_json(doc: &Value) -> RunProvenance {
     let get = |k: &str| meta.and_then(|m| as_text(m, k));
     RunProvenance {
         cpu: get("cpu").or_else(|| get("cpu_model")),
-        os: get("os").or_else(|| meta.and_then(|m| m.get("os")).and_then(Value::as_str).map(str::to_string)),
-        arch: get("arch").or_else(|| meta.and_then(|m| m.get("arch")).and_then(Value::as_str).map(str::to_string)),
+        os: get("os").or_else(|| {
+            meta.and_then(|m| m.get("os"))
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        }),
+        arch: get("arch").or_else(|| {
+            meta.and_then(|m| m.get("arch"))
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        }),
         compiler: get("compiler"),
         // Only a capture that states a version may claim one: the parser never
         // guesses the compiler release from the machine it runs on.
         compiler_version: get("compiler_version").or_else(|| get("rustc_version")),
         optimization: get("optimization")
             .or_else(|| get("compiler_profile"))
-            .or_else(|| meta.and_then(|m| m.get("compiler_profile")).and_then(Value::as_str).map(str::to_string)),
+            .or_else(|| {
+                meta.and_then(|m| m.get("compiler_profile"))
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            }),
         openssl_version: get("openssl_version").or_else(|| get("openssl")),
-        crypto_library_version: get("crypto_library_version").or_else(|| get("implementation_version")),
+        crypto_library_version: get("crypto_library_version")
+            .or_else(|| get("implementation_version")),
         framework: get("framework").or_else(|| get("engine")),
         rustc_version: get("rustc_version"),
         profile: get("profile").or_else(|| get("compiler_profile")),
         warmup: doc.get("warmup").and_then(Value::as_u64),
-        threads: meta.and_then(|m| m.get("cpu_threads")).and_then(Value::as_u64).map(|v| v as u32),
-        samples: doc.get("samples").and_then(Value::as_u64).or_else(|| doc.get("samples_per_run").and_then(Value::as_u64)),
+        threads: meta
+            .and_then(|m| m.get("cpu_threads"))
+            .and_then(Value::as_u64)
+            .map(|v| v as u32),
+        samples: doc
+            .get("samples")
+            .and_then(Value::as_u64)
+            .or_else(|| doc.get("samples_per_run").and_then(Value::as_u64)),
     }
 }

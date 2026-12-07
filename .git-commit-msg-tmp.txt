@@ -1,0 +1,9 @@
+Fix CI-blocking cargo run ambiguity and drop build tooling from the manifest
+
+cargo run -p qshield-bench failed with exit 101: two binaries (bench_watch,
+qshield-bench) and no selector. The benchmark-regression workflow and the
+documented command in BENCHMARKS.md both depend on the default binary, so
+restore it with default-run instead of changing every caller.
+
+Also remove the dead-code warnings (the raw-observation vocabulary is now
+part of the public surface the integrity audit uses) and format qshield-bench.

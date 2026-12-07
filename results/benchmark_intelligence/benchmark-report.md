@@ -2,7 +2,7 @@
 
 Generated automatically by the `qshield-bench` benchmark intelligence pipeline.
 
-* Generated (Unix): 1796654702
+* Generated (Unix): 1796655449
 * Runs ingested: 10
 * Watched directory: `C:\Users\ashut\Downloads\ECC security research\q-shield\crates\..\results\benchmark_runs\2026-12-07-qshield-bench`
 * Regression gate: Welch t-test, alpha=0.01, |t|>=2.5, effect floor 2%
@@ -10,7 +10,7 @@ Generated automatically by the `qshield-bench` benchmark intelligence pipeline.
 ## Latest run
 
 * Source: `dataset-cpp-runs.json`
-* Run key: `derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d:05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5:1796654702`
+* Run key: `derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d:05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5:1796655449`
 * SHA-256: `05ac1226f373864aca2a6144c85b59d242e5a2a9811d5917750a6a289cfa7fb5`
 * Measurement: `derived:057ca03250cd703a6a12406de79ad4422afda9e70bf51560a0165b86fe6c920d`
 * Format: dataset

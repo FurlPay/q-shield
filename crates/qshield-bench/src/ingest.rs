@@ -20,7 +20,10 @@ use crate::model::{BenchRun, RunProvenance};
 use crate::parse::{self, BenchFormat, ParseOutcome};
 
 pub fn now_unix() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -82,8 +85,12 @@ impl IngestIndex {
     }
 
     fn remember(&mut self, run: &BenchRun) {
-        self.by_hash.entry(run.source_sha256.clone()).or_insert_with(|| run.source_path.clone());
-        self.by_identity.entry(run.identity()).or_insert_with(|| run.source_path.clone());
+        self.by_hash
+            .entry(run.source_sha256.clone())
+            .or_insert_with(|| run.source_path.clone());
+        self.by_identity
+            .entry(run.identity())
+            .or_insert_with(|| run.source_path.clone());
     }
 }
 
@@ -133,9 +140,19 @@ pub fn scan_dir(dir: &Path) -> std::io::Result<Vec<SourceFile>> {
             .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
-        files.push(SourceFile { path: entry.path(), name, modified_unix, size: meta.len(), role: Role::Historical });
+        files.push(SourceFile {
+            path: entry.path(),
+            name,
+            modified_unix,
+            size: meta.len(),
+            role: Role::Historical,
+        });
     }
-    files.sort_by(|a, b| b.modified_unix.cmp(&a.modified_unix).then_with(|| a.name.cmp(&b.name)));
+    files.sort_by(|a, b| {
+        b.modified_unix
+            .cmp(&a.modified_unix)
+            .then_with(|| a.name.cmp(&b.name))
+    });
     for (i, f) in files.iter_mut().enumerate() {
         f.role = classify_role(&f.name, i);
     }
@@ -152,7 +169,10 @@ pub fn read_complete(path: &Path) -> std::io::Result<Vec<u8>> {
     if buf.len() as u64 != expected {
         return Err(std::io::Error::new(
             std::io::ErrorKind::UnexpectedEof,
-            format!("short read: got {} of {expected} bytes (file still being written?)", buf.len()),
+            format!(
+                "short read: got {} of {expected} bytes (file still being written?)",
+                buf.len()
+            ),
         ));
     }
     Ok(buf)
@@ -177,11 +197,17 @@ pub fn ingest_file_with_env(
     override_run_id: Option<String>,
     env: Option<&mut crate::parse::EnvironmentFacts>,
 ) -> IngestOutcome {
-    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
     let bytes = match read_complete(path) {
         Ok(b) => b,
         Err(e) => {
-            return IngestOutcome::Rejected { path: name, reason: format!("read failed: {e}") };
+            return IngestOutcome::Rejected {
+                path: name,
+                reason: format!("read failed: {e}"),
+            };
         }
     };
     let sha = sha256_hex(&bytes);
@@ -204,7 +230,10 @@ pub fn ingest_file_with_env(
         _ => format!("sha256:{sha}"),
     };
     if index.already_seen(&sha, &identity) {
-        return IngestOutcome::Duplicate { path: name, sha256: sha };
+        return IngestOutcome::Duplicate {
+            path: name,
+            sha256: sha,
+        };
     }
 
     let modified_unix = fs::metadata(path)

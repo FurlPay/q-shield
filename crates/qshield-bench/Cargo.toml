@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "FurlPay Q-SHIELD Global Benchmarking Orchestrator: N>=30 statistical distributions, circuit space-time metrics, BIP-340 Schnorr vs FIPS 203/204, recursion, and Welch t-test side-channel telemetry."
+# Documentation and CI both invoke `cargo run -p qshield-bench` without a --bin
+# selector, so the repository's original binary must stay the default.
+default-run = "qshield-bench"
 
 [dependencies]
 qshield-zk = { path = "../qshield-zk" }

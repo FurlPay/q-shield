@@ -10,9 +10,16 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-fn row(division: &str, benchmark: &str, operation: &str, mean: f64, sd: f64, samples: u32) -> Value {
+fn row(
+    division: &str,
+    benchmark: &str,
+    operation: &str,
+    mean: f64,
+    sd: f64,
+    samples: u32,
+) -> Value {
     json!({
         "division": division,
         "benchmark": benchmark,
@@ -63,7 +70,15 @@ fn write(dir: &Path, name: &str, doc: &Value) -> io::Result<()> {
 /// Running `bench_watch --input dir` afterwards ingests, compares and
 /// renders both without any manual data entry.
 pub fn prepare(dir: &Path) -> io::Result<()> {
-    write(dir, "run-baseline-synthetic.json", &synthetic_run("baseline", 1, 40, 1.0))?;
-    write(dir, "run-regressed-synthetic.json", &synthetic_run("regressed", 2, 40, 1.5))?;
+    write(
+        dir,
+        "run-baseline-synthetic.json",
+        &synthetic_run("baseline", 1, 40, 1.0),
+    )?;
+    write(
+        dir,
+        "run-regressed-synthetic.json",
+        &synthetic_run("regressed", 2, 40, 1.5),
+    )?;
     Ok(())
 }

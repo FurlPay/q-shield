@@ -41,7 +41,9 @@ fn main() {
             }
             "--prepare-demo" => prepare_demo = true,
             "-h" | "--help" => {
-                eprintln!("usage: bench_watch [--once] [--interval SECS] [--input DIR] [--output DIR]");
+                eprintln!(
+                    "usage: bench_watch [--once] [--interval SECS] [--input DIR] [--output DIR]"
+                );
                 return;
             }
             other => {
@@ -102,7 +104,11 @@ fn run_once(engine: &mut Engine) -> i32 {
     }
 
     print_alerts(&outcome.alerts);
-    if outcome.alerts.iter().any(|a| a.severity == "critical") { 1 } else { 0 }
+    if outcome.alerts.iter().any(|a| a.severity == "critical") {
+        1
+    } else {
+        0
+    }
 }
 
 fn print_alerts(alerts: &[Alert]) {
@@ -111,7 +117,10 @@ fn print_alerts(alerts: &[Alert]) {
         println!("alerts: none");
     }
     for a in shown {
-        println!("[{}] {} :: {} - {}", a.severity, a.kind, a.subject, a.detail);
+        println!(
+            "[{}] {} :: {} - {}",
+            a.severity, a.kind, a.subject, a.detail
+        );
     }
     let info = alerts.iter().filter(|a| a.severity == "info").count();
     if info > 0 {

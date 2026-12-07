@@ -32,5 +32,5 @@ pub mod watch;
 #[cfg(test)]
 mod tests;
 
-pub use model::{classify, AlgorithmClass, BenchRow, BenchRun, RunProvenance};
+pub use model::{AlgorithmClass, BenchRow, BenchRun, RunProvenance, classify};
 pub use stats::{GateConfig, Reliability, RowComparison, RunValidation, Verdict};

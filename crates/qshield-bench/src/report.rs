@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::model::{AlgorithmClass, BenchRun};
 use crate::stats::{Check, Delta, GateConfig, RowComparison, Severity, Verdict};
@@ -28,23 +28,42 @@ pub struct Comparison {
 
 impl Comparison {
     pub fn confirmed_regressions(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict.is_confirmed_regression()).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict.is_confirmed_regression())
+            .collect()
     }
     pub fn confirmed_improvements(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict == Verdict::Improvement).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict == Verdict::Improvement)
+            .collect()
     }
     pub fn inconclusive(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict == Verdict::Inconclusive).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict == Verdict::Inconclusive)
+            .collect()
     }
     pub fn incomplete_data(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict == Verdict::IncompleteData).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict == Verdict::IncompleteData)
+            .collect()
     }
     pub fn insufficient_data(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict == Verdict::InsufficientData).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict == Verdict::InsufficientData)
+            .collect()
     }
     /// How many rows actually completed a statistical test.
     pub fn tests_performed(&self) -> usize {
-        let tested = self.rows.iter().filter(|r| r.statistical_status.test_performed()).count();
+        let tested = self
+            .rows
+            .iter()
+            .filter(|r| r.statistical_status.test_performed())
+            .count();
         let _ = tested;
         self.rows
             .iter()
@@ -52,7 +71,10 @@ impl Comparison {
             .count()
     }
     pub fn no_significant_change(&self) -> Vec<&RowComparison> {
-        self.rows.iter().filter(|r| r.verdict == Verdict::NoSignificantChange).collect()
+        self.rows
+            .iter()
+            .filter(|r| r.verdict == Verdict::NoSignificantChange)
+            .collect()
     }
     /// Present, per row, of the fields a comparison needs. Recorded so that an
     /// observer can see exactly which measurements were absent rather than
@@ -61,24 +83,72 @@ impl Comparison {
         let mut m = serde_json::Map::new();
         let count = |f: fn(&RowComparison) -> bool| self.rows.iter().filter(|r| f(r)).count();
         m.insert("rows".into(), json!(self.rows.len()));
-        m.insert("median_both_runs".into(), json!(count(|r| r.median.previous.is_some() && r.median.current.is_some())));
-        m.insert("p95_both_runs".into(), json!(count(|r| r.p95.previous.is_some() && r.p95.current.is_some())));
-        m.insert("ci_both_runs".into(), json!(count(|r| r.ci95_previous.0.is_some() && r.ci95_current.0.is_some())));
-        m.insert("throughput_both_runs".into(), json!(count(|r| r.throughput.previous.is_some() && r.throughput.current.is_some())));
-        m.insert("welch_test_performed".into(), json!(count(|r| r.welch.is_some())));
+        m.insert(
+            "median_both_runs".into(),
+            json!(count(
+                |r| r.median.previous.is_some() && r.median.current.is_some()
+            )),
+        );
+        m.insert(
+            "p95_both_runs".into(),
+            json!(count(
+                |r| r.p95.previous.is_some() && r.p95.current.is_some()
+            )),
+        );
+        m.insert(
+            "ci_both_runs".into(),
+            json!(count(
+                |r| r.ci95_previous.0.is_some() && r.ci95_current.0.is_some()
+            )),
+        );
+        m.insert(
+            "throughput_both_runs".into(),
+            json!(count(
+                |r| r.throughput.previous.is_some() && r.throughput.current.is_some()
+            )),
+        );
+        m.insert(
+            "welch_test_performed".into(),
+            json!(count(|r| r.welch.is_some())),
+        );
         // Per-side presence, so an asymmetry ("the previous run recorded P95,
         // the latest did not") can be stated instead of being implied.
-        m.insert("median_previous".into(), json!(count(|r| r.median.previous.is_some())));
-        m.insert("median_current".into(), json!(count(|r| r.median.current.is_some())));
-        m.insert("p95_previous".into(), json!(count(|r| r.p95.previous.is_some())));
-        m.insert("p95_current".into(), json!(count(|r| r.p95.current.is_some())));
-        m.insert("ci_previous".into(), json!(count(|r| r.ci95_previous.0.is_some())));
-        m.insert("ci_current".into(), json!(count(|r| r.ci95_current.0.is_some())));
-        m.insert("throughput_previous".into(), json!(count(|r| r.throughput.previous.is_some())));
-        m.insert("throughput_current".into(), json!(count(|r| r.throughput.current.is_some())));
-        m.insert("p95_and_ci_absent_everywhere".into(), json!(
-            count(|r| r.p95.current.is_none()) == self.rows.len() && !self.rows.is_empty()
-        ));
+        m.insert(
+            "median_previous".into(),
+            json!(count(|r| r.median.previous.is_some())),
+        );
+        m.insert(
+            "median_current".into(),
+            json!(count(|r| r.median.current.is_some())),
+        );
+        m.insert(
+            "p95_previous".into(),
+            json!(count(|r| r.p95.previous.is_some())),
+        );
+        m.insert(
+            "p95_current".into(),
+            json!(count(|r| r.p95.current.is_some())),
+        );
+        m.insert(
+            "ci_previous".into(),
+            json!(count(|r| r.ci95_previous.0.is_some())),
+        );
+        m.insert(
+            "ci_current".into(),
+            json!(count(|r| r.ci95_current.0.is_some())),
+        );
+        m.insert(
+            "throughput_previous".into(),
+            json!(count(|r| r.throughput.previous.is_some())),
+        );
+        m.insert(
+            "throughput_current".into(),
+            json!(count(|r| r.throughput.current.is_some())),
+        );
+        m.insert(
+            "p95_and_ci_absent_everywhere".into(),
+            json!(count(|r| r.p95.current.is_none()) == self.rows.len() && !self.rows.is_empty()),
+        );
         m
     }
     /// The one-line outcome of this comparison, so no surface can imply a
@@ -100,13 +170,28 @@ impl Comparison {
         if !self.independence.is_independent() {
             return "SELF_COMPARISON";
         }
-        if self.previous.is_none() || self.rows.iter().all(|r| r.verdict == Verdict::BaselineUnavailable) {
+        if self.previous.is_none()
+            || self
+                .rows
+                .iter()
+                .all(|r| r.verdict == Verdict::BaselineUnavailable)
+        {
             return "BASELINE_UNAVAILABLE";
         }
-        if !self.rows.is_empty() && self.rows.iter().all(|r| r.verdict == Verdict::InvalidStatistics) {
+        if !self.rows.is_empty()
+            && self
+                .rows
+                .iter()
+                .all(|r| r.verdict == Verdict::InvalidStatistics)
+        {
             return "INVALID_STATISTICS";
         }
-        if !self.rows.is_empty() && self.rows.iter().all(|r| r.verdict == Verdict::IncompleteData) {
+        if !self.rows.is_empty()
+            && self
+                .rows
+                .iter()
+                .all(|r| r.verdict == Verdict::IncompleteData)
+        {
             return "INCOMPLETE_DATA";
         }
         // A verdict of change is only reachable from a completed test.
@@ -116,7 +201,12 @@ impl Comparison {
         if !self.confirmed_improvements().is_empty() {
             return "IMPROVEMENT";
         }
-        if !self.rows.is_empty() && self.rows.iter().all(|r| r.verdict == Verdict::UnstableMeasurement) {
+        if !self.rows.is_empty()
+            && self
+                .rows
+                .iter()
+                .all(|r| r.verdict == Verdict::UnstableMeasurement)
+        {
             return "UNSTABLE_MEASUREMENT";
         }
         // NO_SIGNIFICANT_CHANGE requires an actual test. Without one the honest
@@ -156,7 +246,6 @@ pub fn round4(x: f64) -> f64 {
     (x * 10_000.0).round() / 10_000.0
 }
 
-
 /// The statistical record: which tests ran, on what data, and what each one
 /// supports. Every entry names both source runs and their artifact hashes, so a
 /// reader can re-derive every number without trusting this file.
@@ -190,8 +279,12 @@ pub fn statistical_evidence_json(
         .map(|r| {
             let status = match &r.statistical_status {
                 crate::stats::StatisticalStatus::Tested => Value::String("TESTED".into()),
-                crate::stats::StatisticalStatus::Insufficient(why) => json!({ "status": "INSUFFICIENT_DATA", "reason": why }),
-                crate::stats::StatisticalStatus::NotApplicable(why) => json!({ "status": "NOT_APPLICABLE", "reason": why }),
+                crate::stats::StatisticalStatus::Insufficient(why) => {
+                    json!({ "status": "INSUFFICIENT_DATA", "reason": why })
+                }
+                crate::stats::StatisticalStatus::NotApplicable(why) => {
+                    json!({ "status": "NOT_APPLICABLE", "reason": why })
+                }
             };
             json!({
                 "operation": r.key,
@@ -290,7 +383,9 @@ pub fn run_manifest_json(
     previous: Option<&crate::model::BenchRun>,
     facts: &crate::parse::EnvironmentFacts,
 ) -> Value {
-    let env = latest.map(|r| &r.provenance).or_else(|| previous.map(|r| &r.provenance));
+    let env = latest
+        .map(|r| &r.provenance)
+        .or_else(|| previous.map(|r| &r.provenance));
     let (difference, caveat) = match (latest, previous) {
         (Some(a), Some(b)) => {
             let d = a.provenance.differences(&b.provenance);
@@ -559,10 +654,18 @@ pub fn trends_json(history: &[BenchRun]) -> Value {
 }
 
 /// Baseline comparison: latest run against the earliest recorded runs.
-pub fn baseline_rows(latest: &BenchRun, history: &[BenchRun], gate: GateConfig) -> Vec<RowComparison> {
+pub fn baseline_rows(
+    latest: &BenchRun,
+    history: &[BenchRun],
+    gate: GateConfig,
+) -> Vec<RowComparison> {
     let mut older: Vec<&BenchRun> = history
         .iter()
-        .filter(|r| r.modified_unix < latest.modified_unix || (r.modified_unix == latest.modified_unix && r.source_sha256 != latest.source_sha256))
+        .filter(|r| {
+            r.modified_unix < latest.modified_unix
+                || (r.modified_unix == latest.modified_unix
+                    && r.source_sha256 != latest.source_sha256)
+        })
         .collect();
     older.sort_by_key(|r| r.modified_unix);
     let Some(base) = older.first().copied() else {
@@ -571,7 +674,10 @@ pub fn baseline_rows(latest: &BenchRun, history: &[BenchRun], gate: GateConfig) 
     latest
         .rows
         .iter()
-        .filter_map(|cur| base.row(&cur.key()).map(|prev| crate::stats::compare_rows(prev, cur, gate)))
+        .filter_map(|cur| {
+            base.row(&cur.key())
+                .map(|prev| crate::stats::compare_rows(prev, cur, gate))
+        })
         .collect()
 }
 

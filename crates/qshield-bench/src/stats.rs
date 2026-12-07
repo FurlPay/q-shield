@@ -38,7 +38,11 @@ pub struct Check {
 
 impl Check {
     fn new(name: &str, severity: Severity, detail: String) -> Self {
-        Self { name: name.to_string(), severity, detail }
+        Self {
+            name: name.to_string(),
+            severity,
+            detail,
+        }
     }
     pub fn ok(name: &str, detail: String) -> Self {
         Self::new(name, Severity::Pass, detail)
@@ -113,7 +117,10 @@ pub fn validate_row(row: &BenchRow, derived_ops_s: Option<f64>) -> RowValidation
     }
     if let (Some(lo), Some(hi), Some(median)) = (row.ci95_low_us, row.ci95_high_us, row.median_us) {
         if lo > hi {
-            checks.push(Check::fail("ci_ordering", format!("ci95_low {lo} > ci95_high {hi}")));
+            checks.push(Check::fail(
+                "ci_ordering",
+                format!("ci95_low {lo} > ci95_high {hi}"),
+            ));
         } else if median < lo || median > hi {
             // The harness computes its CI around the MEAN; the median sits inside
             // it only for near-symmetric distributions. A long tail legitimately
@@ -123,16 +130,25 @@ pub fn validate_row(row: &BenchRow, derived_ops_s: Option<f64>) -> RowValidation
                 format!("median {median} outside CI [{lo}, {hi}] (CI is centred on the mean)"),
             ));
         } else {
-            checks.push(Check::ok("median_in_ci", format!("median {median} in [{lo}, {hi}]")));
+            checks.push(Check::ok(
+                "median_in_ci",
+                format!("median {median} in [{lo}, {hi}]"),
+            ));
         }
     } else if row.ci95_low_us.is_some() || row.ci95_high_us.is_some() {
-        checks.push(Check::warn("ci_incomplete", "only one CI bound reported".to_string()));
+        checks.push(Check::warn(
+            "ci_incomplete",
+            "only one CI bound reported".to_string(),
+        ));
     }
 
     // p95 must bound the median from above.
     if let (Some(median), Some(p95)) = (row.median_us, row.p95_us) {
         if p95 + THROUGHPUT_ABS_TOL < median {
-            checks.push(Check::fail("p95_ordering", format!("p95 {p95} < median {median}")));
+            checks.push(Check::fail(
+                "p95_ordering",
+                format!("p95 {p95} < median {median}"),
+            ));
         }
     }
 
@@ -156,7 +172,10 @@ pub fn validate_row(row: &BenchRow, derived_ops_s: Option<f64>) -> RowValidation
                     ));
                 }
             }
-            None => checks.push(Check::warn("throughput", "cannot recompute without a median".to_string())),
+            None => checks.push(Check::warn(
+                "throughput",
+                "cannot recompute without a median".to_string(),
+            )),
         }
     }
 
@@ -168,7 +187,11 @@ pub fn validate_row(row: &BenchRow, derived_ops_s: Option<f64>) -> RowValidation
         if cv >= HIGH_VARIABILITY_CV {
             checks.push(Check::warn(
                 "variability",
-                format!("CV {:.1}% >= {:.0}%", cv * 100.0, HIGH_VARIABILITY_CV * 100.0),
+                format!(
+                    "CV {:.1}% >= {:.0}%",
+                    cv * 100.0,
+                    HIGH_VARIABILITY_CV * 100.0
+                ),
             ));
         } else {
             checks.push(Check::ok("variability", format!("CV {:.1}%", cv * 100.0)));
@@ -213,11 +236,15 @@ pub fn validate_run(rows: &[BenchRow]) -> RunValidation {
         .collect();
 
     let reliability = if rows.is_empty() {
-        Reliability::Low { reason: "run contains no rows".to_string() }
+        Reliability::Low {
+            reason: "run contains no rows".to_string(),
+        }
     } else if excluded.is_empty() {
         Reliability::High
     } else if excluded.len() == validated.len() {
-        Reliability::Low { reason: "every row is self-contradictory".to_string() }
+        Reliability::Low {
+            reason: "every row is self-contradictory".to_string(),
+        }
     } else {
         Reliability::Medium { excluded }
     };
@@ -230,14 +257,39 @@ pub fn validate_run(rows: &[BenchRow]) -> RunValidation {
     // documented property of the artifact, reported once for the whole run.
     let n = rows.len();
     for (metric, count) in [
-        ("median_us", rows.iter().filter(|r| r.median_us.is_some()).count()),
+        (
+            "median_us",
+            rows.iter().filter(|r| r.median_us.is_some()).count(),
+        ),
         ("p95_us", rows.iter().filter(|r| r.p95_us.is_some()).count()),
-        ("mean_us", rows.iter().filter(|r| r.mean_us.is_some()).count()),
-        ("stddev_us", rows.iter().filter(|r| r.stddev_us.is_some()).count()),
-        ("ci95", rows.iter().filter(|r| r.ci95_low_us.is_some() && r.ci95_high_us.is_some()).count()),
-        ("throughput_ops_s", rows.iter().filter(|r| r.throughput_ops_s.is_some()).count()),
-        ("min_max_us", rows.iter().filter(|r| r.min_us.is_some() || r.max_us.is_some()).count()),
-        ("raw_samples", rows.iter().filter(|r| r.raw_samples_us.is_some()).count()),
+        (
+            "mean_us",
+            rows.iter().filter(|r| r.mean_us.is_some()).count(),
+        ),
+        (
+            "stddev_us",
+            rows.iter().filter(|r| r.stddev_us.is_some()).count(),
+        ),
+        (
+            "ci95",
+            rows.iter()
+                .filter(|r| r.ci95_low_us.is_some() && r.ci95_high_us.is_some())
+                .count(),
+        ),
+        (
+            "throughput_ops_s",
+            rows.iter().filter(|r| r.throughput_ops_s.is_some()).count(),
+        ),
+        (
+            "min_max_us",
+            rows.iter()
+                .filter(|r| r.min_us.is_some() || r.max_us.is_some())
+                .count(),
+        ),
+        (
+            "raw_samples",
+            rows.iter().filter(|r| r.raw_samples_us.is_some()).count(),
+        ),
     ] {
         if n == 0 {
             break;
@@ -258,17 +310,28 @@ pub fn validate_run(rows: &[BenchRow]) -> RunValidation {
     }
     let unstable = validated
         .iter()
-        .filter(|v| v.variability.map(|c| c >= HIGH_VARIABILITY_CV).unwrap_or(false))
+        .filter(|v| {
+            v.variability
+                .map(|c| c >= HIGH_VARIABILITY_CV)
+                .unwrap_or(false)
+        })
         .count();
     if unstable > 0 {
         checks.push(Check::warn(
             "unstable_measurements",
-            format!("{unstable} row(s) with CV >= {:.0}%", HIGH_VARIABILITY_CV * 100.0),
+            format!(
+                "{unstable} row(s) with CV >= {:.0}%",
+                HIGH_VARIABILITY_CV * 100.0
+            ),
         ));
     }
 
     validated.sort_by(|a, b| a.key.cmp(&b.key));
-    RunValidation { rows: validated, checks, reliability }
+    RunValidation {
+        rows: validated,
+        checks,
+        reliability,
+    }
 }
 // ---------------------------------------------------------------- comparison
 
@@ -290,7 +353,12 @@ impl Delta {
             (Some(p), Some(c)) if p.abs() > f64::EPSILON => Some((c - p) / p * 100.0),
             _ => None,
         };
-        Self { previous, current, absolute, percent }
+        Self {
+            previous,
+            current,
+            absolute,
+            percent,
+        }
     }
 }
 
@@ -477,7 +545,12 @@ pub fn welch_t_test(n1: u32, mean1: f64, sd1: f64, n2: u32, mean2: f64, sd2: f64
     let t = (mean1 - mean2) / denom;
     let dof = (v1 + v2).powi(2) / (v1 * v1 / (n1 as f64 - 1.0) + v2 * v2 / (n2 as f64 - 1.0));
     let p = t_test_p_value(t, dof);
-    Some(Welch { t, dof, p_value: p, significant: p.map(|p| p < DEFAULT_ALPHA).unwrap_or(false) })
+    Some(Welch {
+        t,
+        dof,
+        p_value: p,
+        significant: p.map(|p| p < DEFAULT_ALPHA).unwrap_or(false),
+    })
 }
 
 pub const DEFAULT_ALPHA: f64 = 0.01;
@@ -527,6 +600,17 @@ pub struct RowComparison {
     pub effect_size: Option<f64>,
     /// Which statistics this comparison actually used.
     pub evidence: EvidenceMode,
+}
+
+impl RowComparison {
+    /// Whether a statistical test is even meaningful: the runs must be distinct
+    /// measurements. A test between a run and itself is never a result.
+    pub fn is_comparable(&self) -> bool {
+        !matches!(
+            self.verdict,
+            Verdict::SelfComparison | Verdict::BaselineUnavailable | Verdict::InvalidStatistics
+        )
+    }
 }
 
 /// Which kind of evidence backed a comparison.
@@ -596,7 +680,11 @@ pub fn compare_rows_with_samples(
         (Some(a), Some(b)) if a.len() >= 2 && b.len() >= 2 => EvidenceMode::RawObservations,
         _ => {
             let has = cmp.median.previous.is_some() || cmp.median.current.is_some();
-            if has { EvidenceMode::SummaryOnly } else { EvidenceMode::None }
+            if has {
+                EvidenceMode::SummaryOnly
+            } else {
+                EvidenceMode::None
+            }
         }
     };
     cmp
@@ -609,6 +697,16 @@ fn evaluate_evidence(
     cmp: &RowComparison,
     _gate: GateConfig,
 ) -> (StatisticalStatus, Option<(f64, f64)>, Option<f64>) {
+    if !cmp.is_comparable() {
+        return (
+            StatisticalStatus::NotApplicable(format!(
+                "the two runs are not an independent comparison ({}); no test may be run",
+                cmp.verdict.label()
+            )),
+            None,
+            None,
+        );
+    }
     match (raw_previous, raw_current) {
         (Some(a), Some(b)) => {
             if a.len() < 2 || b.len() < 2 {
@@ -642,7 +740,8 @@ pub fn compare_rows(previous: &BenchRow, current: &BenchRow, gate: GateConfig) -
     let p95 = Delta::new(previous.p95_us, current.p95_us);
     let throughput = Delta::new(previous.throughput_ops_s, current.throughput_ops_s);
 
-    let (verdict, welch, rationale) = classify_change(previous, current, &median, &throughput, gate);
+    let (verdict, welch, rationale) =
+        classify_change(previous, current, &median, &throughput, gate);
 
     RowComparison {
         ci95_previous: (previous.ci95_low_us, previous.ci95_high_us),
@@ -676,10 +775,9 @@ pub fn welch_on_samples(a: &[f64], b: &[f64]) -> Option<(f64, f64, f64)> {
     if a.len() < 2 || b.len() < 2 {
         return None;
     }
-    let n_a = a.len() as f64;
-    let n_b = b.len() as f64;
     let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
-    let var = |v: &[f64], m: f64| v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (v.len() as f64 - 1.0);
+    let var =
+        |v: &[f64], m: f64| v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (v.len() as f64 - 1.0);
     let (ma, mb) = (mean(a), mean(b));
     let (va, vb) = (var(a, ma), var(b, mb));
     let w = welch_t_test(a.len() as u32, ma, va.sqrt(), b.len() as u32, mb, vb.sqrt())?;
@@ -699,7 +797,11 @@ pub fn welch_difference_ci(a: &[f64], b: &[f64]) -> (f64, (f64, f64), f64) {
     let n_b = b.len() as f64;
     let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
     let var = |v: &[f64], m: f64| {
-        if v.len() < 2 { 0.0 } else { v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (v.len() as f64 - 1.0) }
+        if v.len() < 2 {
+            0.0
+        } else {
+            v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (v.len() as f64 - 1.0)
+        }
     };
     let (ma, mb) = (mean(a), mean(b));
     let (va, vb) = (var(a, ma), var(b, mb));
@@ -718,7 +820,11 @@ pub fn welch_difference_ci(a: &[f64], b: &[f64]) -> (f64, (f64, f64), f64) {
     let mut less = 0i64;
     for x in a {
         for y in b {
-            if x > y { greater += 1 } else if x < y { less += 1 }
+            if x > y {
+                greater += 1
+            } else if x < y {
+                less += 1
+            }
         }
     }
     // Report the effect on latency so it reads the same way as the deltas:
@@ -749,10 +855,20 @@ fn classify_change(
     let slower = cur_med > prev_med;
     let samples_differ = previous.samples != current.samples;
 
-    let welch = match (previous.mean_us, previous.stddev_us, current.mean_us, current.stddev_us) {
-        (Some(m1), Some(s1), Some(m2), Some(s2)) => {
-            welch_t_test(previous.samples.max(2), m1, s1, current.samples.max(2), m2, s2)
-        }
+    let welch = match (
+        previous.mean_us,
+        previous.stddev_us,
+        current.mean_us,
+        current.stddev_us,
+    ) {
+        (Some(m1), Some(s1), Some(m2), Some(s2)) => welch_t_test(
+            previous.samples.max(2),
+            m1,
+            s1,
+            current.samples.max(2),
+            m2,
+            s2,
+        ),
         _ => None,
     };
 
@@ -783,22 +899,30 @@ fn classify_change(
         }
         Some(w) => {
             let p = w.p_value;
-            let significant = p.map(|p| p < gate.alpha).unwrap_or(false) && w.t.abs() >= gate.min_abs_t;
+            let significant =
+                p.map(|p| p < gate.alpha).unwrap_or(false) && w.t.abs() >= gate.min_abs_t;
             let samples_eng = format!("N {} -> {}", previous.samples, current.samples);
             if samples_differ {
                 return (
                     Verdict::Inconclusive,
                     Some(w.clone()),
-                    format!("median {pct:+.2}% with t={:.2} (dof {:.1}) but sample counts differ ({samples_eng}); INCONCLUSIVE until the experimental design is fixed",
-                        w.t,
-                        w.dof
+                    format!(
+                        "median {pct:+.2}% with t={:.2} (dof {:.1}) but sample counts differ ({samples_eng}); INCONCLUSIVE until the experimental design is fixed",
+                        w.t, w.dof
                     ),
                 );
             }
             if significant && magnitude_ok {
-                let verdict =
-                    if slower { Verdict::Regression } else { Verdict::Improvement };
-                let caveat = if throughput_agrees { "" } else { " (note: throughput delta disagrees with median delta)" };
+                let verdict = if slower {
+                    Verdict::Regression
+                } else {
+                    Verdict::Improvement
+                };
+                let caveat = if throughput_agrees {
+                    ""
+                } else {
+                    " (note: throughput delta disagrees with median delta)"
+                };
                 let direction = if slower { "slower" } else { "faster" };
                 return (
                     verdict,
@@ -815,7 +939,8 @@ fn classify_change(
                 return (
                     Verdict::NoSignificantChange,
                     Some(w.clone()),
-                    format!("median {pct:+.2}% is statistically indicated (t={:.2}, p={:.2e}) but below the {:.0}% practical-effect floor; NO_SIGNIFICANT_CHANGE",
+                    format!(
+                        "median {pct:+.2}% is statistically indicated (t={:.2}, p={:.2e}) but below the {:.0}% practical-effect floor; NO_SIGNIFICANT_CHANGE",
                         w.t,
                         p.unwrap_or(f64::NAN),
                         gate.min_relative_change_pct
@@ -826,7 +951,8 @@ fn classify_change(
                 (
                     Verdict::Inconclusive,
                     Some(w.clone()),
-                    format!("median {pct:+.2}% with Welch t={:.2}, p={:.2e} (dof {:.1}) is not significant at alpha={:.2}; INCONCLUSIVE",
+                    format!(
+                        "median {pct:+.2}% with Welch t={:.2}, p={:.2e} (dof {:.1}) is not significant at alpha={:.2}; INCONCLUSIVE",
                         w.t,
                         p.unwrap_or(f64::NAN),
                         w.dof,
@@ -837,7 +963,10 @@ fn classify_change(
                 (
                     Verdict::NoSignificantChange,
                     Some(w.clone()),
-                    format!("median {pct:+.2}% is under the {:.0}% effect floor", gate.min_relative_change_pct),
+                    format!(
+                        "median {pct:+.2}% is under the {:.0}% effect floor",
+                        gate.min_relative_change_pct
+                    ),
                 )
             }
         }
