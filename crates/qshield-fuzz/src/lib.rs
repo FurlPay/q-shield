@@ -11,15 +11,15 @@
 //!      Merkle proof tampering, and recursive conservation cheats
 
 use qshield_auth::{
-    generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay,
     HybridAuthorizationPacket, HybridVaultSigner, SealedSettlementEnvelope, WithdrawalIntent,
+    generate_kem768_relay_keys, open_from_private_relay, seal_for_private_relay,
 };
-use qshield_qa::{audit_pqsb_profile, try_pqsb_segwit_ways_log2, ResumeScanCursor};
+use qshield_qa::{ResumeScanCursor, audit_pqsb_profile, try_pqsb_segwit_ways_log2};
 use qshield_zk::{
-    build_cuccaro_adder, fold_attestations_recursive, prove_adder_attestation,
-    verify_attestation, verify_recursive_batch, Bip340Schnorr, GateOp, KoalaBear,
-    RecursiveBatchProof, ReversibleCircuit, TransparentAttestation, KOALABEAR_P, SECP256K1_N,
-    SECP256K1_P,
+    Bip340Schnorr, GateOp, KOALABEAR_P, KoalaBear, RecursiveBatchProof, ReversibleCircuit,
+    SECP256K1_N, SECP256K1_P, TransparentAttestation, build_cuccaro_adder,
+    fold_attestations_recursive, prove_adder_attestation, verify_attestation,
+    verify_recursive_batch,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -206,7 +206,9 @@ pub fn fuzz_serialization(seed: u64, iters: usize) -> TargetFuzzReport {
         [0x29; 32],
         2,
     );
-    let valid_pkt = signer.authorize_withdrawal("btc-p2mr", "bc1zfuzz", 777).unwrap();
+    let valid_pkt = signer
+        .authorize_withdrawal("btc-p2mr", "bc1zfuzz", 777)
+        .unwrap();
     let pkt_json = serde_json::to_vec(&valid_pkt).unwrap();
     let circ = build_cuccaro_adder(4);
     let valid_att = prove_adder_attestation(&circ, 4, 4, 16, 16).unwrap();
@@ -290,7 +292,9 @@ pub fn fuzz_signatures(seed: u64, iters: usize) -> TargetFuzzReport {
         3,
     );
     let base_policy = signer.verifying_key_material();
-    let valid_pkt = signer.authorize_withdrawal("btc-p2wsh", "bc1qsigfuzz", 99_999).unwrap();
+    let valid_pkt = signer
+        .authorize_withdrawal("btc-p2wsh", "bc1qsigfuzz", 99_999)
+        .unwrap();
 
     // ML-KEM-768 setup
     let (dk, ek) = generate_kem768_relay_keys();
@@ -306,7 +310,66 @@ pub fn fuzz_signatures(seed: u64, iters: usize) -> TargetFuzzReport {
 
     // Test at scaled count for heavy ops under unoptimized debug builds; full count in --release
     let bip_full_budget = if cfg!(debug_assertions) { 16 } else { iters };
+    let hybrid_valid_budget = if cfg!(debug_assertions) { 4 } else { 16 };
+    let mut valid_signer = HybridVaultSigner::from_seeds(
+        "FURLPAY-QSHIELD-AUTH-V1",
+        0,
+        "fuzz-valid-vault",
+        [0x71; 32],
+        [0x81; 32],
+        4,
+    );
+    let mut valid_policy = valid_signer.verifying_key_material();
+
     for i in 0..iters {
+        // 0. Valid randomized input acceptance (ML-KEM-768, BIP-340, and Hybrid ML-DSA+WOTS+)
+        if i % 5 == 0 {
+            let pt_len = rng.next_usize(96) + 16;
+            let aad_len = rng.next_usize(24) + 4;
+            let pt = rng.next_bytes(pt_len);
+            let aad = rng.next_bytes(aad_len);
+            let env = seal_for_private_relay(&ek, &aad, &pt);
+            match open_from_private_relay(&dk, &aad, &env) {
+                Ok(opened) if opened == pt => valid_checks += 1,
+                _ => failures.push(FuzzFailure {
+                    target: "signatures".into(),
+                    iteration: i,
+                    detail: "valid randomized ML-KEM-768 seal/open rejected or corrupted".into(),
+                }),
+            }
+        }
+        if i < hybrid_valid_budget {
+            let pkt_v = valid_signer
+                .authorize_withdrawal("btc-p2mr", &format!("bc1zvalid{i}"), 50_000 + i as u64)
+                .expect("valid hybrid packet within 16-leaf capacity");
+            if valid_policy.verify_and_apply(&pkt_v).is_ok() {
+                valid_checks += 1;
+            } else {
+                failures.push(FuzzFailure {
+                    target: "signatures".into(),
+                    iteration: i,
+                    detail: "valid Hybrid ML-DSA-65+WOTS+ authorization rejected".into(),
+                });
+            }
+        }
+        if i < bip_full_budget.min(64) {
+            let mut msg_v = rng.next_bytes(32);
+            if msg_v.is_empty() {
+                msg_v.push(0x42);
+            }
+            let aux = rng.next_bytes(32).try_into().unwrap();
+            let sig_v = Bip340Schnorr::sign(bip_sk, &msg_v, aux).unwrap();
+            if Bip340Schnorr::verify(&bip_pk, &msg_v, &sig_v) {
+                valid_checks += 1;
+            } else {
+                failures.push(FuzzFailure {
+                    target: "signatures".into(),
+                    iteration: i,
+                    detail: "valid randomized BIP-340 signature rejected".into(),
+                });
+            }
+        }
+
         // 1. Corrupt BIP-340 signature or edge out-of-range field/order bytes
         let mut forged_bip = bip_sig;
         match i % 4 {
@@ -437,16 +500,13 @@ pub fn fuzz_bitcoin_script(seed: u64, iters: usize) -> TargetFuzzReport {
         let height = (rng.next_u64() % 24) as u32;
         let cap = 1u64.checked_shl(height).unwrap_or(u64::MAX);
         let withdrawals = (rng.next_u64() % 2000).saturating_add(1);
-        let sunset = if i % 5 == 0 {
-            Some(978_653)
-        } else {
-            None
-        };
+        let sunset = if i % 5 == 0 { Some(978_653) } else { None };
         let fork_pool = (rng.next_u64() % 3) == 0;
         let max_hits = (rng.next_u64() % 4) == 0;
 
         let audit = audit_pqsb_profile(height, withdrawals, sunset, fork_pool, max_hits);
-        let should_be_unsafe = cap < withdrawals || sunset == Some(978_653) || fork_pool || max_hits;
+        let should_be_unsafe =
+            cap < withdrawals || sunset == Some(978_653) || fork_pool || max_hits;
         if audit.safe == should_be_unsafe {
             failures.push(FuzzFailure {
                 target: "bitcoin_script".into(),
@@ -538,14 +598,40 @@ pub fn fuzz_zk_verifier(seed: u64, iters: usize) -> TargetFuzzReport {
 
     let circ = build_cuccaro_adder(8);
     let clean_att = prove_adder_attestation(&circ, 8, 8, 64, 64).unwrap();
-    let clean_batch = fold_attestations_recursive(
-        vec![clean_att.clone(), clean_att.clone()],
-        64,
-        64,
-    )
-    .unwrap();
+    let clean_batch =
+        fold_attestations_recursive(vec![clean_att.clone(), clean_att.clone()], 64, 64).unwrap();
+
+    // Multi-width valid ZK corpus across distinct circuit sizes (2, 4, 6, 8, 12 bits)
+    let valid_corpus: Vec<(TransparentAttestation, RecursiveBatchProof)> = [2u16, 4, 6, 8, 12]
+        .iter()
+        .map(|&w| {
+            let c = build_cuccaro_adder(w);
+            let a = prove_adder_attestation(&c, 4, 4, 64, 64).unwrap();
+            let b = fold_attestations_recursive(vec![a.clone(), a.clone()], 64, 64).unwrap();
+            (a, b)
+        })
+        .collect();
 
     for i in 0..iters {
+        // 0. Valid KoalaBear field ops & valid multi-width ZK attestations/recursive batches
+        let kb_a = KoalaBear::checked((rng.next_u64() as u32) % KOALABEAR_P).unwrap();
+        let kb_b = KoalaBear::checked((rng.next_u64() as u32) % KOALABEAR_P).unwrap();
+        if kb_a.add(kb_b).is_canonical() && kb_a.mul(kb_b).is_canonical() {
+            valid_checks += 1;
+        }
+        let (ref v_att, ref v_batch) = valid_corpus[i % valid_corpus.len()];
+        if verify_attestation(v_att, 64, 64).is_ok()
+            && verify_recursive_batch(v_batch, 64, 64).is_ok()
+        {
+            valid_checks += 1;
+        } else {
+            failures.push(FuzzFailure {
+                target: "zk_verifier".into(),
+                iteration: i,
+                detail: "valid multi-width ZK attestation or batch rejected".into(),
+            });
+        }
+
         // 1. KoalaBear canonical field boundary fuzzing (KOALABEAR_P wraparound)
         let candidate = match i % 5 {
             0 => KOALABEAR_P,
@@ -572,7 +658,11 @@ pub fn fuzz_zk_verifier(seed: u64, iters: usize) -> TargetFuzzReport {
             2 => att.gate_stats.t_count = att.gate_stats.t_count.wrapping_add(1),
             3 => att.query_openings[0].0.post_t = (rng.next_u64() % 254 + 2) as u8, // non-boolean!
             4 => att.query_openings[0].0.pre_a ^= 1,
-            5 => att.query_openings[0].0.gate = GateOp::X { target: att.num_wires }, // OOB wire
+            5 => {
+                att.query_openings[0].0.gate = GateOp::X {
+                    target: att.num_wires,
+                }
+            } // OOB wire
             6 => att.query_openings[0].0.gate = GateOp::Cnot { ctrl: 0, target: 0 }, // aliasing
             7 => {
                 let b = rng.next_usize(32);
@@ -591,7 +681,10 @@ pub fn fuzz_zk_verifier(seed: u64, iters: usize) -> TargetFuzzReport {
             failures.push(FuzzFailure {
                 target: "zk_verifier".into(),
                 iteration: i,
-                detail: format!("verify_attestation accepted forged mutation class {}", i % 10),
+                detail: format!(
+                    "verify_attestation accepted forged mutation class {}",
+                    i % 10
+                ),
             });
         } else {
             adversarial_rejections += 1;

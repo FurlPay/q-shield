@@ -21,5 +21,7 @@ jobs:
           make -C cpp all qshield_diff
       - name: Build and run ASan + UBSan negative security harness
         run: make -C cpp test-sanitizers
+      - name: Build and run ThreadSanitizer (TSan) concurrency harness
+        run: make -C cpp test-tsan
       - name: Run C++20 canonical & PQC microbenchmarks
         run: ./cpp/qshield_cpp

@@ -1,0 +1,13 @@
+[package]
+name = "pqsb-bitcoin-script"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Full Bitcoin Script parser, PQSB P2WSH/Pin/Legacy script builders, FindAndDelete, consensus Script VM, and Track B BIP-360 research estimator."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+pqsb-serialization = { path = "../pqsb-serialization" }
+pqsb-transaction = { path = "../pqsb-transaction" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

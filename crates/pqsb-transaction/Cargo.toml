@@ -1,0 +1,12 @@
+[package]
+name = "pqsb-transaction"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Bitcoin transaction serializer/parser, BIP-143 and Legacy sighash digest engine, weight/vSize/fee accounting, and P2WSH relay policy checks."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+pqsb-serialization = { path = "../pqsb-serialization" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"

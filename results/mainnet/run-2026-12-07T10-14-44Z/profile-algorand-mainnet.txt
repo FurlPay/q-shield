@@ -1,0 +1,12 @@
+network: algorand-mainnet
+chain_id: algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k
+
+cipher dependencies:
+  - Ed25519 [BROKEN_BY_SHOR] for transaction authorisation (deployed) (Algorand key type ed25519)
+  - SHA-512/256 [WEAKENED_BY_GROVER] for address derivation, transaction and block hashing (symmetric hash; Grover speedup only)
+  - VRF / Ed25519 sortition [BROKEN_BY_SHOR] for cryptographic committee sortition (VRF output security rests on the Ed25519 discrete log)
+
+network profile:
+  signature_scheme: Ed25519
+  expected_block_time_secs: 3 (instant-finality rounds)
+  finality: immediate finality per round

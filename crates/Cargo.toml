@@ -7,6 +7,7 @@ members = [
     "qshield-bench",
     "qshield-fuzz",
     "qshield-alerts",
+    "qshield-chain",
     "qshield-bitcoin-monitor",
     "qsec-core",
     "qsec-evidence",

@@ -1,0 +1,102 @@
+name: Q-SHIELD Email Notifications
+
+# Active channels: Authenticated SMTP Email alerts + GitHub Actions CI job summaries ONLY.
+# Dashboard, Telegram, and auto-created GitHub Issues are intentionally disabled.
+# Producer workflow (`Q-SHIELD Security`) uploads findings artifacts; this job downloads the
+# exact workflow run's JSON/SQLite findings and dispatches eligible SMTP emails using secrets.
+
+on:
+  workflow_run:
+    workflows: ["Q-SHIELD Security"]
+    types: [completed]
+  schedule:
+    - cron: "15 2 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: qshield-alerts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify-email:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion != 'cancelled' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout trusted repository ref
+        uses: actions/checkout@v4
+
+      - name: Configure Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install alert dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r python/requirements-alerts.txt
+
+      - name: Download findings artifact from triggering Q-SHIELD Security run
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p downloaded-findings
+          gh run download "${{ github.event.workflow_run.id }}" \
+            --name qshield-security-findings \
+            --dir downloaded-findings || true
+          mkdir -p results/security
+          for f in findings.jsonl findings.db notification_delivery.jsonl; do
+            if [ -f "downloaded-findings/$f" ]; then
+              cp "downloaded-findings/$f" "results/security/$f"
+            elif [ -f "downloaded-findings/security/$f" ]; then
+              cp "downloaded-findings/security/$f" "results/security/$f"
+            fi
+          done
+
+      - name: Dispatch validated findings via SMTP Email & write CI summary
+        if: github.event_name != 'schedule'
+        env:
+          PYTHONPATH: ${{ github.workspace }}/python
+          QSHIELD_SMTP_HOST: ${{ secrets.QSHIELD_SMTP_HOST }}
+          QSHIELD_SMTP_PORT: ${{ secrets.QSHIELD_SMTP_PORT }}
+          QSHIELD_SMTP_USERNAME: ${{ secrets.QSHIELD_SMTP_USERNAME }}
+          QSHIELD_SMTP_PASSWORD: ${{ secrets.QSHIELD_SMTP_PASSWORD }}
+          QSHIELD_ALERT_EMAIL: ${{ secrets.QSHIELD_ALERT_EMAIL }}
+          QSHIELD_ALERT_FROM: ${{ secrets.QSHIELD_ALERT_FROM }}
+        run: |
+          python -m qshield.cli alerts dispatch \
+            --input results/security/findings.jsonl \
+            --summary-out "${GITHUB_STEP_SUMMARY}"
+
+      - name: Send weekly consolidated security digest via SMTP Email
+        if: github.event_name == 'schedule'
+        env:
+          PYTHONPATH: ${{ github.workspace }}/python
+          QSHIELD_SMTP_HOST: ${{ secrets.QSHIELD_SMTP_HOST }}
+          QSHIELD_SMTP_PORT: ${{ secrets.QSHIELD_SMTP_PORT }}
+          QSHIELD_SMTP_USERNAME: ${{ secrets.QSHIELD_SMTP_USERNAME }}
+          QSHIELD_SMTP_PASSWORD: ${{ secrets.QSHIELD_SMTP_PASSWORD }}
+          QSHIELD_ALERT_EMAIL: ${{ secrets.QSHIELD_ALERT_EMAIL }}
+          QSHIELD_ALERT_FROM: ${{ secrets.QSHIELD_ALERT_FROM }}
+        run: |
+          if [ -n "${QSHIELD_SMTP_HOST:-}" ] && [ -n "${QSHIELD_ALERT_EMAIL:-}" ]; then
+            python -m qshield.cli report weekly --send-email
+          else
+            python -m qshield.cli report weekly
+          fi
+
+      - name: Upload sanitized email delivery audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qshield-email-delivery-logs
+          retention-days: 30
+          path: results/security/notification_delivery.jsonl

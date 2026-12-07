@@ -116,7 +116,7 @@ class CrossLanguageDifferentialTests(unittest.TestCase):
         self.assertEqual(py_dig, rs_res["digest_hex"])
         self.assertEqual(py_dig, cpp_res["digest_hex"])
 
-        # Also compare against Lean 4 executable evaluator (`QShield.Conformance`)
+        # Also compare all 4 canonical vectors against Lean 4 executable evaluator (`QShield.Conformance`)
         lean_proc = subprocess.run(
             ["elan", "run", "leanprover/lean4:v4.35.0", "lake", "env", "lean", "Audit.lean"],
             cwd=str(ROOT / "lean"),
@@ -129,6 +129,43 @@ class CrossLanguageDifferentialTests(unittest.TestCase):
         m = re.search(r"CONFORMANCE_VECTOR_0_HEX=([0-9a-f]+)", combined)
         self.assertIsNotNone(m)
         self.assertEqual(py_canon, m.group(1))
+        for tag, intent_v in [
+            (
+                "CONFORMANCE_VECTOR_1_HEX",
+                WithdrawalIntent("FURLPAY-QSHIELD-AUTH-V1", 0, "", 0, 0, "", "", 0),
+            ),
+            (
+                "CONFORMANCE_VECTOR_2_HEX",
+                WithdrawalIntent(
+                    "FURLPAY-QSHIELD-AUTH-V1",
+                    (1 << 64) - 1,
+                    "vault-max",
+                    (1 << 64) - 1,
+                    (1 << 64) - 1,
+                    "eth-erc4337",
+                    "0xdeadbeef",
+                    (1 << 64) - 1,
+                ),
+            ),
+            (
+                "CONFORMANCE_VECTOR_3_HEX",
+                WithdrawalIntent(
+                    "FURLPAY-QSHIELD-AUTH-V1",
+                    1,
+                    "vault-a",
+                    42,
+                    7,
+                    "btc-p2m",
+                    "rbc1ztest",
+                    100000,
+                ),
+            ),
+        ]:
+            mv = re.search(rf"{tag}=([0-9a-f]+)", combined)
+            self.assertIsNotNone(mv)
+            self.assertEqual(intent_v.canonical_hex(), mv.group(1))
+            self.assertEqual(intent_v.canonical_hex(), _run_rust_diff(intent_v)["canonical_hex"])
+            self.assertEqual(intent_v.canonical_hex(), _run_cpp_diff(intent_v)["canonical_hex"])
 
     def test_adversarial_corpus_parity_across_rust_cpp_python(self) -> None:
         corpus = [

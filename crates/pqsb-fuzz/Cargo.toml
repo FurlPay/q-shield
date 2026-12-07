@@ -1,0 +1,16 @@
+[package]
+name = "pqsb-fuzz"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Structure-aware fuzzer & property tester for PQSB scripts, Bitcoin tx parser, BIP-66 DER, Merkle multi-proofs, and encrypted WAL keystores."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+pqsb-merkle = { path = "../pqsb-merkle" }
+pqsb-serialization = { path = "../pqsb-serialization" }
+pqsb-transaction = { path = "../pqsb-transaction" }
+pqsb-bitcoin-script = { path = "../pqsb-bitcoin-script" }
+pqsb-verifier = { path = "../pqsb-verifier" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"

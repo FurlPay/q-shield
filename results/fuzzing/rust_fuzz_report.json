@@ -24,7 +24,7 @@
     {
       "target": "signatures",
       "iterations": 2000,
-      "valid_checks": 3,
+      "valid_checks": 483,
       "adversarial_rejections": 4200,
       "invariant_violations": 0,
       "failures": []
@@ -40,7 +40,7 @@
     {
       "target": "zk_verifier",
       "iterations": 2000,
-      "valid_checks": 2,
+      "valid_checks": 4002,
       "adversarial_rejections": 4500,
       "invariant_violations": 0,
       "failures": []

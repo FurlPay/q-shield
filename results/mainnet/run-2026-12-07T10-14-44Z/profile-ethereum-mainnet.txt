@@ -1,0 +1,15 @@
+network: ethereum-mainnet
+chain_id: eip155:1
+
+cipher dependencies:
+  - ECDSA / secp256k1 [BROKEN_BY_SHOR] for externally owned account transaction authorisation (recoverable (v,r,s) signatures per Yellow Paper Appendix F)
+  - BLS12-381 [BROKEN_BY_SHOR] for consensus-layer validator attestations (pairing-based aggregate signatures)
+  - Keccak-256 [WEAKENED_BY_GROVER] for address derivation, state trie, event topics (160-bit address is a truncated hash preimage)
+  - KZG / BLS commitments [BROKEN_BY_SHOR] for data availability and blob commitments (pairing-based polynomial commitments)
+
+network profile:
+  expected_chain_id: 1
+  signature_scheme: ECDSA-secp256k1 (secp256k1 recovery)
+  hash_function: Keccak-256
+  finality: probabilistic (2-epoch economic finality)
+  reported_chain_id: 1

@@ -7,6 +7,7 @@
 //! confirmed alerts), cross-language SHA-256 fingerprint deduplication, severity escalation,
 //! bounded transient retry, fail-visible delivery logging, and secret redaction.
 
+pub mod chain;
 pub mod channels;
 pub mod dedup;
 pub mod dispatcher;
@@ -14,6 +15,9 @@ pub mod event;
 pub mod retry;
 pub mod severity;
 
+pub use chain::{
+    ChainEvent, ChainEventError, ChainEventType, ChainId, Finality, Verification,
+};
 pub use channels::{ChannelKind, DeliveryRecord, DeliveryStatus};
 pub use dedup::{AlertAction, DedupDecision, DedupEntry, DedupIndex};
 pub use dispatcher::{AlertDispatcher, DispatcherError};

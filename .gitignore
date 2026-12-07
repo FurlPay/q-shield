@@ -1,7 +1,9 @@
 # Rust / Cargo
 target/
 **/target/
-Cargo.lock
+# Workspace lockfile is tracked: cryptographic dependency resolution must be
+# reproducible across machines and CI (decision 2026-12-07).
+!crates/Cargo.lock
 
 # Lean 4 / Lake
 .lake/

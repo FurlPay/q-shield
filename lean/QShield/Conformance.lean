@@ -216,4 +216,41 @@ def referenceConformanceIntent : QShield.DomainSeparation.WithdrawalIntent := {
 def referenceConformanceHex : String :=
   bytesToHex (encodeIntentLE referenceConformanceIntent)
 
+def conformanceVector1 : QShield.DomainSeparation.WithdrawalIntent := {
+  domainTag := strBytes "FURLPAY-QSHIELD-AUTH-V1"
+  chainId := 0
+  vaultId := []
+  seqNonce := 0
+  otsIndex := 0
+  railId := []
+  recipient := []
+  amountSat := 0
+}
+
+def conformanceVector2 : QShield.DomainSeparation.WithdrawalIntent := {
+  domainTag := strBytes "FURLPAY-QSHIELD-AUTH-V1"
+  chainId := 18446744073709551615
+  vaultId := strBytes "vault-max"
+  seqNonce := 18446744073709551615
+  otsIndex := 18446744073709551615
+  railId := strBytes "eth-erc4337"
+  recipient := strBytes "0xdeadbeef"
+  amountSat := 18446744073709551615
+}
+
+def conformanceVector3 : QShield.DomainSeparation.WithdrawalIntent := {
+  domainTag := strBytes "FURLPAY-QSHIELD-AUTH-V1"
+  chainId := 1
+  vaultId := strBytes "vault-a"
+  seqNonce := 42
+  otsIndex := 7
+  railId := strBytes "btc-p2m"
+  recipient := strBytes "rbc1ztest"
+  amountSat := 100000
+}
+
+def conformanceVector1Hex : String := bytesToHex (encodeIntentLE conformanceVector1)
+def conformanceVector2Hex : String := bytesToHex (encodeIntentLE conformanceVector2)
+def conformanceVector3Hex : String := bytesToHex (encodeIntentLE conformanceVector3)
+
 end QShield.Conformance

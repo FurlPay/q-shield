@@ -1,0 +1,12 @@
+network: solana-mainnet
+chain_id: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp
+
+cipher dependencies:
+  - Ed25519 [BROKEN_BY_SHOR] for transaction signature verification (discrete-log signature; Shor recovers the secret scalar)
+  - Ed25519 key derivation [BROKEN_BY_SHOR] for account (public key) identity and PDAs (public keys are curve points)
+  - SHA-256 / SHA-512 [WEAKENED_BY_GROVER] for message hashing and address derivation (preimage search quadratic speedup only)
+
+network profile:
+  signature_scheme: Ed25519
+  expected_block_time_secs: 0.4 (400ms slots)
+  finality: optimistic confirmation; economic finality via tower votes

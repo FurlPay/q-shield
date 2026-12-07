@@ -1,0 +1,156 @@
+{
+  "programme": "FurlPay Q-SHIELD Phase 01 Closure & Phase 03 Laboratory Verification",
+  "overall_status": "PASS",
+  "external_tool_availability": {
+    "bitcoind": null,
+    "bitcoin-cli": null,
+    "nvcc": null,
+    "afl-fuzz": null,
+    "cargo-fuzz": null,
+    "clang++": null,
+    "qsb_verify_libbitcoinconsensus": null,
+    "apple_metal": null
+  },
+  "lean": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "theorem_count_source": 27,
+    "audited_theorems_count": 27,
+    "audit_coverage_percent": 100.0,
+    "audited_theorems": [
+      "QShield.DomainSeparation.take_drop_append",
+      "QShield.DomainSeparation.decode_encodeChunk",
+      "QShield.DomainSeparation.decode_encodeIntent",
+      "QShield.DomainSeparation.encodeIntent_injective",
+      "QShield.HybridCombiner.composite_forgery_implies_both",
+      "QShield.HybridCombiner.filter_length_le_of_imp",
+      "QShield.HybridCombiner.finite_win_count_le_min",
+      "QShield.ReplayMonotonicity.applyTx_preserves_valid",
+      "QShield.ReplayMonotonicity.applyTx_strict_monotonicity",
+      "QShield.ReplayMonotonicity.tx_cannot_replay_immediately",
+      "QShield.ReplayMonotonicity.sequential_ots_leaves_distinct",
+      "QShield.ScriptStack.clampedIdx_bounded",
+      "QShield.ScriptStack.opRoll_preserves_length",
+      "QShield.ScriptStack.pick_past_comms_not_commit20",
+      "QShield.ScriptStack.opRoll_mem_picked",
+      "QShield.ScriptStack.roll_past_comms_not_commit20",
+      "QShield.ScriptStack.hashChain_no_backward_opening",
+      "QShield.Conformance.encodeLE_length",
+      "QShield.Conformance.decodeLE_encodeLE",
+      "QShield.Conformance.decodeChunkLE_encodeChunkLE",
+      "QShield.Conformance.decodeIntentLE_encodeIntentLE",
+      "QShield.Conformance.encodeIntentLE_injective",
+      "QShield.PqsbFormal.walReserve_preserves_invariant",
+      "QShield.PqsbFormal.reserved_slot_never_reallocated",
+      "QShield.PqsbFormal.deterministic_verify_accepts_and_rejects",
+      "QShield.PqsbFormal.merkleFoldStep_deterministic",
+      "QShield.PqsbFormal.spendOutpoint_prevents_replay"
+    ],
+    "conformance_vectors_verified": 4,
+    "lean_python_canonical_match": true,
+    "sorry_free": true
+  },
+  "vector_0_canonical_hex": "170000004655524c5041592d51534849454c442d415554482d563100000000000000000b0000007661756c742d616c70686101000000000000000000000000000000080000006274632d70326d72080000006263317a74657374a086010000000000",
+  "vector_0_digest_hex": "be800dbebd0aa9bb036309f94664af3f5887b605348821afc18eb64d6ca0dc5b",
+  "pqsb_fuzz": {
+    "seed": 20261206,
+    "iterations_per_target": 2000,
+    "valid_checks": 8200,
+    "malicious_rejections": 8159,
+    "invariant_violations": 0,
+    "all_passed": true
+  },
+  "qshield_fuzz": {
+    "seed": 20261206,
+    "iterations_per_target": 2000,
+    "total_iterations": 10000,
+    "total_invariant_violations": 0,
+    "all_passed": true,
+    "targets": [
+      {
+        "target": "withdrawal_intent",
+        "iterations": 2000,
+        "valid_checks": 2000,
+        "adversarial_rejections": 2000,
+        "invariant_violations": 0,
+        "failures": []
+      },
+      {
+        "target": "serialization",
+        "iterations": 2000,
+        "valid_checks": 200,
+        "adversarial_rejections": 1800,
+        "invariant_violations": 0,
+        "failures": []
+      },
+      {
+        "target": "signatures",
+        "iterations": 2000,
+        "valid_checks": 483,
+        "adversarial_rejections": 4200,
+        "invariant_violations": 0,
+        "failures": []
+      },
+      {
+        "target": "bitcoin_script",
+        "iterations": 2000,
+        "valid_checks": 1688,
+        "adversarial_rejections": 4312,
+        "invariant_violations": 0,
+        "failures": []
+      },
+      {
+        "target": "zk_verifier",
+        "iterations": 2000,
+        "valid_checks": 4002,
+        "adversarial_rejections": 4500,
+        "invariant_violations": 0,
+        "failures": []
+      }
+    ]
+  },
+  "pqsb_benchmarks_min_samples": 30,
+  "cpp20_pqsb_opt": {
+    "engine": "Q-SHIELD C++20 4-Way Interleaved SHA-NI Mode-4 Solver",
+    "has_x86_shani": true,
+    "self_test_openssl_bit_exact": true,
+    "portable_shani_hit_agreement": true,
+    "hit_sample_128k": 2,
+    "samples": 30,
+    "single_thread": {
+      "threads": 1,
+      "median_m_tries_per_sec": 2.563,
+      "mean_m_tries_per_sec": 2.665,
+      "stddev_m_tries_per_sec": 0.513,
+      "p95_m_tries_per_sec": 4.05,
+      "checksum": 1257
+    },
+    "multi_thread": {
+      "threads": 4,
+      "median_m_tries_per_sec": 12.206,
+      "mean_m_tries_per_sec": 11.825,
+      "stddev_m_tries_per_sec": 1.993,
+      "p95_m_tries_per_sec": 14.48,
+      "scaling_factor": 4.763,
+      "checksum": 2133
+    }
+  },
+  "cpp20_sanitizers": {
+    "asan_ubsan_passed": true,
+    "tsan_passed": true
+  },
+  "pytest_summary": "======================== 36 passed in 83.61s (0:01:23) ========================",
+  "regression_guard": {
+    "rust_json": "results/rust_benchmarks.json",
+    "benchmark_rows_checked": 29,
+    "side_channel_checks": 2,
+    "all_n30_passed": true,
+    "welch_t_passed": true,
+    "failures": [],
+    "status": "PASS"
+  },
+  "pii_scan": {
+    "files_scanned": 163,
+    "hits": [],
+    "clean": true
+  }
+}

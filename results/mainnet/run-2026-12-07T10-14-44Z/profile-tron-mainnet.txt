@@ -1,0 +1,14 @@
+network: tron-mainnet
+chain_id: tron:mainnet
+
+cipher dependencies:
+  - ECDSA / secp256k1 [BROKEN_BY_SHOR] for transaction and block signature (deployed mainnet) (TRON mainnet is an Ethereum-fork transaction model)
+  - Falcon-512 (FN-DSA) [PROPOSED] [POST_QUANTUM] for TIP-899 post-quantum transaction signatures (TRON TIP-899 proposal; NOT independently verified as deployed)
+  - ML-DSA-44 (Dilithium2) [PROPOSED] [POST_QUANTUM] for TIP-899 post-quantum alternative (FIPS 204 lattice signature; proposal status only)
+  - SHA-256 / Keccak-256 [WEAKENED_BY_GROVER] for address derivation and block hashing (symmetric primitives: Grover speedup only)
+
+network profile:
+  signature_scheme: ECDSA-secp256k1
+  post_quantum_proposal: TIP-899 (Falcon-512, ML-DSA-44) - status: proposal
+  expected_block_time_secs: 3
+  finality: probabilistic (DPoS, 19-of-27 confirmation)

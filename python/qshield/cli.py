@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import sys
+from .alerts.cli import main as alerts_cli_main
+from .chainadapter.cli import main as chain_cli_main
 from .attack_model import (
     CHAIN_SPECS,
     grover_pow_comparison,
@@ -95,7 +98,12 @@ def build_report() -> dict[str, object]:
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    if args and args[0] == "chain":
+        raise SystemExit(chain_cli_main(args[1:]))
+    if args and args[0] in {"scan", "alerts", "report", "bitcoin", "cbom", "--db", "--findings-jsonl", "--delivery-jsonl", "--config"}:
+        raise SystemExit(alerts_cli_main(args))
     print(json.dumps(build_report(), indent=2, default=str))
 
 

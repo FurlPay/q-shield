@@ -388,3 +388,7 @@ mod tests {
         assert_eq!(s2.address_reuse.utxo_count, 1);
     }
 }
+
+pub mod tx;
+
+pub mod merkle;

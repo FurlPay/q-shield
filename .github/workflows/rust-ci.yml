@@ -16,9 +16,13 @@ jobs:
           components: clippy
       - name: Verify #![forbid(unsafe_code)] across security crates
         run: |
-          for crate in qshield-auth qshield-zk qshield-qa qshield-fuzz; do
+          for crate in qshield-auth qshield-zk qshield-qa qshield-fuzz qshield-alerts qshield-bitcoin-monitor qsec-validation; do
             grep -q '#!\[forbid(unsafe_code)\]' "crates/$crate/src/lib.rs"
           done
+      - name: Verify alerts, bitcoin-monitor & evidence validation formatting & strict clippy lints
+        run: |
+          cargo fmt --manifest-path crates/Cargo.toml -p qshield-alerts -p qshield-bitcoin-monitor -p qsec-validation --check
+          cargo clippy --manifest-path crates/Cargo.toml -p qshield-alerts -p qshield-bitcoin-monitor -p qsec-validation --all-targets -- -D warnings
       - name: Run Rust workspace unit and integration tests
         run: cargo test --manifest-path crates/Cargo.toml --workspace
       - name: Run structure-aware offline fuzzer (10,000 iterations)

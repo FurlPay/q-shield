@@ -182,6 +182,25 @@ def pqsb_segwit_ways_log2(n_comms: int, h_positions: int, c_pins: int) -> float:
     return log2_w
 
 
+def validate_solver_job_range(g_start: int, gate_count: int) -> None:
+    """F-04 remediation: reject MODE_POOL / locktime ranges overflowing 32-bit unsigned space."""
+    if g_start < 0 or gate_count <= 0:
+        raise ValueError(f"invalid solver range g_start={g_start}, gate_count={gate_count}")
+    if g_start + gate_count > 0x1_0000_0000:
+        raise OverflowError(
+            f"F-04 uint32 overflow: g_start ({g_start}) + gate_count ({gate_count}) > 2^32"
+        )
+
+
+def resolve_platform_tool(name: str, is_windows: bool | None = None) -> str:
+    """F-05 remediation: resolve OS-native executable suffix (.exe on Windows)."""
+    import os
+    win = (os.name == "nt") if is_windows is None else is_windows
+    if win and not name.lower().endswith(".exe"):
+        return f"{name}.exe"
+    return name
+
+
 def pqsb_forgery_mining_cost(
     forgery_target_bits: float,
     block_hashes_log2: float = 79.04,

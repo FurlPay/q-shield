@@ -1,0 +1,8 @@
+{
+  "seed": 20261206,
+  "iterations_per_target": 2000,
+  "valid_checks": 8200,
+  "malicious_rejections": 8159,
+  "invariant_violations": 0,
+  "all_passed": true
+}

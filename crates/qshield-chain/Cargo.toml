@@ -1,0 +1,13 @@
+[package]
+name = "qshield-chain"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD read-only multi-chain mainnet adapter layer (Bitcoin, Ethereum, TRON, Solana, Algorand) with provider failover, health probing, and normalized ChainEvent emission."
+
+[dependencies]
+qshield-alerts = { path = "../qshield-alerts" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+thiserror = "2.0.21"

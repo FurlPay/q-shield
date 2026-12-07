@@ -1,0 +1,100 @@
+# FurlPay Q-SHIELD Notification Configuration
+# Active channels:
+#   - Authenticated SMTP Email (immediate + digest)
+#   - Telegram Bot API   (critical/high immediate, medium digest)
+#   - Discord webhook     (critical/high immediate)
+#   - Slack webhook       (critical/high, optional)
+#   - Generic JSON webhook (optional)
+#   - GitHub Actions CI job summaries
+# Credentials are NEVER stored here: every secret is read from the environment (see docs).
+# A channel with enabled = true but missing credentials reports PENDING_CREDENTIALS; it does not
+# silently report success.
+[global]
+enabled = true
+project = "FurlPay Q-SHIELD"
+environment = "production"
+timezone = "Asia/Kolkata"
+deduplication = true
+retry_attempts = 5
+retry_backoff_seconds = [5, 30, 120, 300, 900]
+require_verified_for_immediate_alert = true
+
+[channels.email]
+enabled = true
+critical = true
+high = true
+medium = true
+low = false
+informational = false
+immediate_severities = ["critical", "high"]
+digest_severities = ["critical", "high", "medium", "low"]
+host_env = "QSHIELD_SMTP_HOST"
+port_env = "QSHIELD_SMTP_PORT"
+username_env = "QSHIELD_SMTP_USERNAME"
+password_env = "QSHIELD_SMTP_PASSWORD"
+recipient_env = "QSHIELD_ALERT_EMAIL"
+from_env = "QSHIELD_ALERT_FROM"
+tls_mode = "starttls"
+timeout_seconds = 15
+
+[channels.ci_summary]
+enabled = true
+critical = true
+high = true
+medium = true
+low = true
+informational = true
+summary_path_env = "GITHUB_STEP_SUMMARY"
+
+[channels.telegram]
+# Telegram Bot API. Bot token + chat id come from the environment.
+# Token: @BotFather -> /newbot. Chat id: message the bot, then read getUpdates, or use a channel id.
+enabled = true
+critical = true
+high = true
+medium = true
+low = false
+min_severity = "medium"
+token_env = "QSHIELD_TELEGRAM_BOT_TOKEN"
+chat_id_env = "QSHIELD_TELEGRAM_CHAT_ID"
+api_base = "https://api.telegram.org"
+timeout_seconds = 10
+
+[channels.discord]
+# Discord incoming webhook (Server Settings -> Integrations -> Webhooks -> Copy URL).
+enabled = true
+critical = true
+high = true
+medium = true
+low = false
+min_severity = "medium"
+webhook_url_env = "QSHIELD_DISCORD_WEBHOOK_URL"
+timeout_seconds = 10
+
+[channels.slack]
+enabled = false
+min_severity = "high"
+webhook_url_env = "QSHIELD_SLACK_WEBHOOK_URL"
+
+[channels.webhook]
+enabled = false
+min_severity = "medium"
+url_env = "QSHIELD_WEBHOOK_URL"
+
+[scheduler]
+scan_on_pull_request = true
+scan_on_push = true
+daily_scan = true
+weekly_digest = true
+daily_scan_utc = "02:00"
+weekly_digest_day = "MON"
+
+[bitcoin_monitor]
+enabled = true
+primary_source = "bitcoin_core_rpc"
+rpc_url_env = "QSHIELD_BTC_RPC_URL"
+zmq_hashblock_env = "QSHIELD_BTC_ZMQ_HASHBLOCK"
+secondary_crosscheck_env = "QSHIELD_ESPLORA_URL"
+large_utxo_threshold_sats = 10000000000
+material_exposure_delta_sats = 50000000000
+emit_informational_p2tr_summary = false

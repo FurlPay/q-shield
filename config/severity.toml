@@ -1,0 +1,63 @@
+# FurlPay Q-SHIELD Controlled Severity & Finding Lifecycle Specification
+
+[severity_ranks]
+informational = 0
+low = 1
+medium = 2
+high = 3
+critical = 4
+
+[routing]
+immediate_email = ["critical", "high"]
+digest_email = ["critical", "high", "medium", "low"]
+ci_summary = ["critical", "high", "medium", "low", "informational"]
+
+[lifecycle]
+# Valid controlled finding confidence / lifecycle statuses.
+valid_statuses = [
+  "suspected",
+  "under_investigation",
+  "reproduced",
+  "confirmed",
+  "remediation_proposed",
+  "fixed",
+  "independently_verified",
+  "false_positive",
+  "not_reproducible",
+]
+
+# Strictly gated: unverified (suspected / under_investigation / false_positive / not_reproducible)
+# findings MUST NEVER trigger confirmed immediate external email alerts.
+confirmed_alert_statuses = [
+  "reproduced",
+  "confirmed",
+  "remediation_proposed",
+]
+
+resolved_statuses = [
+  "fixed",
+  "independently_verified",
+]
+
+suppress_alert_statuses = [
+  "suspected",
+  "under_investigation",
+  "false_positive",
+  "not_reproducible",
+]
+
+[triggers]
+# Event types eligible for operational or finding email alerts when verified/applicable.
+immediate_event_kinds = [
+  "reappearing_vulnerability",
+  "cryptographic_regression",
+  "formal_verification_failure",
+  "fuzz_crash_reproduced",
+  "dependency_cve",
+  "scanner_failure",
+]
+
+resolution_event_kinds = [
+  "remediation_completed",
+  "independent_verification_passed",
+]

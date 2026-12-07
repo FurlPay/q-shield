@@ -1,0 +1,14 @@
+network: bitcoin-mainnet
+chain_id: bip122:000000000019d6689c085ae165831e93
+
+cipher dependencies:
+  - ECDSA / secp256k1 [BROKEN_BY_SHOR] for legacy P2PKH and P2WPKH spend authorisation (deployed consensus rule; every pre-Taproot output)
+  - Schnorr / BIP-340 secp256k1 [BROKEN_BY_SHOR] for Taproot key-path spends (BIP-340 specifies secp256k1; exposed x-only public keys)
+  - SHA-256 [WEAKENED_BY_GROVER] for block header PoW, txids, addresses (preimage search quadratic speedup only)
+
+network profile:
+  signature_scheme: ECDSA-secp256k1 + BIP-340 Schnorr
+  hash_function: SHA-256 (double)
+  address_encoding: Base58Check / bech32 / bech32m
+  expected_block_time_secs: 600
+  post_quantum_status: no adopted PQ transaction-signature standard

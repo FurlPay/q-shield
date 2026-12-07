@@ -1,0 +1,18 @@
+[package]
+name = "pqsb-signatures"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD Phase 3: Independent PQSB SegWit-Pin/Unpinned solvers, WOTS+ (w=4/w=16), Lamport, stateful Merkle-XMSS, and comparative size/latency estimators."
+
+[dependencies]
+pqsb-core = { path = "../pqsb-core" }
+pqsb-merkle = { path = "../pqsb-merkle" }
+pqsb-serialization = { path = "../pqsb-serialization" }
+pqsb-transaction = { path = "../pqsb-transaction" }
+pqsb-bitcoin-script = { path = "../pqsb-bitcoin-script" }
+sha2 = "0.10.9"
+serde = { version = "1.0.229", features = ["derive"] }
+subtle = "2.6.1"
+zeroize = "1.9.2"
+thiserror = "2.0.21"

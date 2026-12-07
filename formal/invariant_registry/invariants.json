@@ -7,8 +7,13 @@
       "id": "INV-01",
       "domain": "Domain Separation & Injectivity",
       "lean_theorems": [
+        "QShield.DomainSeparation.take_drop_append",
+        "QShield.DomainSeparation.decode_encodeChunk",
         "QShield.DomainSeparation.decode_encodeIntent",
         "QShield.DomainSeparation.encodeIntent_injective",
+        "QShield.Conformance.encodeLE_length",
+        "QShield.Conformance.decodeLE_encodeLE",
+        "QShield.Conformance.decodeChunkLE_encodeChunkLE",
         "QShield.Conformance.decodeIntentLE_encodeIntentLE",
         "QShield.Conformance.encodeIntentLE_injective"
       ],
@@ -25,6 +30,7 @@
       "domain": "AND-Combiner Dual-PQ Signature Unforgeability",
       "lean_theorems": [
         "QShield.HybridCombiner.composite_forgery_implies_both",
+        "QShield.HybridCombiner.filter_length_le_of_imp",
         "QShield.HybridCombiner.finite_win_count_le_min"
       ],
       "rust_enforcement": "crates/qshield-auth/src/lib.rs :: HybridVaultPolicy::verify_and_apply",
@@ -80,6 +86,7 @@
         "QShield.ScriptStack.clampedIdx_bounded",
         "QShield.ScriptStack.opRoll_preserves_length",
         "QShield.ScriptStack.pick_past_comms_not_commit20",
+        "QShield.ScriptStack.opRoll_mem_picked",
         "QShield.ScriptStack.roll_past_comms_not_commit20",
         "QShield.ScriptStack.hashChain_no_backward_opening"
       ],
@@ -88,6 +95,52 @@
       "verification_tests": [
         "crates/qshield-fuzz :: fuzz_bitcoin_script",
         "python/tests/test_qshield.py"
+      ]
+    },
+    {
+      "id": "INV-07",
+      "domain": "PQSB / OTS WAL Slot Reservation & Crash-Quarantine Safety",
+      "lean_theorems": [
+        "QShield.PqsbFormal.walReserve_preserves_invariant",
+        "QShield.PqsbFormal.reserved_slot_never_reallocated"
+      ],
+      "rust_enforcement": "crates/pqsb-key-management/src/lib.rs :: SlotJournalState::reserve_slot + EncryptedKeyVault::reserve_next_slot",
+      "verification_tests": [
+        "crates/pqsb-key-management :: wal_crash_quarantine_blocks_slot_reuse"
+      ]
+    },
+    {
+      "id": "INV-08",
+      "domain": "Deterministic Signature Acceptance & Forgery Rejection",
+      "lean_theorems": [
+        "QShield.PqsbFormal.deterministic_verify_accepts_and_rejects"
+      ],
+      "rust_enforcement": "crates/pqsb-verifier/src/lib.rs :: verify_p2wsh_spend + verify_legacy_spend",
+      "verification_tests": [
+        "crates/pqsb-verifier/tests/end_to_end_pqsb.rs :: end_to_end_independent_pqsb_solve_verify_and_adversarial_rejections",
+        "crates/pqsb-fuzz :: pqsb_fuzz_suite_zero_violations"
+      ]
+    },
+    {
+      "id": "INV-09",
+      "domain": "Binary Merkle Root Fold & Multi-Proof Determinism",
+      "lean_theorems": [
+        "QShield.PqsbFormal.merkleFoldStep_deterministic"
+      ],
+      "rust_enforcement": "crates/pqsb-merkle/src/lib.rs :: MerkleTree::verify_proof + verify_multiproof",
+      "verification_tests": [
+        "crates/pqsb-merkle :: single_and_multiproof_merkle_verification_and_tamper_reject"
+      ]
+    },
+    {
+      "id": "INV-10",
+      "domain": "Spent-Outpoint UTXO Transaction Anti-Replay",
+      "lean_theorems": [
+        "QShield.PqsbFormal.spendOutpoint_prevents_replay"
+      ],
+      "rust_enforcement": "crates/pqsb-verifier/src/lib.rs :: SpentOutpointTracker::check_and_mark",
+      "verification_tests": [
+        "crates/pqsb-verifier/tests/end_to_end_pqsb.rs :: end_to_end_independent_pqsb_solve_verify_and_adversarial_rejections"
       ]
     }
   ]
