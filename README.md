@@ -2,7 +2,7 @@
 
 > **Research before claims, proof before trust, security before speed, and independent verification before deployment.**
 
-FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial security engineering and formal verification framework spanning six integrated workstreams:
+FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial security engineering and formal verification framework spanning seven integrated workstreams:
 
 | Workstream | Scope | Primary Implementation |
 |---|---|---|
@@ -12,6 +12,42 @@ FurlPay **Q-SHIELD** is an open-source, multi-language post-quantum financial se
 | **Q-SHIELD-PQC** | FIPS 204 `ML-DSA`, FIPS 203 `ML-KEM`, `SLH-DSA`, `X25519MLKEM768`, Hybrid `ML-DSA-65 + Merkle-WOTS+`, OpenSSL 3.5.5 C++20/C11 benchmarks | [crates/qshield-auth](./crates/qshield-auth/src/lib.rs), [cpp/qshield_cpp.cpp](./cpp/qshield_cpp.cpp), [native-bench/pqc_bench.c](./native-bench/pqc_bench.c) |
 | **Q-SHIELD-FORMAL** | Machine-checked Lean `4.35.0` proofs (`DomainSeparation`, `HybridCombiner`, `ReplayMonotonicity`, `ScriptStack`) | [lean/Audit.lean](./lean/Audit.lean), [lean/QShield](./lean/QShield) |
 | **Q-SHIELD-FIN** | Canonical multi-chain withdrawal engine, `ML-KEM-768` private settlement relay, BIP-360 P2MR & `PQSB` audit hardening (`F-01`, `F-03`, `F-05`) | [crates/qshield-auth](./crates/qshield-auth/src/lib.rs), [python/qshield/pqsb_hardening.py](./python/qshield/pqsb_hardening.py), [python/qshield/posture.py](./python/qshield/posture.py) |
+| **Q-SHIELD-WALLET** | Evidence-based, fail-closed wallet security assessment across six domains (supply chain, key storage, provider & session, transaction security, quantum exposure, PQC readiness), with an explicit `NOT_ASSESSED` status | [crates/qshield-wallet](./crates/qshield-wallet/src/lib.rs) |
+
+---
+
+## Q-SHIELD-WALLET: what it will not tell you
+
+A wallet can have a perfectly sound key store and still expose its user through a malicious
+extension, provider injection, transaction deception, or a compromised update channel. That is why
+this workstream assesses *findings*, not brands.
+
+Three conflations are forbidden by the type system, not by documentation:
+
+1. **A successful connection is not an assessment.** `Domain::observable_from_web()` returns `true`
+   for exactly one of six domains. A dapp can see provider announcements and permission state; it
+   cannot read an extension's code, key store, or signing path. Those are reported as
+   `NOT_ASSESSED`, never as passes.
+2. **A quantum-exposed public key is not a compromised wallet.** `QuantumExposure` is a separate
+   type from `Finding`, and `QuantumExposure::is_wallet_vulnerability()` always returns `false`.
+   An exposure record always carries its caveat text.
+3. **A formally verified component is not a verified application.** A Lean theorem about
+   `DomainSeparation` says nothing about a deployed extension's build pipeline.
+
+Decisions are fail-closed. `assess()` returns `DENY` on any blocking finding, `HOLD` when a required
+check did not run or did not clear, and `ALLOW` only when every required check ran and cleared —
+and even then reports `AllChecksClear { checks }` so a caller must state how narrow that is. An
+empty assessment is `HOLD`, never `ALLOW`.
+
+`FindingStatus::ConfirmedVulnerable` is additionally gated on evidence: a vendor advisory alone, a
+non-peer-reviewed publication, or a missing version demotes it to `POTENTIALLY_VULNERABLE` at read
+time. A finding belongs to a `(wallet, version, platform, check)` tuple — the 2026 KU Leuven study
+retested wallets and found specific issues fixed in specific versions, which is precisely why a
+brand-level verdict ages into a falsehood.
+
+Primary source for the browser-extension threat model: Wang, Dimova, Vansteenkiste, Van Goethem,
+Van Cutsem, *The Masks We (Think We) Wear: Privacy Threats of Browser-Extension Wallets in the Web3
+Ecosystem*, PoPETs 2026, `doi:10.56553/popets-2026-0094` (85 wallets, 35.16M users).
 
 ---
 

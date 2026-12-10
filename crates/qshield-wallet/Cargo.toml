@@ -1,0 +1,9 @@
+[package]
+name = "qshield-wallet"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "FurlPay Q-SHIELD-WALLET: evidence-based, fail-closed wallet security assessment engine (browser, mobile, hardware, smart-account, connectivity)."
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
